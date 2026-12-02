@@ -1,0 +1,225 @@
+{
+  "implementation_status": "First-fit prototype; measured source board, estimated remaining hardware",
+  "freecad_version": "1.1.4",
+  "source": "v4/v4.FCStd",
+  "source_board_bounds_mm": [
+    210.09999999999994,
+    135.0,
+    3.0
+  ],
+  "heat_pipe_source_z_offset_mm": -3.0000000000025375,
+  "original_pipe_board_overlap_mm3": 1065.5319665369868,
+  "corrected_pipe_board_overlap_mm3": 0.0,
+  "pipe_cpu_contact_distance_mm": 2.5790480862042386e-12,
+  "measured_board_mounts_mm": [
+    {
+      "x": 2.9999999999999982,
+      "y": 39.80000000000001,
+      "hole_diameter": 3.0
+    },
+    {
+      "x": 9.999999999999996,
+      "y": 39.80000000000001,
+      "hole_diameter": 2.5
+    },
+    {
+      "x": 92.46000000000046,
+      "y": 3.3099999999999454,
+      "hole_diameter": 3.0
+    },
+    {
+      "x": 99.46000000000039,
+      "y": 3.3099999999999454,
+      "hole_diameter": 2.5
+    },
+    {
+      "x": 182.72999999999996,
+      "y": 119.71835030889156,
+      "hole_diameter": 4.0
+    }
+  ],
+  "case_outer_mm_excluding_panel_and_feet": [
+    292,
+    242,
+    32
+  ],
+  "height_with_feet_mm": 38,
+  "hardware_plastic_intersections_mm3": {},
+  "printer": {
+    "model": "Bambu Lab P2S",
+    "build_volume_xyz_mm": [
+      256,
+      256,
+      256
+    ]
+  },
+  "joiner_to_heat_pipe_xy_clearances_mm": {
+    "06 Base joiner front (M3 captive nuts)": 22.19371996132385,
+    "07 Base joiner rear (M3 captive nuts)": 121.11931642969914,
+    "08 Lid joiner front (M3 captive nuts)": 22.19371996132385,
+    "09 Lid joiner rear (M3 captive nuts)": 121.11931642969914
+  },
+  "alignment_skeleton": {
+    "pins": [
+      {
+        "x": 2.9999999999999982,
+        "y": 39.80000000000001,
+        "hole_diameter": 3.0,
+        "pin_diameter": 2.6
+      },
+      {
+        "x": 9.999999999999996,
+        "y": 39.80000000000001,
+        "hole_diameter": 2.5,
+        "pin_diameter": 2.1
+      },
+      {
+        "x": 92.46000000000046,
+        "y": 3.3099999999999454,
+        "hole_diameter": 3.0,
+        "pin_diameter": 2.6
+      },
+      {
+        "x": 99.46000000000039,
+        "y": 3.3099999999999454,
+        "hole_diameter": 2.5,
+        "pin_diameter": 2.1
+      },
+      {
+        "x": 182.72999999999996,
+        "y": 119.71835030889156,
+        "hole_diameter": 4.0,
+        "pin_diameter": 3.6
+      }
+    ],
+    "pin_diametral_clearance_mm": 0.4,
+    "volume_mm3": 3365.433168887242,
+    "estimated_solid_pla_mass_g": 4.17313712942018,
+    "material_reduction_vs_solid_template_percent": 81.83708103081725,
+    "motherboard_interference_mm3": 0.0
+  },
+  "printable_solids_valid": true,
+  "exports": [
+    {
+      "file": "01-base-left.stl",
+      "3mf_file": "01-base-left.3mf",
+      "triangles": 6392,
+      "size_mm": [
+        150.0,
+        242.0,
+        29.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "02-base-right.stl",
+      "3mf_file": "02-base-right.3mf",
+      "triangles": 7376,
+      "size_mm": [
+        146.0,
+        242.0,
+        29.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "03-lid-left.stl",
+      "3mf_file": "03-lid-left.3mf",
+      "triangles": 1340,
+      "size_mm": [
+        150.0,
+        242.0,
+        5.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "04-lid-right.stl",
+      "3mf_file": "04-lid-right.3mf",
+      "triangles": 1924,
+      "size_mm": [
+        146.0,
+        242.0,
+        8.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "05-io-panel-ESTIMATED.stl",
+      "3mf_file": "05-io-panel-ESTIMATED.3mf",
+      "triangles": 1372,
+      "size_mm": [
+        25.0,
+        126.0,
+        2.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "06-joiner-print-four.stl",
+      "3mf_file": "06-joiner-print-four.3mf",
+      "triangles": 572,
+      "size_mm": [
+        40.0,
+        14.0,
+        5.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "07-fastener-test.stl",
+      "3mf_file": "07-fastener-test.3mf",
+      "triangles": 1020,
+      "size_mm": [
+        35.0,
+        18.0,
+        10.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "08-foot-print-four.stl",
+      "3mf_file": "08-foot-print-four.3mf",
+      "triangles": 756,
+      "size_mm": [
+        13.99129867553711,
+        13.995649337768555,
+        6.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "09-measured-board-fit-template.stl",
+      "3mf_file": "09-measured-board-fit-template.3mf",
+      "triangles": 3004,
+      "size_mm": [
+        210.10000610351562,
+        135.0,
+        1.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "10-dc-jack-strap-ESTIMATED.stl",
+      "3mf_file": "10-dc-jack-strap-ESTIMATED.3mf",
+      "triangles": 524,
+      "size_mm": [
+        16.0,
+        9.0,
+        2.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "11-motherboard-alignment-skeleton.stl",
+      "3mf_file": "11-motherboard-alignment-skeleton.3mf",
+      "triangles": 7324,
+      "size_mm": [
+        216.10000610351562,
+        141.0,
+        8.600000381469727
+      ],
+      "watertight": true
+    }
+  ]
+}

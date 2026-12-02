@@ -1,0 +1,10 @@
+from pathlib import Path
+import runpy
+
+import FreeCAD as App
+
+root = Path(__file__).resolve().parents[1]
+namespace = runpy.run_path(str(root / "cad/build_homelab.py"))
+document = namespace["build"]()
+App.closeDocument(document.Name)
+runpy.run_path(str(root / "cad/PrepareViews.FCMacro"))

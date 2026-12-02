@@ -1,0 +1,52 @@
+"""Style the saved assembly and render closed and open views."""
+
+import os
+from pathlib import Path
+
+import FreeCAD as App
+import FreeCADGui as Gui
+from PySide import QtCore
+
+def prepare():
+    root = Path(__file__).resolve().parents[1]
+    doc = App.openDocument(str(root / "v7/acer-homelab.FCStd"))
+    doc.Construction.Visibility = False
+    doc.FitTests.Visibility = False
+    doc.PrintedParts.Visibility = True
+    doc.Hardware.Visibility = True
+    doc.SourceHardware.Visibility = True
+    for obj in [*doc.PrintedParts.Group, *doc.Hardware.Group, *doc.MetalInserts.Group,
+                doc.Body, doc.Body001, doc.Pad002, doc.AdditivePipe]:
+        obj.Visibility = True
+    for obj in doc.Objects:
+        if obj.ViewObject and "NativeAppearance" in obj.PropertiesList:
+            obj.ViewObject.ShapeAppearance = obj.NativeAppearance
+            obj.ViewObject.LineColor = (0.12, 0.13, 0.15)
+            obj.ViewObject.DisplayMode = "Flat Lines"
+    doc.recompute()
+    view = Gui.activeDocument().activeView()
+    view.viewAxonometric()
+    view.fitAll()
+    Gui.updateGui()
+    view.redraw()
+    view.saveImage(str(root / "v7/closed-case.png"), 1600, 1200, "White")
+    for obj in [*doc.PrintedParts.Group, *doc.MetalInserts.Group]:
+        if obj.LidComponent:
+            obj.Visibility = False
+    view.fitAll()
+    Gui.updateGui()
+    view.saveImage(str(root / "v7/open-case.png"), 1600, 1200, "White")
+    doc.recompute()
+    view.fitAll()
+    Gui.updateGui()
+    view.redraw()
+    doc.save()
+
+
+try:
+    prepare()
+finally:
+    if os.environ.get("ACER_HEADLESS_RENDER") == "1":
+        for name in list(App.listDocuments()):
+            App.closeDocument(name)
+        QtCore.QTimer.singleShot(0, Gui.getMainWindow().close)

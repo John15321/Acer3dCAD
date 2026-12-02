@@ -1,0 +1,34 @@
+# Local commands, credentials, and build scratch space
+local-scripts/
+.local/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# FreeCAD and Blender backup files, not primary CAD deliverables
+*.FCBak
+*.FCStd[0-9]*
+*.FCStd.*
+*.blend[0-9]*
+*.blend@
+*.view-build
+*.order-build
+
+# Python caches and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Editor, OS, and runtime scratch files
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+*.log
