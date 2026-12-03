@@ -10,10 +10,11 @@ import zipfile
 
 import FreeCAD as App
 import Mesh
+import MeshPart
 import Part
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "v7"
+OUTPUT = ROOT / "v10"
 sys.path.insert(0, str(ROOT / "cad"))
 from gui_state import read_gui_state, set_appearance, write_gui_state
 from build_homelab import heat_set_melt_band
@@ -77,7 +78,7 @@ class HomelabGeometryTests(unittest.TestCase):
 
     def test_all_exported_meshes_are_watertight_and_fit_p2s_xyz_volume(self):
         paths = sorted((OUTPUT / "print").glob("*.stl"))
-        self.assertEqual(len(paths), 11)
+        self.assertEqual(len(paths), 14)
         for path in paths:
             with self.subTest(mesh=path.name):
                 mesh = Mesh.Mesh(str(path))
@@ -88,21 +89,21 @@ class HomelabGeometryTests(unittest.TestCase):
                     self.assertLessEqual(size, 256 + 1e-5)
                 self.assertAlmostEqual(bounds.ZMin, 0, places=5)
 
-    def test_no_joiner_is_above_or_below_the_heat_pipe_footprint(self):
+    def test_internal_clamps_clear_the_heat_pipe_footprint(self):
         pipe = global_shape(self.doc.Body001)
-        for obj in self.doc.PrintedParts.Group:
-            if "joiner" not in obj.Label:
-                continue
-            with self.subTest(joiner=obj.Label):
+        bosses = [self.doc.getObject(f"{part}Clamp{i}{side}")
+                  for part in ("Base", "Lid") for i in range(2) for side in ("HeadBoss", "InsertBoss")]
+        for obj in bosses:
+            with self.subTest(boss=obj.Name):
                 bounds = obj.Shape.BoundBox
                 projection = Part.makeBox(bounds.XLength, bounds.YLength, pipe.BoundBox.ZLength + 2,
                                           App.Vector(bounds.XMin, bounds.YMin, pipe.BoundBox.ZMin - 1))
                 self.assertGreaterEqual(projection.distToShape(pipe)[0],
-                                        self.doc.Parameters.JoinerHeatPipeClearance.Value)
+                                        self.doc.Parameters.SeamHeatPipeClearance.Value)
 
     def test_3mf_exports_preserve_units_geometry_orientation_and_printer_fit(self):
         paths = sorted((OUTPUT / "print").glob("*.3mf"))
-        self.assertEqual(len(paths), 11)
+        self.assertEqual(len(paths), 14)
         namespace = {"m": "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"}
         for path in paths:
             with self.subTest(model=path.name):
@@ -244,26 +245,27 @@ class HomelabGeometryTests(unittest.TestCase):
 
     def test_metal_screws_engage_inserts_and_clear_blind_ends_and_desk(self):
         sheet = self.doc.Parameters
-        bolt_tip = sheet.FloorZ.Value + sheet.FloorThickness.Value - sheet.BaseJoinerBoltLength.Value
         feet_bottom = min(obj.Shape.BoundBox.ZMin for obj in self.doc.PrintedParts.Group
                           if obj.Name.startswith("DetachableFoot"))
-        self.assertGreaterEqual(bolt_tip - feet_bottom, sheet.MinimumDeskClearance.Value)
         hardware = [self.doc.Body, self.doc.Body001]
         hardware += [o for o in self.doc.Hardware.Group if "Shape" in o.PropertiesList]
         for insert in self.doc.MetalInserts.Group:
-            if "joiner" in insert.Label:
-                seat = (sheet.WallTop.Value + sheet.LidThickness.Value if insert.LidComponent
-                        else sheet.FloorZ.Value + sheet.FloorThickness.Value)
-                length = (sheet.LidJoinerBoltLength.Value if insert.LidComponent
-                          else sheet.BaseJoinerBoltLength.Value)
+            if "Clamp" in insert.Name:
+                seat = sheet.SeamX.Value - sheet.SeamHeadGrip.Value
+                length = sheet.SeamScrewLength.Value
                 bounds = insert.Shape.BoundBox
-                engagement = min(seat, bounds.ZMax) - max(seat - length, bounds.ZMin)
-                self.assertAlmostEqual(engagement, bounds.ZLength, places=5)
-                shank = Part.makeCylinder(1.5, length, App.Vector(bounds.Center.x, bounds.Center.y, seat),
-                                          App.Vector(0, 0, -1))
+                engagement = min(seat + length, bounds.XMax) - max(seat, bounds.XMin)
+                self.assertAlmostEqual(engagement, bounds.XLength, places=5)
+                shank = Part.makeCylinder(1.5, length, App.Vector(seat, bounds.Center.y, bounds.Center.z),
+                                          App.Vector(1, 0, 0))
                 for obj in hardware:
                     with self.subTest(screw=insert.Name, hardware=obj.Name):
                         self.assertLess(shank.common(global_shape(obj)).Volume, 1e-5)
+                relief = insert.HeatSetPocket
+                axis = relief.Placement.Rotation.multVec(App.Vector(0, 0, 1))
+                self.assertAlmostEqual(axis.x, 1, places=5)
+                screw_relief = self.doc.getObject(insert.Name.replace("MetalInsert", "ScrewRelief"))
+                self.assertGreaterEqual(screw_relief.Shape.BoundBox.XMax - (seat + length), 0.5)
         for i in range(4):
             seat = self.doc.getObject(f"FootCounterbore{i}").Shape.BoundBox.ZMax
             tip = seat + sheet.FootScrewLength.Value
@@ -413,6 +415,222 @@ class HomelabGeometryTests(unittest.TestCase):
             with self.subTest(lid=obj.Name):
                 self.assertLess(original.cut(obj.Shape).Volume, 1e-5)
                 self.assertLess(obj.Shape.cut(original).Volume, 1e-5)
+
+    def test_seam_laps_block_straight_through_openings(self):
+        sheet = self.doc.Parameters
+        x = sheet.SeamX.Value
+        base = self.doc.BaseLeft.Shape.fuse(self.doc.BaseRight.Shape)
+        lid = self.doc.LidLeft.Shape.fuse(self.doc.LidRight.Shape)
+        for dx in (0.1, 0.5, 1.5, 2.9, 3.2, 5.9):
+            with self.subTest(offset=dx):
+                for shape, z in ((base, sheet.FloorZ.Value), (lid, sheet.WallTop.Value)):
+                    ray = Part.makeBox(0.1, 0.1, 5, App.Vector(x + dx, 150, z - 1))
+                    remaining = (min(sheet.FloorThickness.Value, sheet.LidThickness.Value)
+                                 - sheet.JointClearance.Value - 2 * sheet.PrintLayerHeight.Value)
+                    self.assertGreaterEqual(shape.common(ray).Volume, 0.01 * remaining - 1e-6)
+                for y in (sheet.CaseY.Value, sheet.CaseY.Value + sheet.CaseWidth.Value - sheet.Wall.Value):
+                    ray = Part.makeBox(0.1, sheet.Wall.Value, 0.1, App.Vector(x + dx, y, 5))
+                    self.assertGreater(base.common(ray).Volume, 0.012)
+        for part in (self.doc.BaseScarf, self.doc.LidScarf):
+            self.assertAlmostEqual(part.Xmax.Value, part.Ymax.Value, places=5)
+            self.assertAlmostEqual(part.X2max.Value, 0, places=5)
+        floor_top = sheet.FloorZ.Value + sheet.FloorThickness.Value
+        lip_y = sheet.CaseY.Value + sheet.Wall.Value + sheet.FitClearance.Value
+        for dx in (0.02, 0.12, 0.24):
+            for shape, y, width, z in (
+                (base, sheet.CaseY.Value, sheet.Wall.Value, floor_top + 0.02),
+                (base, sheet.CaseY.Value + sheet.CaseWidth.Value - sheet.Wall.Value,
+                 sheet.Wall.Value, floor_top + 0.02),
+                (lid, lip_y, sheet.LipThickness.Value, sheet.WallTop.Value - 0.03),
+            ):
+                ray = Part.makeBox(0.01, width, 0.01, App.Vector(x + dx, y, z))
+                self.assertGreater(shape.common(ray).Volume, 0.00007)
+        self.assertLess(base.common(lid).Volume, 1e-5)
+
+    def test_horizontal_clamps_and_driver_access_are_unobstructed_before_hardware(self):
+        for name in ("Base", "Lid"):
+            parts = (self.doc.getObject(name + "Left"), self.doc.getObject(name + "Right"))
+            for i in range(2):
+                for suffix in ("ScrewEnvelope", "HeadEnvelope", "DriverAccess"):
+                    obj = self.doc.getObject(name + f"Clamp{i}" + suffix)
+                    for part in parts:
+                        with self.subTest(tool=obj.Name, part=part.Name):
+                            self.assertLess(obj.Shape.common(part.Shape).Volume, 1e-5)
+        self.assertFalse(any("joiner" in obj.Label.lower() for obj in self.doc.PrintedParts.Group))
+        for name in ("BaseSpliceHole00", "LidSpliceHole00"):
+            self.assertIsNone(self.doc.getObject(name))
+
+    def test_seam_coupon_reproduces_the_real_joint_and_horizontal_bores(self):
+        x = self.doc.Parameters.SeamX.Value
+        crop = Part.makeBox(30, 24, 19, App.Vector(x - 14, -12, -11))
+        for name in ("Left", "Right"):
+            sample = self.doc.getObject("Sample" + name).Shape
+            actual = self.doc.getObject("Base" + name).Shape.common(crop)
+            with self.subTest(side=name):
+                self.assertLess(sample.cut(actual).Volume, 1e-5)
+                self.assertLess(actual.cut(sample).Volume, 1e-5)
+                self.assertTrue(sample.isValid())
+                self.assertEqual(len(sample.Solids), 1)
+
+    def test_seam_parameter_edit_reverts_exact_native_solids(self):
+        sheet = self.doc.Parameters
+        originals = {name: self.doc.getObject(name).Shape.copy()
+                     for name in ("BaseLeft", "BaseRight", "LidLeft", "LidRight",
+                                  "LidSampleLeft", "LidSampleRight")}
+        aliases = {"JointClearance": "=0.35 mm", "LapWidth": "=7 mm",
+                   "SeamHeadGrip": "=6.5 mm", "PrintLayerHeight": "=0.28 mm",
+                   "LipDepth": "=2.4 mm", "LidThickness": "=3.4 mm"}
+        saved = {alias: sheet.getContents(sheet.getCellFromAlias(alias)) for alias in aliases}
+        try:
+            for alias, value in aliases.items():
+                sheet.set(sheet.getCellFromAlias(alias), value)
+            self.doc.recompute()
+            for name in originals:
+                shape = self.doc.getObject(name).Shape
+                self.assertTrue(shape.isValid())
+                self.assertEqual(len(shape.Solids), 1)
+            self.assertAlmostEqual(self.doc.BaseClamp0HeadBoss.Length.Value, 6.85)
+            self.assertAlmostEqual(self.doc.BaseScarfClearance.X2max.Value, 0.56)
+        finally:
+            for alias, value in saved.items():
+                sheet.set(sheet.getCellFromAlias(alias), value)
+            self.doc.recompute()
+        for name, before in originals.items():
+            after = self.doc.getObject(name).Shape
+            self.assertLess(before.cut(after).Volume, 1e-5)
+            self.assertLess(after.cut(before).Volume, 1e-5)
+
+    def test_clamp_datum_stops_preserve_measured_hole_spacing_under_tightening(self):
+        for name in ("Base", "Lid"):
+            for i in range(2):
+                head = self.doc.getObject(name + f"Clamp{i}HeadBoss").Shape
+                receiver = self.doc.getObject(name + f"Clamp{i}InsertBoss").Shape
+                with self.subTest(clamp=(name, i)):
+                    self.assertAlmostEqual(head.BoundBox.XMax, receiver.BoundBox.XMin, places=5)
+                    self.assertAlmostEqual(head.distToShape(receiver)[0], 0, places=5)
+                    self.assertLess(head.common(receiver).Volume, 1e-5)
+
+    def test_wall_and_lip_laps_grow_without_horizontal_cantilever_starts(self):
+        for name in ("Base", "Lid", "Sample"):
+            part = self.doc.getObject(name + "Left").Shape.copy()
+            if name == "Lid":
+                part.rotate(App.Vector(), App.Vector(1, 0, 0), 180)
+            part.translate(App.Vector(0, 0, -part.BoundBox.ZMin))
+            unsupported = [face for face in part.Faces
+                           if face.BoundBox.ZLength < 1e-6 and face.BoundBox.ZMin > 0.01
+                           and face.BoundBox.XMin >= self.doc.Parameters.SeamX.Value - 0.01
+                           and face.BoundBox.XMax <= (self.doc.Parameters.SeamX.Value
+                                                     + self.doc.Parameters.LapWidth.Value + 0.01)
+                           and face.BoundBox.YLength <= max(self.doc.Parameters.Wall.Value,
+                                                          self.doc.Parameters.LipThickness.Value) / 2 + 0.01
+                           and face.normalAt(0, 0).z < -0.99]
+            with self.subTest(part=name):
+                self.assertFalse([(face.Area, face.BoundBox) for face in unsupported])
+            for i in range(2):
+                lap = self.doc.getObject(name + f"WallLap{i}")
+                self.assertAlmostEqual(lap.X2max.Value, 0)
+                self.assertAlmostEqual(lap.Xmax.Value, lap.Ymax.Value)
+        self.assertAlmostEqual(self.doc.LidWallLap0.Ymax.Value, self.doc.Parameters.LipDepth.Value
+                               + self.doc.Parameters.JointClearance.Value)
+
+    def test_sloped_joints_clear_independently_phased_layer_steps(self):
+        sheet = self.doc.Parameters
+        h = sheet.PrintLayerHeight.Value
+        seam = sheet.SeamX.Value
+        floor = sheet.FloorZ.Value
+        top = sheet.WallTop.Value
+        regions = (
+            ("Base", 150, [floor + d for d in (0.6, 1, 1.5, 2, 2.4)]),
+            ("Sample", -7, [floor + d for d in (0.6, 1, 1.5, 2, 2.4)]),
+            ("Lid", 150, [top + d for d in (0.6, 1, 1.5, 2, 2.4)]),
+            ("Base", -10, [-7.4, -6, -4, -3]),
+            ("Base", 228, [-7.4, -6, -4, -3]),
+            ("Sample", -10, [-7.4, -6, -4, -3]),
+            ("Lid", -7.2, [top - d for d in (0.4, 0.8, 1.2, 1.6)]),
+            ("Lid", 225.2, [top - d for d in (0.4, 0.8, 1.2, 1.6)]),
+            ("LidSample", -10, [top + d for d in (0.6, 1, 1.5, 2, 2.4)]),
+            ("LidSample", -7.2, [top - d for d in (0.4, 0.8, 1.2, 1.6)]),
+        )
+        for name, y, heights in regions:
+            for z in heights:
+                # Project a +/- one-layer slab: a conservative envelope of any
+                # slice phase, without assuming matching half-layer heights.
+                slab = Part.makeBox(20, 0.01, 2 * h, App.Vector(seam - 2, y, z - h))
+                left = self.doc.getObject(name + "Left").Shape.common(slab)
+                right = self.doc.getObject(name + "Right").Shape.common(slab)
+                with self.subTest(part=name, y=y, z=z):
+                    self.assertGreater(left.Volume, 0)
+                    self.assertGreater(right.Volume, 0)
+                    gap = right.BoundBox.XMin - left.BoundBox.XMax
+                    self.assertGreaterEqual(gap, sheet.JointClearance.Value - 1e-5)
+
+    def test_layer_relief_keeps_v8_mounting_and_clamp_datums(self):
+        previous = App.openDocument(str(ROOT / "v8/acer-homelab.FCStd"))
+        try:
+            for name in ("Base", "Lid"):
+                left = self.doc.getObject(name + "Left").Shape
+                old_left = previous.getObject(name + "Left").Shape
+                self.assertLess(left.cut(old_left).Volume, 1e-5)
+                self.assertLess(old_left.cut(left).Volume, 1e-5)
+                for i in range(2):
+                    for suffix in ("HeadBoss", "InsertBoss", "InsertPocket", "ScrewEnvelope"):
+                        obj_name = name + f"Clamp{i}" + suffix
+                        actual = self.doc.getObject(obj_name).Shape
+                        expected = previous.getObject(obj_name).Shape
+                        self.assertLess(actual.cut(expected).Volume, 1e-5)
+                        self.assertLess(expected.cut(actual).Volume, 1e-5)
+        finally:
+            App.closeDocument(previous.Name)
+
+    def test_lid_coupons_exactly_reproduce_the_front_lip_and_clamp(self):
+        sheet = self.doc.Parameters
+        depth = max(sheet.SeamBossHeight.Value, sheet.LipDepth.Value)
+        crop = Part.makeBox(30, 24, depth + sheet.LidThickness.Value,
+                            App.Vector(sheet.SeamX.Value - 14, sheet.CaseY.Value,
+                                       sheet.WallTop.Value - depth))
+        for side in ("Left", "Right"):
+            sample = self.doc.getObject("LidSample" + side).Shape
+            actual = self.doc.getObject("Lid" + side).Shape.common(crop)
+            with self.subTest(side=side):
+                self.assertTrue(sample.isValid())
+                self.assertEqual(len(sample.Solids), 1)
+                self.assertLess(sample.cut(actual).Volume, 1e-5)
+                self.assertLess(actual.cut(sample).Volume, 1e-5)
+                self.assertLess(sample.Volume, self.doc.getObject("Lid" + side).Shape.Volume * 0.02)
+                if side == "Right":
+                    self.assertLess(sample.common(self.doc.LidClamp0InsertPocket.Shape).Volume, 1e-5)
+                self.assertLess(sample.common(self.doc.LidClamp0ScrewEnvelope.Shape).Volume, 1e-5)
+                self.assertLess(sample.common(self.doc.LidClamp0DriverAccess.Shape).Volume, 1e-5)
+
+    def test_lid_coupon_meshes_print_with_the_exterior_plate_down(self):
+        for side in ("Left", "Right"):
+            expected_shape = self.doc.getObject("LidSample" + side).Shape.copy()
+            expected_shape.rotate(App.Vector(), App.Vector(1, 0, 0), 180)
+            bounds = expected_shape.BoundBox
+            expected_shape.translate(App.Vector(-bounds.XMin, -bounds.YMin, -bounds.ZMin))
+            expected = MeshPart.meshFromShape(Shape=expected_shape, LinearDeflection=0.1,
+                                              AngularDeflection=0.2, Relative=False)
+            actual = Mesh.Mesh(str(OUTPUT / "print" / f"12-lid-seam-coupon-{side.lower()}.3mf"))
+            with self.subTest(side=side):
+                self.assertEqual(actual.CountPoints, expected.CountPoints)
+                for point in actual.Points:
+                    self.assertLess(min((point.Vector - other.Vector).Length for other in expected.Points),
+                                    0.001)
+                self.assertAlmostEqual(actual.BoundBox.ZMin, 0, places=5)
+
+    def test_lid_coupons_leave_the_v9_assembly_geometry_unchanged(self):
+        previous = App.openDocument(str(ROOT / "v9/acer-homelab.FCStd"))
+        try:
+            parts = [*self.doc.PrintedParts.Group, *self.doc.MetalInserts.Group,
+                     self.doc.Body, self.doc.Body001, self.doc.AlignmentSkeleton]
+            for obj in parts:
+                before = global_shape(previous.getObject(obj.Name))
+                after = global_shape(obj)
+                with self.subTest(part=obj.Name):
+                    self.assertLess(before.cut(after).Volume, 1e-5)
+                    self.assertLess(after.cut(before).Volume, 1e-5)
+        finally:
+            App.closeDocument(previous.Name)
 
 
 if __name__ == "__main__":

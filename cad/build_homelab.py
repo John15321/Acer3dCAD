@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "cad"))
 from gui_state import read_gui_state, set_appearance, write_gui_state
 
-OUTPUT = ROOT / "v7"
+OUTPUT = ROOT / "v10"
 GREEN = (0.12, 0.42, 0.27)
 BLACK = (0.08, 0.09, 0.11)
 CHARCOAL = (0.16, 0.17, 0.19)
@@ -41,6 +41,11 @@ def build():
     OUTPUT.mkdir(exist_ok=True)
     (OUTPUT / "print").mkdir(exist_ok=True)
     config = json.loads((ROOT / "cad/parameters.json").read_text())
+    if not 0 < config["PrintLayerHeight"] <= 0.3:
+        raise ValueError("PrintLayerHeight must be positive and no greater than 0.30 mm")
+    if config["JointClearance"] + 2 * config["PrintLayerHeight"] >= min(
+            config["FloorThickness"], config["LidThickness"]):
+        raise ValueError("Layer-step relief must leave an overlapping floor and lid")
     for size, radius in ((2, config["BoardBossRadius"]), (3, config["LidBossRadius"])):
         outer = config[f"InsertM{size}OuterDiameter"]
         bore = config[f"InsertM{size}BoreDiameter"]
@@ -48,15 +53,15 @@ def build():
             raise ValueError(f"M{size} insert needs thread diameter < bore < outside diameter")
         if radius * 2 < outer + 2 * config["InsertMinimumWall"] - 1e-5:
             raise ValueError(f"M{size} insert boss has insufficient radial wall")
-    for thickness, size in (("JoinerThickness", 3), ("IoPanelBossDepth", 2)):
+    for thickness, size in (("SeamReceiverLength", 3), ("IoPanelBossDepth", 2)):
         if config[thickness] < (config[f"InsertM{size}Length"] + config["InsertDepthAllowance"]
                                 + config["InsertMinimumWall"] - 1e-5):
             raise ValueError(f"{thickness} needs more material behind the insert pocket")
     previous = OUTPUT / "acer-homelab.FCStd"
-    gui_reference = previous if previous.exists() else ROOT / "v6/acer-homelab.FCStd"
+    gui_reference = previous if previous.exists() else ROOT / "v9/acer-homelab.FCStd"
     gui_state = read_gui_state(gui_reference if gui_reference.exists() else ROOT / "v4/v4.FCStd")
     doc = App.openDocument(str(ROOT / "v4/v4.FCStd"))
-    doc.Label = "Acer homelab v7 - black ABS, metal heat-set inserts, lid hidden"
+    doc.Label = "Acer homelab v10 - base and lid joint fit tests"
     original_roots = list(doc.RootObjects)
     board = doc.getObject("Body")
     pipe = doc.getObject("Body001")
@@ -334,11 +339,6 @@ def build():
         base_holes.append(box(f"FloorIntake{i}", 32, 103 + i * 6, p("FloorZ") + " - 1 mm",
                               66, 3, p("FloorThickness") + " + 2 mm"))
 
-    for i, y in enumerate((p("JoinerY1"), p("JoinerY2"))):
-        for j, sign in enumerate((-1, 1)):
-            x = p("SeamX") + f" + {sign} * " + p("JoinerHoleSpacing") + " / 2"
-            base_holes.append(cylinder(f"BaseSpliceHole{i}{j}", x, y, p("FloorZ") + " - 1 mm",
-                                       p("M3Clearance") + " / 2", p("FloorThickness") + " + 2 mm"))
     base = cut("BaseComplete", fuse("BaseWithSupports", additions), base_holes)
 
     lid_plate = box("LidPlate", p("CaseX"), p("CaseY"), p("WallTop"),
@@ -382,33 +382,129 @@ def build():
     for i in range(6):
         lid_holes.append(box(f"BoardGrille{i}", 30, 93 + i*6, p("WallTop") + " - 1 mm",
                              67, 3, p("LidThickness") + " + 2 mm"))
-    for i, y in enumerate((p("JoinerY1"), p("JoinerY2"))):
-        for j, sign in enumerate((-1, 1)):
-            lid_holes.append(cylinder(f"LidSpliceHole{i}{j}",
-                                      p("SeamX") + f" + {sign} * " + p("JoinerHoleSpacing") + " / 2",
-                                      y, p("WallTop") + " - 1 mm", p("M3Clearance") + " / 2",
-                                      p("LidThickness") + " + 2 mm"))
     lid = cut("LidComplete", fuse("LidWithLip", [lid_plate, lip, inlet_ring, duct_roof]), lid_holes)
 
-    def split(part, name, bottom, top, lap_z, thickness):
+    def scarf(name, x, z, thickness, inverted, relief=0):
+        wedge = make("Part::Wedge", name)
+        for prop, value in (("Xmin", 0), ("Xmax", f"({expression(thickness)}) + ({expression(relief)})"),
+                            ("X2min", 0), ("X2max", relief),
+                            ("Ymin", 0), ("Ymax", thickness),
+                            ("Zmin", 0), ("Zmax", p("CaseWidth")),
+                            ("Z2min", 0), ("Z2max", p("CaseWidth")),
+                            ("Placement.Base.x", x),
+                            ("Placement.Base.y", p("CaseY") if inverted else
+                             p("CaseY") + " + " + p("CaseWidth")),
+                            ("Placement.Base.z", z)):
+            set_value(wedge, prop, value)
+        wedge.Placement.Rotation = App.Rotation(App.Vector(1, 0, 0), -90 if inverted else 90)
+        return wedge
+
+    def growing_lap(name, x, y, z, width, run, inverted, relief=0):
+        wedge = make("Part::Wedge", name)
+        for prop, value in (("Xmin", 0), ("Xmax", f"({expression(run)}) + ({expression(relief)})"),
+                            ("X2min", 0), ("X2max", relief),
+                            ("Ymin", 0), ("Ymax", run), ("Zmin", 0), ("Zmax", width),
+                            ("Z2min", 0), ("Z2max", width), ("Placement.Base.x", x),
+                            ("Placement.Base.y", f"({expression(y)}) + ({expression(width)})"
+                             if inverted else y),
+                            ("Placement.Base.z", f"({expression(z)}) {'-' if inverted else '+'} ({expression(run)})")):
+            set_value(wedge, prop, value)
+        wedge.Placement.Rotation = App.Rotation(App.Vector(1, 0, 0), 90 if inverted else -90)
+        return wedge
+
+    def split(part, name, bottom, top, skin_z, thickness, inverted=False):
         lower = box(name + "LeftRegion", p("CaseX") + " - 20 mm", p("CaseY") + " - 20 mm",
                     bottom, p("SeamX") + " - " + p("CaseX") + " + 20 mm",
                     p("CaseWidth") + " + 40 mm", top - bottom)
-        upper = box(name + "RightRegion", p("SeamX"), p("CaseY") + " - 20 mm",
+        upper = box(name + "RightRegion", p("SeamX") + " + " + p("JointClearance"),
+                    p("CaseY") + " - 20 mm",
                     bottom, p("CaseX") + " + " + p("CaseLength") + " - " + p("SeamX") + " + 20 mm",
                     p("CaseWidth") + " + 40 mm", top - bottom)
-        left = boolean("Common", name + "LeftCut", part, lower)
-        right = boolean("Common", name + "RightCut", part, upper)
-        tongue = box(name + "LapTongue", p("SeamX") + " - 0.1 mm", inner_y,
-                     lap_z, p("LapWidth") + " + 0.1 mm", inner_width, thickness)
-        recess = box(name + "LapRecess", p("SeamX") + " - 0.1 mm", inner_y + " - " + p("JointClearance"),
-                     lap_z + " - 0.1 mm", p("LapWidth") + " + " + p("JointClearance") + " + 0.1 mm",
-                     inner_width + " + 2 * " + p("JointClearance"),
-                     thickness + " + 0.2 mm")
-        return (fuse(name + "Left", [left, tongue]), cut(name + "Right", right, [recess]))
+        lap = scarf(name + "Scarf", p("SeamX"), skin_z, thickness, inverted)
+        # Two independently sliced mating slopes can each advance by one layer.
+        relief = "2 * " + p("PrintLayerHeight")
+        recess = scarf(name + "ScarfClearance", p("SeamX") + " + " + p("JointClearance"),
+                       skin_z, thickness, inverted, relief)
+        masks, tools = [lower, lap], [recess]
+        for index in range(2):
+            if inverted:
+                # The lid lip is inside the base walls.
+                y = (lip_y + " + " + p("LipThickness") + " / 2" if index == 0 else
+                     lip_y + " + " + lip_w + " - " + p("LipThickness"))
+                width = p("LipThickness") + " / 2"
+                z = p("WallTop") + " + " + p("JointClearance")
+                run = p("LipDepth") + " + " + p("JointClearance")
+            else:
+                y = (p("CaseY") + " + " + p("Wall") + " / 2" if index == 0 else
+                     p("CaseY") + " + " + p("CaseWidth") + " - " + p("Wall"))
+                width = p("Wall") + " / 2"
+                z, run = floor_top + " - " + p("JointClearance"), p("LapWidth")
+            masks.append(growing_lap(name + f"WallLap{index}", p("SeamX"), y, z, width, run, inverted))
+            tools.append(growing_lap(
+                name + f"WallRebate{index}", p("SeamX") + " + " + p("JointClearance"),
+                y + " - " + p("JointClearance"), z,
+                width + " + 2 * " + p("JointClearance"), run, inverted, relief))
+            if not inverted:
+                # Grow the wall overlap at 45 degrees before its vertical portion.
+                ramp_top = f"({z}) + ({run})"
+                height = p("WallTop") + f" - ({ramp_top})"
+                masks.append(box(name + f"WallLapUpper{index}", p("SeamX") + " - 0.1 mm", y, ramp_top,
+                                 run + " + 0.1 mm", width, height))
+                tools.append(box(name + f"WallRebateUpper{index}", p("SeamX") + " - 0.1 mm",
+                                 y + " - " + p("JointClearance"), ramp_top,
+                                 run + " + " + p("JointClearance") + " + " + relief + " + 0.1 mm",
+                                 width + " + 2 * " + p("JointClearance"), height))
+        left = boolean("Common", name + "LeftOverlap", part, fuse(name + "LeftMask", masks))
+        right = cut(name + "RightOverlap", boolean("Common", name + "RightCut", part, upper), tools)
+        return left, right
 
+    clamp_bosses = []
+
+    def clamp_pair(left, right, name, ys, z, bottom, lid_component=False, reference=True):
+        left_pieces, right_pieces, left_tools, right_tools = [left], [right], [], []
+        for i, y in enumerate(ys):
+            label = name + f"Clamp{i}"
+            width = p("SeamBossWidth")
+            for pieces, suffix, x, length in (
+                # The extra land is a hard stop, preserving hole spacing when tightened.
+                (left_pieces, "HeadBoss", p("SeamX") + " - " + p("SeamHeadGrip"),
+                 p("SeamHeadGrip") + " + " + p("JointClearance")),
+                (right_pieces, "InsertBoss", p("SeamX") + " + " + p("JointClearance"),
+                 p("SeamReceiverLength")),
+            ):
+                boss = box(label + suffix, x, f"({expression(y)}) - {width} / 2", bottom,
+                           length, width, p("SeamBossHeight") + " + 0.1 mm")
+                pieces.append(boss)
+                if reference:
+                    clamp_bosses.append(boss)
+            left_tools.append(cylinder(label + "Clearance", p("SeamX") + " - " + p("SeamHeadGrip") + " - 0.1 mm",
+                                       y, z, p("M3Clearance") + " / 2",
+                                       p("SeamHeadGrip") + " + " + p("JointClearance") + " + 0.2 mm",
+                                       axis=(1, 0, 0)))
+            insert_pocket(label, (p("SeamX") + " + " + p("JointClearance"), y, z), 3,
+                          right_tools, axis=(1, 0, 0), reference=reference, lid_component=lid_component)
+            if reference:
+                cylinder(label + "ScrewEnvelope", p("SeamX") + " - " + p("SeamHeadGrip"), y, z,
+                         1.5, p("SeamScrewLength"), axis=(1, 0, 0))
+                cylinder(label + "HeadEnvelope", p("SeamX") + " - " + p("SeamHeadGrip"), y, z,
+                         p("SeamHeadDiameter") + " / 2", p("ScrewHeadHeight"), axis=(-1, 0, 0))
+                cylinder(label + "DriverAccess", p("SeamX") + " - " + p("SeamHeadGrip")
+                         + " - " + p("ScrewHeadHeight"), y, z, p("SeamDriverDiameter") + " / 2",
+                         p("SeamDriverLength"), axis=(-1, 0, 0))
+        return (cut(name + "Left", fuse(name + "LeftWithBosses", left_pieces), left_tools),
+                cut(name + "Right", fuse(name + "RightWithBosses", right_pieces), right_tools))
+
+    clamp_ys = (p("SeamFrontY"), p("SeamRearY"))
     base_left, base_right = split(base, "Base", -30, 40, p("FloorZ"), p("FloorThickness"))
-    lid_left, lid_right = split(lid, "Lid", -30, 40, p("WallTop"), p("LidThickness"))
+    base_left, base_right = clamp_pair(
+        base_left, base_right, "Base", clamp_ys,
+        floor_top + " + " + p("SeamBossHeight") + " / 2", floor_top + " - 0.1 mm")
+    lid_left, lid_right = split(lid, "Lid", -30, 40, p("WallTop") + " + " + p("LidThickness"),
+                                p("LidThickness"), inverted=True)
+    lid_left, lid_right = clamp_pair(
+        lid_left, lid_right, "Lid", clamp_ys,
+        p("WallTop") + " - " + p("SeamBossHeight") + " / 2",
+        p("WallTop") + " - " + p("SeamBossHeight"), lid_component=True)
     for obj, label, color in ((base_left, "01 Base left", CASE_GREY), (base_right, "02 Base right", CASE_GREY),
                               (lid_left, "03 Lid left (hidden to show interior)", CASE_LID_GREY),
                               (lid_right, "04 Lid right (hidden to show interior)", CASE_LID_GREY)):
@@ -439,24 +535,6 @@ def build():
     panel = finish(cut("IoPanel", panel, panel_tools), printed,
                    "05 Replaceable I-O panel - ESTIMATED openings", CASE_LID_GREY, True)
 
-    def joiner(name, y, z):
-        block = box(name + "Blank", p("SeamX") + " - " + p("JoinerLength") + " / 2",
-                    y + " - " + p("JoinerWidth") + " / 2", z,
-                    p("JoinerLength"), p("JoinerWidth"), p("JoinerThickness"))
-        holes = []
-        for i, sign in enumerate((-1, 1)):
-            x = p("SeamX") + f" + {sign} * " + p("JoinerHoleSpacing") + " / 2"
-            insert_pocket(name + f"Mount{i}", (x, y, z), 3, holes, axis=(0, 0, 1),
-                          lid_component="Lid" in name)
-        return finish(cut(name, block, holes), printed, name + " (M3 metal heat-set inserts)", BLUE,
-                      lid_component="Lid" in name)
-
-    joiners = [
-        joiner("06 Base joiner front", p("JoinerY1"), p("FloorZ") + " - " + p("JoinerThickness")),
-        joiner("07 Base joiner rear", p("JoinerY2"), p("FloorZ") + " - " + p("JoinerThickness")),
-        joiner("08 Lid joiner front", p("JoinerY1"), p("WallTop") + " - " + p("JoinerThickness")),
-        joiner("09 Lid joiner rear", p("JoinerY2"), p("WallTop") + " - " + p("JoinerThickness")),
-    ]
     feet = []
     for i, (x, y) in enumerate(corners):
         foot_z = p("FloorZ") + " - " + p("FootHeight")
@@ -546,6 +624,33 @@ def build():
     coupon = cut("FastenerCoupon", fuse("FastenerCouponSolid", coupon_pieces), coupon_tools)
     finish(coupon, coupons, "ABS heat-set fit coupon: M2 front, M3 rear; -0.2 to +0.2 mm", BLUE)
     coupon.Visibility = False
+    seam_sample = fuse("SeamCouponBlank", [
+        box("SeamCouponFloor", p("SeamX") + " - 14 mm", p("CaseY"), p("FloorZ"),
+            30, 24, p("FloorThickness")),
+        box("SeamCouponWall", p("SeamX") + " - 14 mm", p("CaseY"), floor_top + " - 0.1 mm",
+            30, p("Wall"), 16.1),
+    ])
+    sample_left, sample_right = split(seam_sample, "Sample", -30, 40, p("FloorZ"), p("FloorThickness"))
+    sample_left, sample_right = clamp_pair(
+        sample_left, sample_right, "Sample", (p("SeamFrontY"),),
+        floor_top + " + " + p("SeamBossHeight") + " / 2", floor_top + " - 0.1 mm", reference=False)
+    for obj, label in ((sample_left, "SEAM COUPON left: head side"),
+                       (sample_right, "SEAM COUPON right: insert side")):
+        finish(obj, coupons, label, BLUE)
+        obj.MaterialNote = "Black ABS seam/fastener fit coupon; print before the full halves"
+        obj.Visibility = False
+    lid_sample_depth = f"max({p('SeamBossHeight')}, {p('LipDepth')})"
+    lid_crop = box("LidCouponRegion", p("SeamX") + " - 14 mm", p("CaseY"),
+                   p("WallTop") + " - " + lid_sample_depth, 30, 24,
+                   lid_sample_depth + " + " + p("LidThickness"))
+    lid_samples = []
+    for side, part in (("Left", lid_left), ("Right", lid_right)):
+        obj = boolean("Common", "LidSample" + side, part, lid_crop)
+        finish(obj, coupons, f"LID SEAM COUPON {side.lower()}: print exterior face down",
+               BLUE, lid_component=True)
+        obj.MaterialNote = "Black ABS lid-lip/clamp fit coupon; print exterior face down before full halves"
+        obj.Visibility = False
+        lid_samples.append(obj)
     doc.recompute()
     template = make("Part::Feature", "MeasuredBoardTemplate")
     template.Shape = doc.Pad.Shape.copy()
@@ -607,8 +712,8 @@ def build():
     construction.Visibility = False
     doc.recompute()
 
-    solids = [base_left, base_right, lid_left, lid_right, panel, *joiners, *feet, strap,
-              coupon, template, skeleton, *inserts.Group]
+    solids = [base_left, base_right, lid_left, lid_right, panel, *feet, strap,
+              coupon, sample_left, sample_right, *lid_samples, template, skeleton, *inserts.Group]
     errors = [(obj.Name, obj.getStatusString()) for obj in doc.Objects if "Invalid" in obj.State]
     if errors:
         raise RuntimeError(f"Recompute errors: {errors}")
@@ -626,15 +731,15 @@ def build():
     corrected_overlap = measured_board.common(corrected_pipe).Volume
     if corrected_overlap > 1e-5:
         raise RuntimeError(f"Heat pipe still penetrates board: {corrected_overlap} mm^3")
-    joiner_clearances = {}
-    for obj in joiners:
+    clamp_clearances = {}
+    for obj in clamp_bosses:
         bounds = obj.Shape.BoundBox
         tower = Part.makeBox(bounds.XLength, bounds.YLength, corrected_pipe.BoundBox.ZLength + 2,
                              App.Vector(bounds.XMin, bounds.YMin, corrected_pipe.BoundBox.ZMin - 1))
         clearance = tower.distToShape(corrected_pipe)[0]
-        if clearance < config["JoinerHeatPipeClearance"]:
-            raise RuntimeError(f"Joiner too close to heat pipe in plan: {obj.Label}, {clearance} mm")
-        joiner_clearances[obj.Label] = clearance
+        if clearance < config["SeamHeatPipeClearance"]:
+            raise RuntimeError(f"Clamp too close to heat pipe in plan: {obj.Label}, {clearance} mm")
+        clamp_clearances[obj.Name] = clearance
     trial_board = measured_board.copy()
     trial_board.translate(App.Vector(0, 0, config["SkeletonSeatZ"] - global_shape(doc.Pad).BoundBox.ZMin))
     skeleton_interference = skeleton.Shape.common(trial_board).Volume
@@ -678,16 +783,10 @@ def build():
     for name, clearance in pipe_plastic_clearances.items():
         if clearance < config["PipePlasticClearance"] - 1e-5:
             raise RuntimeError(f"Printed plastic too close to heat pipe: {name}, {clearance} mm")
-    base_bolt_tip = config["FloorZ"] + config["FloorThickness"] - config["BaseJoinerBoltLength"]
     feet_bottom = config["FloorZ"] - config["FootHeight"]
-    desk_clearance = base_bolt_tip - feet_bottom
-    if desk_clearance < config["MinimumDeskClearance"]:
-        raise ValueError(f"Base joiner bolt projects too close to desk: {desk_clearance} mm clearance")
     foot_head_clearance = config["FootHeadRecess"] - config["ScrewHeadHeight"]
     if foot_head_clearance < config["MinimumDeskClearance"] - 1e-5:
         raise ValueError("Foot screw heads project too close to the desk")
-    if config["FootHeight"] - config["JoinerThickness"] < config["MinimumDeskClearance"]:
-        raise ValueError("Feet must extend below the base joiners")
     screw_checks = {}
 
     def screw_check(name, length, grip, size, relief_depth=None):
@@ -704,10 +803,29 @@ def build():
                 raise ValueError(f"{name} screw risks bottoming out in plastic")
         screw_checks[name] = record
 
-    for name, thickness in (("BaseJoinerBoltLength", "FloorThickness"),
-                            ("LidJoinerBoltLength", "LidThickness")):
-        screw_check(name, config[name],
-                    config[thickness] + config["JoinerThickness"] - config["InsertM3Length"], 3)
+    screw_check("Horizontal seam clamps", config["SeamScrewLength"],
+                config["SeamHeadGrip"] + config["JointClearance"], 3, config["InsertM3ReliefDepth"])
+    if config["SeamReceiverLength"] < config["InsertM3ReliefDepth"] + config["InsertMinimumWall"]:
+        raise ValueError("Seam receiver needs a solid floor behind the screw relief")
+    if config["SeamBossHeight"] / 2 < config["InsertM3OuterDiameter"] / 2 + config["InsertMinimumWall"]:
+        raise ValueError("Seam insert boss has insufficient vertical wall")
+    seam_access_clearances = {}
+    for name in ("Base", "Lid"):
+        for i in range(2):
+            prefix = name + f"Clamp{i}"
+            for suffix in ("ScrewEnvelope", "HeadEnvelope", "DriverAccess"):
+                tool = doc.getObject(prefix + suffix).Shape
+                own_parts = (base_left, base_right) if name == "Base" else (lid_left, lid_right)
+                for obj in own_parts:
+                    if tool.common(obj.Shape).Volume > 1e-5:
+                        raise RuntimeError(f"Seam fastener/driver obstructed: {prefix}{suffix}, {obj.Name}")
+                # Driver access is required before installing electronics or placing the lid.
+                if suffix != "DriverAccess":
+                    for obj in hardware_objects:
+                        if tool.common(global_shape(obj)).Volume > 1e-5:
+                            raise RuntimeError(f"Seam fastener/electronics overlap: {prefix}{suffix}, {obj.Name}")
+                seam_access_clearances[prefix + suffix] = min(
+                    tool.distToShape(global_shape(obj))[0] for obj in hardware_objects)
     screw_check("LidScrewLength", config["LidScrewLength"], config["LidThickness"],
                 3, config["InsertM3ReliefDepth"])
     screw_check("FootScrewLength", config["FootScrewLength"], config["FootHeight"] - config["FootHeadRecess"],
@@ -752,12 +870,15 @@ def build():
     export_mesh(lid_left, "03-lid-left.stl", ((1, 0, 0), 180))
     export_mesh(lid_right, "04-lid-right.stl", ((1, 0, 0), 180))
     export_mesh(panel, "05-io-panel-ESTIMATED.stl", ((0, 1, 0), 90))
-    export_mesh(joiners[0], "06-joiner-print-four.stl", ((1, 0, 0), 180))
+    export_mesh(sample_left, "06-seam-coupon-left.stl")
+    export_mesh(sample_right, "06-seam-coupon-right.stl")
     export_mesh(coupon, "07-fastener-test.stl")
     export_mesh(feet[0], "08-foot-print-four.stl", ((1, 0, 0), 180))
     export_mesh(template, "09-measured-board-fit-template.stl")
     export_mesh(strap, "10-dc-jack-strap-ESTIMATED.stl")
     export_mesh(skeleton, "11-motherboard-alignment-skeleton.stl")
+    for side, obj in zip(("left", "right"), lid_samples):
+        export_mesh(obj, f"12-lid-seam-coupon-{side}.stl", ((1, 0, 0), 180))
     printer_limits = [config["PrinterSizeX"], config["PrinterSizeY"], config["PrinterSizeZ"]]
     for record in export_records:
         if any(size > limit + 1e-5 for size, limit in zip(record["size_mm"], printer_limits)):
@@ -826,11 +947,19 @@ def build():
         },
         "heat_pipe_to_printed_parts_clearances_mm": pipe_plastic_clearances,
         "minimum_heat_pipe_to_plastic_clearance_mm": min(pipe_plastic_clearances.values()),
-        "base_joiner_bolt_tip_z_mm": base_bolt_tip,
-        "base_joiner_bolt_to_desk_clearance_mm": desk_clearance,
         "foot_screw_head_to_desk_clearance_mm": foot_head_clearance,
         "printer": {"model": "Bambu Lab P2S", "build_volume_xyz_mm": printer_limits},
-        "joiner_to_heat_pipe_xy_clearances_mm": joiner_clearances,
+        "seam_clamp_to_heat_pipe_xy_clearances_mm": clamp_clearances,
+        "seam_fastener_to_electronics_clearances_mm": seam_access_clearances,
+        "seam": {"floor_lid": "45-degree scarf lap", "walls_lip": "half-thickness lap",
+                 "horizontal_screws": 4, "coupon": ["06-seam-coupon-left.3mf", "06-seam-coupon-right.3mf"],
+                 "lid_coupon": ["12-lid-seam-coupon-left.3mf", "12-lid-seam-coupon-right.3mf"],
+                 "lid_coupon_solid_volume_mm3": sum(obj.Shape.Volume for obj in lid_samples),
+                 "maximum_print_layer_height_mm": config["PrintLayerHeight"],
+                 "independent_layer_step_relief_x_mm": 2 * config["PrintLayerHeight"],
+                 "nominal_sloped_gap_x_mm": config["JointClearance"] + 2 * config["PrintLayerHeight"],
+                 "remaining_gap_after_layer_envelopes_x_mm": config["JointClearance"],
+                 "physical_fit_status": "UNVERIFIED: print and assemble ABS base and lid seam coupons first"},
         "alignment_skeleton": {
             "pins": pin_records,
             "pin_diametral_clearance_mm": config["SkeletonPinClearance"],
@@ -858,7 +987,7 @@ def write_preview(doc, board_shape, pipe_shape, estimates, printed_parts):
     lines = [
         '<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="1320" viewBox="-25 -35 330 286">',
         '<rect x="-25" y="-35" width="330" height="286" fill="#ffffff"/>',
-        '<text x="-15" y="-24" font-family="sans-serif" font-size="5" fill="#111111">Acer homelab v7: black ABS / metal inserts, CPU side up</text>',
+        '<text x="-15" y="-24" font-family="sans-serif" font-size="5" fill="#111111">Acer homelab v10: base and lid joint fit tests, CPU side up</text>',
         '<text x="-15" y="-16" font-family="sans-serif" font-size="3.5" fill="#333333">Measured motherboard + corrected heat pipe. Other hardware and ports are estimated.</text>',
     ]
     for shape, color in shapes:

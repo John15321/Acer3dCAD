@@ -36,7 +36,7 @@ class GuiColourTests(unittest.TestCase):
         self.assertGreater(styled, 0)
 
     def check_document(self, filename, assembly=False):
-        path = ROOT / "v7" / filename
+        path = ROOT / "v10" / filename
         state = read_gui_state(path)
         visibility = {
             node.get("name"): node.find("./Properties/Property[@name='Visibility']/Bool").get("value") == "true"
