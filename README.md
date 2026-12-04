@@ -1,5 +1,8 @@
 # Acer laptop homelab enclosure
 
+**New assistant session:** start with [the CAD/tooling handoff](docs/agent-handoff.md).
+Repository instructions are in `CLAUDE.md` and `.github/copilot-instructions.md`.
+
 **Implementation status: v20 corrects the photo-informed Wi-Fi position and adds case-supported retention.** Its card still points toward the heat pipe. The measured motherboard, cooler and main SSD bay are unchanged. See [the fit contract and physical gates](docs/wifi-retention-v20.md).
 
 Open **[v20/acer-homelab.FCStd](v20/acer-homelab.FCStd)**. The [registered Wi-Fi comparison](v20/wifi-photo-registration.png) shows the placement correction. A low right-base anchor and purchased M2 riser replace the floating OEM standoff assumption. Try [Wi-Fi coupon 21](v20/print/21-wifi-retention-fit-coupon.3mf) only detached, with a nonconductive dummy. Real socket height, antenna routing and omitted OEM structures still need measurement.
