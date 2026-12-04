@@ -1,6 +1,7 @@
 """Focused geometry regression checks, run with FreeCAD's Python."""
 
 import itertools
+import json
 from pathlib import Path
 import sys
 import tempfile
@@ -14,7 +15,7 @@ import MeshPart
 import Part
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "v10"
+OUTPUT = ROOT / "v20"
 sys.path.insert(0, str(ROOT / "cad"))
 from gui_state import read_gui_state, set_appearance, write_gui_state
 from build_homelab import heat_set_melt_band
@@ -24,6 +25,22 @@ def global_shape(obj):
     shape = obj.Shape.copy()
     shape.Placement = obj.getGlobalPlacement()
     return shape
+
+
+def difference_outside(before, after, allowed):
+    difference = before.cut(after)
+    return difference if not difference.Vertexes else difference.cut(allowed)
+
+
+def changed_base_regions(*documents):
+    names = {"MainIoWindow", "DcPowerOpening", "DcJackSeat", "DcPodFloor",
+             "DcJackCradle0", "DcJackCradle1", "DcFrontFence", "DcRearFence",
+             "EstimatedSsdMount", "DcFrameMountClearance0", "DcFrameMountClearance1",
+             "DcAntiRotationKeyRelief",
+             "SsdEdgeSeat0", "SsdEdgeSeat1", "SsdEdgeGuide0", "SsdEdgeGuide1"}
+    return Part.makeCompound([obj.Shape for document in documents for obj in document.Objects
+                              if obj.Name in names or obj.Name.startswith(
+                                  ("IoFrameClearance", "SsdMount22"))])
 
 
 class HomelabGeometryTests(unittest.TestCase):
@@ -78,7 +95,7 @@ class HomelabGeometryTests(unittest.TestCase):
 
     def test_all_exported_meshes_are_watertight_and_fit_p2s_xyz_volume(self):
         paths = sorted((OUTPUT / "print").glob("*.stl"))
-        self.assertEqual(len(paths), 14)
+        self.assertEqual(len(paths), 23)
         for path in paths:
             with self.subTest(mesh=path.name):
                 mesh = Mesh.Mesh(str(path))
@@ -103,7 +120,7 @@ class HomelabGeometryTests(unittest.TestCase):
 
     def test_3mf_exports_preserve_units_geometry_orientation_and_printer_fit(self):
         paths = sorted((OUTPUT / "print").glob("*.3mf"))
-        self.assertEqual(len(paths), 14)
+        self.assertEqual(len(paths), 23)
         namespace = {"m": "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"}
         for path in paths:
             with self.subTest(model=path.name):
@@ -570,8 +587,9 @@ class HomelabGeometryTests(unittest.TestCase):
             for name in ("Base", "Lid"):
                 left = self.doc.getObject(name + "Left").Shape
                 old_left = previous.getObject(name + "Left").Shape
-                self.assertLess(left.cut(old_left).Volume, 1e-5)
-                self.assertLess(old_left.cut(left).Volume, 1e-5)
+                io_tools = changed_base_regions(previous, self.doc)
+                self.assertLess(difference_outside(left, old_left, io_tools).Volume, 1e-5)
+                self.assertLess(difference_outside(old_left, left, io_tools).Volume, 1e-5)
                 for i in range(2):
                     for suffix in ("HeadBoss", "InsertBoss", "InsertPocket", "ScrewEnvelope"):
                         obj_name = name + f"Clamp{i}" + suffix
@@ -618,19 +636,772 @@ class HomelabGeometryTests(unittest.TestCase):
                                     0.001)
                 self.assertAlmostEqual(actual.BoundBox.ZMin, 0, places=5)
 
-    def test_lid_coupons_leave_the_v9_assembly_geometry_unchanged(self):
-        previous = App.openDocument(str(ROOT / "v9/acer-homelab.FCStd"))
+    def test_card_dc_revision_preserves_v12_except_documented_mount_regions(self):
+        previous = App.openDocument(str(ROOT / "v12/acer-homelab.FCStd"))
         try:
             parts = [*self.doc.PrintedParts.Group, *self.doc.MetalInserts.Group,
                      self.doc.Body, self.doc.Body001, self.doc.AlignmentSkeleton]
             for obj in parts:
+                if (obj.Name in ("BaseLeft", "BaseRight", "IoPanel", "DcJackStrap", "DcInternalCradle",
+                                 "EstimatedSsdMountMetalInsert")
+                        or obj.Name.startswith(("DcJackCradle", "DcPanelLug", "SsdMount22", "WifiMount"))):
+                    continue
                 before = global_shape(previous.getObject(obj.Name))
                 after = global_shape(obj)
                 with self.subTest(part=obj.Name):
                     self.assertLess(before.cut(after).Volume, 1e-5)
                     self.assertLess(after.cut(before).Volume, 1e-5)
+            io_regions = changed_base_regions(previous, self.doc)
+            before, after = previous.BaseLeft.Shape, self.doc.BaseLeft.Shape
+            self.assertLess(difference_outside(before, after, io_regions).Volume, 1e-5)
+            self.assertLess(difference_outside(after, before, io_regions).Volume, 1e-5)
         finally:
             App.closeDocument(previous.Name)
+
+    def test_ssd_edge_cradle_is_supported_open_and_retains_the_existing_mount(self):
+        doc, sheet = self.doc, self.doc.Parameters
+        board = doc.SsdEnvelope.Shape
+        for i in range(2):
+            seat = doc.getObject(f"SsdEdgeSeat{i}").Shape
+            guide = doc.getObject(f"SsdEdgeGuide{i}").Shape
+            self.assertLess(seat.BoundBox.ZMin, sheet.FloorZ.Value + sheet.FloorThickness.Value)
+            self.assertAlmostEqual(seat.BoundBox.ZMax, board.BoundBox.ZMin, places=5)
+            self.assertLess(seat.common(board).Volume, 1e-5)
+            top = max((f for f in seat.Faces if f.BoundBox.ZLength < 1e-6),
+                      key=lambda f: f.BoundBox.ZMin)
+            bottom = min((f for f in board.Faces if f.BoundBox.ZLength < 1e-6),
+                         key=lambda f: f.BoundBox.ZMin)
+            self.assertGreater(top.common(bottom).Area, 10)
+            self.assertAlmostEqual(guide.distToShape(board)[0], sheet.CardGuideClearance.Value, places=5)
+            self.assertLess(seat.common(global_shape(doc.Body)).Volume, 1e-5)
+        channel = Part.makeBox(sheet.SsdWidth.Value - 2 * sheet.SsdRailEdgeSeat.Value,
+                               sheet.SsdLength.Value - 19, 3,
+                               App.Vector(sheet.SsdX.Value + sheet.SsdRailEdgeSeat.Value,
+                                          sheet.SsdY.Value + 10, sheet.SsdSeatZ.Value - 3))
+        self.assertLess(channel.common(doc.BaseLeft.Shape).Volume, 1e-5)
+        hole, insert = doc.SsdMountHole, doc.SsdMount2242MetalInsert
+        self.assertAlmostEqual(hole.Placement.Base.x, insert.Shape.BoundBox.Center.x, places=5)
+        self.assertAlmostEqual(hole.Placement.Base.y, insert.Shape.BoundBox.Center.y, places=5)
+        self.assertLess(doc.SsdRetainingScrew.Shape.common(board).Volume, 1e-5)
+        self.assertLess(doc.SsdRetainingScrew.Shape.common(doc.BaseLeft.Shape).Volume, 1e-5)
+
+    def test_wifi_has_a_floor_supported_riser_not_a_floating_oem_post(self):
+        doc, sheet = self.doc, self.doc.Parameters
+        self.assertIsNone(doc.getObject("WifiOemStandoff"))
+        for obj in (doc.WifiEnvelope, doc.WifiSocket, doc.WifiStandoff, doc.WifiRetainingScrew):
+            self.assertIn(obj, doc.Hardware.Group)
+            self.assertNotIn(obj, doc.PrintedParts.Group)
+            self.assertTrue(obj.Shape.isValid())
+            self.assertEqual(len(obj.Shape.Solids), 1)
+            self.assertLess(obj.Shape.common(global_shape(doc.Body)).Volume, 1e-5)
+        self.assertAlmostEqual(doc.WifiEnvelope.Shape.BoundBox.ZMin, sheet.WifiSeatZ.Value)
+        self.assertAlmostEqual(doc.WifiStandoff.Shape.BoundBox.ZMax, sheet.WifiSeatZ.Value)
+        self.assertLess(doc.WifiStandoff.Shape.distToShape(doc.WifiEnvelope.Shape)[0], 1e-5)
+        self.assertLess(doc.WifiRetainingScrew.Shape.common(doc.WifiEnvelope.Shape).Volume, 1e-5)
+        self.assertLess(doc.WifiRetainingScrew.Shape.common(doc.WifiStandoff.Shape).Volume, 1e-5)
+        self.assertGreaterEqual(doc.WifiScrewShank.Shape.BoundBox.ZMin
+                                - doc.WifiStandoffFemaleThread.Shape.BoundBox.ZMin, 0.5)
+        self.assertIn("Do not drill", doc.WifiStandoff.MountingNote)
+        self.assertGreater(doc.WifiMount.Shape.common(doc.BaseRight.Shape).Volume, 1)
+        self.assertLess(doc.WifiStandoff.Shape.distToShape(doc.BaseRight.Shape)[0], 1e-5)
+        self.assertLess(doc.WifiStandoff.Shape.common(doc.BaseRight.Shape).Volume, 1e-5)
+        bearing_probe = doc.WifiStandoff.Shape.copy()
+        bearing_probe.translate(App.Vector(0, 0, -0.01))
+        self.assertGreater(bearing_probe.common(doc.BaseRight.Shape).Volume, 0.05)
+        self.assertGreater(doc.WifiMount.Shape.distToShape(global_shape(doc.Body))[0], 2)
+        self.assertGreaterEqual(doc.WifiMountScrewRelief.Shape.BoundBox.ZMin
+                                - sheet.FloorZ.Value, sheet.InsertMinimumWall.Value)
+        region = doc.WifiRetentionCouponRegion.Shape
+        expected = doc.BaseRight.Shape.common(region)
+        coupon = doc.WifiRetentionFitCoupon.Shape
+        self.assertLess(expected.cut(coupon).Volume, 1e-5)
+        self.assertLess(coupon.cut(expected).Volume, 1e-5)
+        self.assertEqual(len(coupon.Solids), 1)
+        self.assertLess(coupon.Volume, 1000)
+        self.assertIn("DETACHED", doc.WifiRetentionFitCoupon.TestScope)
+        self.assertEqual(doc.WifiSocket.MountedOn, doc.Body)
+
+    def test_charging_jack_is_side_facing_captured_and_does_not_block_ethernet(self):
+        doc, sheet = self.doc, self.doc.Parameters
+        body = doc.DcJack.Shape
+        self.assertGreater(body.BoundBox.XMax, 0)
+        self.assertGreaterEqual(body.BoundBox.XMin, sheet.CaseX.Value - sheet.IoPanelThickness.Value - 1e-5)
+        self.assertAlmostEqual(doc.BaseLeft.Shape.BoundBox.XMin, sheet.CaseX.Value)
+        self.assertLess(body.BoundBox.YMax, sheet.EthernetY.Value)
+        self.assertAlmostEqual(doc.DcJackBarrel.Placement.Rotation.multVec(App.Vector(0, 0, 1)).x, 1)
+        self.assertLess(body.common(doc.BaseLeft.Shape).Volume, 1e-5)
+        self.assertLess(body.common(doc.DcInternalCradle.Shape).Volume, 1e-5)
+        self.assertGreater(doc.DcInternalCradle.Shape.distToShape(global_shape(doc.Body))[0], 0.1)
+        self.assertLess(body.common(doc.DcJackStrap.Shape).Volume, 1e-5)
+        self.assertLess(body.distToShape(doc.DcJackSeat.Shape)[0], 1e-5)
+        for dx in (-0.5, 0.5):
+            shifted = body.copy()
+            shifted.translate(App.Vector(dx, 0, 0))
+            self.assertGreater(shifted.common(doc.DcInternalCradle.Shape).Volume, 0.1)
+        old_opening = Part.makeCylinder(4.5, sheet.Wall.Value, App.Vector(28, sheet.CaseY.Value, 5),
+                                       App.Vector(0, 1, 0))
+        self.assertAlmostEqual(old_opening.common(doc.BaseLeft.Shape).Volume, old_opening.Volume, places=5)
+        access = doc.MainPort0Access.Shape
+        for obj in (doc.BaseLeft, doc.IoPanel, doc.DcInternalCradle, doc.DcJackStrap):
+            self.assertLess(access.common(obj.Shape).Volume, 1e-5)
+        for obj in (doc.BaseLeft, doc.DcInternalCradle, doc.DcJackStrap):
+            self.assertGreater(access.distToShape(obj.Shape)[0], 0.1)
+        self.assertIn("NOT", doc.MainPort0.RepairStatus)
+
+    def test_card_and_dc_parameters_survive_saved_edit_and_revert(self):
+        sheet = self.doc.Parameters
+        values = {"SsdWidth": "23 mm", "SsdThickness": "2.1 mm", "TabScrewLength": "6 mm",
+                  "WifiSeatZ": "4.5 mm", "WifiLength": "32 mm",
+                  "DcBodyY": "26 mm", "SsdSeatZ": "3 mm",
+                  "SsdInsertionDepth": "2 mm", "SsdLength": "80 mm",
+                  "SsdStandoffHeight": "7 mm", "SsdStandoffThreadDepth": "4.5 mm",
+                  "SsdX": "11.5 mm", "SsdSocketInset": "4 mm", "SsdMountEndInset": "0.3 mm",
+                  "SsdDriverDiameter": "7 mm", "SsdDriverLength": "35 mm",
+                  "Rj45BenchPlugWidth": "12.8 mm",
+                  "Rj45BenchCatchX": "8.5 mm", "Rj45BenchSeatZ": "4.8 mm",
+                  "Rj45BenchEntryLength": "1.5 mm", "Rj45BenchEntryFlare": "0.6 mm"}
+        originals = {name: sheet.getContents(sheet.getCellFromAlias(name)) for name in values}
+        names = ("BaseLeft", "BaseRight", "WifiRetentionFitCoupon", "SsdEnvelope", "SsdRetainingScrew", "WifiEnvelope", "WifiSocket",
+                 "WifiStandoff", "WifiRetainingScrew", "DcJack", "DcJackStrap", "IoPanel",
+                 "DcInternalCradle", "SsdSocket", "Rj45BenchGuide", "Rj45BenchLid",
+                 "Rj45BenchPlugBodyGauge", "DcFrameFitCoupon", "DcPodFitCoupon",
+                 "Rj45BenchEntryFlare0", "Rj45BenchEntryFlare1", "Rj45BenchReleaseProbe",
+                 "SsdRetentionFitCoupon", "SsdDriverAccess", "SsdStandoff")
+        shapes = {name: self.doc.getObject(name).Shape.copy() for name in names}
+        try:
+            for name, value in values.items():
+                sheet.set(sheet.getCellFromAlias(name), "=" + value)
+            self.doc.recompute()
+            for name in names:
+                self.assertTrue(self.doc.getObject(name).Shape.isValid(), name)
+            self.assertAlmostEqual(self.doc.WifiEnvelope.Shape.BoundBox.ZMin, 4.5)
+            self.assertAlmostEqual(self.doc.WifiEnvelope.Shape.BoundBox.YMin,
+                                   sheet.WifiY.Value + sheet.WifiInsertionDepth.Value - 32)
+            self.assertAlmostEqual(self.doc.WifiMountHole.Placement.Base.y,
+                                   sheet.WifiY.Value + sheet.WifiInsertionDepth.Value - 32 + sheet.WifiMountEndInset.Value)
+            self.assertAlmostEqual(self.doc.DcPanelJackOpening.Placement.Base.y, 31)
+            self.assertLess(self.doc.SsdScrewShank.Shape.common(self.doc.SsdEnvelope.Shape).Volume, 1e-5)
+            self.assertGreater(self.doc.SsdMountHole.Shape.BoundBox.ZMax,
+                               self.doc.SsdEnvelope.Shape.BoundBox.ZMax)
+            self.assertAlmostEqual(self.doc.SsdEnvelope.Shape.BoundBox.YMin,
+                                   sheet.SourceBoardHeight.Value - 4 - 2)
+            self.assertAlmostEqual(self.doc.SsdEnvelope.Shape.BoundBox.ZMin, 3)
+            self.assertLess(self.doc.SsdSocket.Shape.common(self.doc.SsdEnvelope.Shape).Volume, 1e-5)
+            self.assertLess(self.doc.SsdRetainingScrew.Shape.common(self.doc.SsdRetentionFitCoupon.Shape).Volume, 1e-5)
+            self.assertAlmostEqual(self.doc.SsdDriverAccess.Radius.Value, 3.5)
+            self.assertAlmostEqual(self.doc.SsdDriverAccess.Shape.BoundBox.ZLength, 35)
+            expected = self.doc.BaseLeft.Shape.common(self.doc.SsdRetentionCouponRegion.Shape)
+            self.assertLess(expected.cut(self.doc.SsdRetentionFitCoupon.Shape).Volume, 1e-5)
+            self.assertLess(self.doc.SsdRetentionFitCoupon.Shape.cut(expected).Volume, 1e-5)
+            self.assertLess(self.doc.Rj45BenchGuide.Shape.common(self.doc.Rj45BenchPlugBodyGauge.Shape).Volume, 1e-5)
+            self.assertAlmostEqual(self.doc.Rj45BenchReleaseOpening.Shape.BoundBox.XMax,
+                                   self.doc.Rj45BenchCatch.Shape.BoundBox.XMin)
+            self.assertLess(self.doc.BaseLeft.Shape.common(self.doc.IoPanel.Shape).Volume, 1e-5)
+            self.assertLess(self.doc.DcJack.Shape.common(self.doc.BaseLeft.Shape).Volume, 1e-5)
+            with tempfile.TemporaryDirectory(prefix="acer-card-test-") as directory:
+                path = Path(directory) / "cards.FCStd"
+                self.doc.saveCopy(str(path))
+                copy = App.openDocument(str(path))
+                try:
+                    copy.recompute()
+                    for name, value in originals.items():
+                        copy.Parameters.set(copy.Parameters.getCellFromAlias(name), value)
+                    copy.recompute()
+                    for name, before in shapes.items():
+                        after = copy.getObject(name).Shape
+                        self.assertLess(before.cut(after).Volume, 1e-5, name)
+                        self.assertLess(after.cut(before).Volume, 1e-5, name)
+                finally:
+                    App.closeDocument(copy.Name)
+        finally:
+            for name, value in originals.items():
+                sheet.set(sheet.getCellFromAlias(name), value)
+            self.doc.recompute()
+
+    def test_internal_jack_fence_roots_are_supported_by_the_flat_printed_seat(self):
+        doc, sheet = self.doc, self.doc.Parameters
+        for name in ("DcFrontFence", "DcRearFence"):
+            bounds = doc.getObject(name).Shape.BoundBox
+            below = Part.makeBox(bounds.XLength, bounds.YLength, 0.2,
+                                  App.Vector(bounds.XMin, bounds.YMin, bounds.ZMin - 0.2))
+            self.assertLess(below.cut(doc.DcInternalCradle.Shape).Volume, 1e-5, name)
+        bounds = doc.DcJackSeat.Shape.BoundBox
+        under = Part.makeBox(bounds.XLength, bounds.YLength, 0.2,
+                              App.Vector(bounds.XMin, bounds.YMin, bounds.ZMin))
+        self.assertLess(under.cut(doc.DcInternalCradle.Shape).Volume, 1e-5)
+        self.assertLess(doc.BaseLeft.Shape.common(doc.IoPanel.Shape).Volume, 1e-5)
+
+    def test_local_card_and_jack_fit_coupons_are_exact_supported_base_crops(self):
+        for name, region in (("DcPodFitCoupon", "DcPodCouponRegion"),
+                             ("SsdGuideFitCoupon", "SsdGuideCouponRegion")):
+            sample = self.doc.getObject(name)
+            parent = self.doc.IoPanel if name == "DcPodFitCoupon" else self.doc.BaseLeft
+            expected = parent.Shape.common(self.doc.getObject(region).Shape)
+            with self.subTest(coupon=name):
+                self.assertIn(sample, self.doc.FitTests.Group)
+                self.assertNotIn(sample, self.doc.PrintedParts.Group)
+                self.assertFalse(sample.Visibility)
+                self.assertTrue(sample.Shape.isValid())
+                self.assertEqual(len(sample.Shape.Solids), 1)
+                self.assertLess(sample.Shape.cut(expected).Volume, 1e-5)
+                self.assertLess(expected.cut(sample.Shape).Volume, 1e-5)
+                self.assertLess(sample.Shape.Volume, self.doc.BaseLeft.Shape.Volume * 0.1)
+
+    def test_ssd_socket_is_board_mounted_and_the_card_enters_its_open_mouth(self):
+        doc, sheet = self.doc, self.doc.Parameters
+        socket, card = doc.SsdSocket.Shape, doc.SsdEnvelope.Shape
+        self.assertEqual(doc.SsdSocket.MountedOn, doc.Body)
+        self.assertAlmostEqual(socket.BoundBox.YMax, sheet.SourceBoardHeight.Value - sheet.SsdSocketInset.Value)
+        self.assertAlmostEqual(socket.BoundBox.YMax - card.BoundBox.YMin, sheet.SsdInsertionDepth.Value)
+        self.assertAlmostEqual(socket.BoundBox.ZMin, 0)
+        self.assertLess(socket.distToShape(global_shape(doc.Body))[0], 1e-5)
+        self.assertGreater(card.distToShape(global_shape(doc.Body))[0], 0.1)
+        self.assertLess(socket.common(card).Volume, 1e-5)
+        self.assertGreater(socket.distToShape(card)[0], 0.1)
+        self.assertAlmostEqual(doc.SsdMount2242.Shape.BoundBox.ZMax, sheet.SsdAnchorZ.Value)
+        self.assertAlmostEqual(doc.SsdStandoff.Shape.BoundBox.ZMax, sheet.SsdSeatZ.Value)
+
+    def test_ssd_retention_fixture_copies_both_full_rails_and_the_complete_mount(self):
+        doc, sheet = self.doc, self.doc.Parameters
+        coupon = doc.SsdRetentionFitCoupon
+        self.assertEqual(coupon.InstalledParent, doc.BaseLeft)
+        self.assertIn(coupon, doc.FitTests.Group)
+        self.assertNotIn(coupon, doc.PrintedParts.Group)
+        self.assertFalse(coupon.Visibility)
+        self.assertTrue(coupon.Shape.isValid())
+        self.assertEqual(len(coupon.Shape.Solids), 1)
+        expected = doc.BaseLeft.Shape.common(doc.SsdRetentionCouponRegion.Shape)
+        self.assertLess(expected.cut(coupon.Shape).Volume, 1e-5)
+        self.assertLess(coupon.Shape.cut(expected).Volume, 1e-5)
+        for name in ("SsdEdgeSeat0", "SsdEdgeSeat1", "SsdEdgeGuide0", "SsdEdgeGuide1",
+                     "SsdMount2230", "SsdMount2242", "SsdMount2260", "SsdMount2280"):
+            feature = doc.getObject(name).Shape.common(doc.BaseLeft.Shape)
+            self.assertLess(feature.cut(coupon.Shape).Volume, 1e-5, name)
+        self.assertGreater(doc.SsdMount2242.Shape.cut(doc.SsdGuideFitCoupon.Shape).Volume, 1)
+        for obj in (doc.SsdEnvelope, doc.SsdRetainingScrew, doc.SsdDriverAccess):
+            self.assertLess(coupon.Shape.common(obj.Shape).Volume, 1e-5, obj.Name)
+        melt_band = heat_set_melt_band(doc.SsdMount2242MetalInsert)
+        interference = coupon.Shape.common(doc.SsdMount2242MetalInsert.Shape)
+        self.assertLess(interference.cut(melt_band).Volume, 1e-5)
+        self.assertGreater(interference.Volume, 0)
+        self.assertLess(coupon.Shape.Volume, doc.BaseLeft.Shape.Volume * 0.1)
+        self.assertAlmostEqual(coupon.Shape.BoundBox.ZMin, sheet.FloorZ.Value, places=5)
+        shape = coupon.Shape.copy()
+        bounds = shape.BoundBox
+        shape.translate(App.Vector(-bounds.XMin, -bounds.YMin, -bounds.ZMin))
+        expected_mesh = MeshPart.meshFromShape(Shape=shape, LinearDeflection=0.1,
+                                               AngularDeflection=0.2, Relative=False)
+        for extension in ("stl", "3mf"):
+            actual_mesh = Mesh.Mesh(str(OUTPUT / "print" / f"19-ssd-retention-fit-coupon.{extension}"))
+            self.assertEqual(actual_mesh.CountPoints, expected_mesh.CountPoints)
+            self.assertEqual(actual_mesh.CountFacets, expected_mesh.CountFacets)
+            for left, right in ((actual_mesh, expected_mesh), (expected_mesh, actual_mesh)):
+                for point in left.Points:
+                    self.assertLess(min((point.Vector - other.Vector).Length for other in right.Points), 0.001)
+
+    def test_ssd_service_driver_clears_the_installed_lid_off_assembly(self):
+        doc = self.doc
+        driver = doc.SsdDriverAccess
+        self.assertIn(driver, doc.Construction.Group)
+        self.assertFalse(driver.Visibility)
+        self.assertAlmostEqual(driver.Shape.BoundBox.ZMin, doc.SsdScrewHead.Shape.BoundBox.ZMax)
+        obstacles = [*doc.PrintedParts.Group, *doc.MetalInserts.Group, doc.Body, doc.Body001]
+        obstacles += [o for o in doc.Hardware.Group if "Shape" in o.PropertiesList]
+        for obj in obstacles:
+            if "LidComponent" in obj.PropertiesList and obj.LidComponent:
+                continue
+            self.assertLess(driver.Shape.common(global_shape(obj)).Volume, 1e-5, obj.Name)
+        self.assertGreater(driver.Shape.common(doc.LidLeft.Shape).Volume, 1)
+        for obj in doc.FitTests.Group:
+            self.assertIn("PLA permitted" if obj.Name in ("MeasuredBoardTemplate", "AlignmentSkeleton")
+                          else "ABS", obj.MaterialNote, obj.Name)
+
+    def test_ssd_pose_matches_the_photographed_short_card_not_the_long_metal_carrier(self):
+        doc, sheet = self.doc, self.doc.Parameters
+        evidence = json.loads((OUTPUT / "photo-placement.json").read_text())
+        observations = evidence["approximate_world_observations_mm"]
+        mouth = App.Vector(sheet.SsdX.Value + sheet.SsdWidth.Value / 2, sheet.SsdSocketMouthY.Value, 0)
+        tail = doc.SsdMountHole.Placement.Base
+        for point, name in ((mouth, "socket_mouth_centre"), (tail, "card_tail_screw_centre")):
+            expected = App.Vector(*observations[name], 0)
+            self.assertLess(App.Vector(point.x, point.y, 0).distanceToPoint(expected), 2.5, name)
+        self.assertLess(doc.SsdEnvelope.Shape.BoundBox.YLength, 50)
+        end = doc.SsdEnvelope.Shape.BoundBox.YMax
+        notch_exit = Part.makeBox(1, 1, sheet.SsdThickness.Value + 0.2,
+                                  App.Vector(tail.x - 0.5, end - 0.5, sheet.SsdSeatZ.Value - 0.1))
+        self.assertLess(notch_exit.common(doc.SsdEnvelope.Shape).Volume, 1e-5)
+        for obj in (doc.SsdEnvelope, doc.SsdSocket, doc.SsdRetainingScrew):
+            for neighbour in (doc.RamEnvelope, doc.MainAudioJack):
+                self.assertGreater(obj.Shape.distToShape(neighbour.Shape)[0], 0.1, obj.Name)
+
+    def test_multi_length_revision_preserves_unrelated_v17_parts_and_print_meshes(self):
+        previous = App.openDocument(str(ROOT / "v17/acer-homelab.FCStd"))
+        try:
+            changed = {"BaseLeft", "BaseRight", "EstimatedSsdMountMetalInsert",
+                       "SsdGuideFitCoupon", "SsdRetentionFitCoupon",
+                       "WifiEnvelope", "WifiSocket", "WifiOemStandoff", "WifiRetainingScrew"}
+            objects = [*previous.PrintedParts.Group, *previous.MetalInserts.Group,
+                       *previous.FitTests.Group, previous.Body, previous.Body001]
+            objects += [o for o in previous.Hardware.Group if "Shape" in o.PropertiesList]
+            names = {obj.Name for obj in objects if obj.Name not in changed}
+            for name in names:
+                before, after = global_shape(previous.getObject(name)), global_shape(self.doc.getObject(name))
+                self.assertLess(before.cut(after).Volume, 1e-5, name)
+                self.assertLess(after.cut(before).Volume, 1e-5, name)
+            for path in (ROOT / "v17/print").glob("*.stl"):
+                if path.name.startswith(("01-", "02-", "14-", "19-")):
+                    continue
+                self.assertEqual(path.read_bytes(), (OUTPUT / "print" / path.name).read_bytes(), path.name)
+        finally:
+            App.closeDocument(previous.Name)
+
+    def test_four_standard_ssd_lengths_have_fixed_spaced_anchors_and_one_movable_standoff(self):
+        doc, sheet = self.doc, self.doc.Parameters
+        lengths = (30, 42, 60, 80)
+        anchors = [doc.getObject(f"SsdMount22{length}") for length in lengths]
+        centres = [anchor.Placement.Base.y for anchor in anchors]
+        for left, right, expected in zip(centres, centres[1:], (12, 18, 20)):
+            self.assertAlmostEqual(right - left, expected)
+        for anchor in anchors:
+            self.assertAlmostEqual(anchor.Shape.BoundBox.ZMax, sheet.SsdAnchorZ.Value)
+        socket = doc.SsdSocket.Shape.copy()
+        cell = sheet.getCellFromAlias("SsdLength")
+        original = sheet.getContents(cell)
+        try:
+            with tempfile.TemporaryDirectory(prefix="acer-ssd-lengths-") as directory:
+                for length in lengths:
+                    sheet.set(cell, f"={length} mm")
+                    doc.recompute()
+                    insert = doc.getObject(f"SsdMount22{length}MetalInsert")
+                    self.assertAlmostEqual(doc.SsdStandoff.Shape.BoundBox.Center.y, insert.Shape.BoundBox.Center.y)
+                    self.assertAlmostEqual(doc.SsdStandoff.Shape.BoundBox.ZMax, doc.SsdEnvelope.Shape.BoundBox.ZMin)
+                    self.assertLess(doc.SsdStandoff.Shape.common(doc.BaseLeft.Shape).Volume, 1e-5)
+                    self.assertLess(doc.SsdStandoff.Shape.common(doc.SsdEnvelope.Shape).Volume, 1e-5)
+                    self.assertLess(doc.SsdStandoff.Shape.common(doc.SsdRetainingScrew.Shape).Volume, 1e-5)
+                    self.assertLess(doc.SsdStandoff.Shape.common(insert.Shape).Volume, 1e-5)
+                    self.assertLess(socket.cut(doc.SsdSocket.Shape).Volume, 1e-5)
+                    self.assertLess(doc.SsdSocket.Shape.cut(socket).Volume, 1e-5)
+                    for anchor, y in zip(anchors, centres):
+                        self.assertAlmostEqual(anchor.Placement.Base.y, y)
+                        self.assertGreater(anchor.Shape.distToShape(doc.SsdUnderbodyKeepout.Shape)[0], 1)
+                    for obj in (doc.BaseLeft, doc.SsdStandoff):
+                        self.assertGreater(obj.Shape.distToShape(doc.SsdUnderbodyKeepout.Shape)[0], 0.1)
+                    path = Path(directory) / f"22{length}.FCStd"
+                    doc.saveCopy(str(path))
+                    copy = App.openDocument(str(path))
+                    try:
+                        copy.recompute()
+                        self.assertAlmostEqual(copy.Parameters.SsdLength.Value, length)
+                        for name in ("SsdStandoff", "SsdEnvelope", "BaseLeft"):
+                            before, after = doc.getObject(name).Shape, copy.getObject(name).Shape
+                            self.assertLess(before.cut(after).Volume, 1e-5, name)
+                            self.assertLess(after.cut(before).Volume, 1e-5, name)
+                    finally:
+                        App.closeDocument(copy.Name)
+        finally:
+            sheet.set(cell, original)
+            doc.recompute()
+
+    def test_ssd_movable_standoff_has_blind_floor_and_both_thread_engagements(self):
+        doc, sheet = self.doc, self.doc.Parameters
+        self.assertGreaterEqual(sheet.SsdStandoffStudLength.Value, sheet.InsertM2Length.Value)
+        self.assertGreaterEqual(doc.SsdScrewShank.Shape.BoundBox.ZMin
+                                - doc.SsdStandoffFemaleThread.Shape.BoundBox.ZMin, 0.5)
+        for length in (30, 42, 60, 80):
+            relief = doc.getObject(f"SsdMount22{length}ScrewRelief").Shape
+            self.assertGreaterEqual(relief.BoundBox.ZMin - sheet.FloorZ.Value, sheet.InsertMinimumWall.Value)
+            pocket = doc.getObject(f"SsdMount22{length}InsertPocket").Shape
+            self.assertLess(pocket.common(doc.BaseLeft.Shape).Volume, 1e-5)
+        self.assertGreaterEqual(sheet.InsertM2ReliefDepth.Value - sheet.SsdStandoffStudLength.Value, 0.5)
+        self.assertIn("only one", doc.SsdStandoff.MountingNote)
+
+    def test_second_ssd_bay_is_removed_without_changing_main_bay_or_other_parts(self):
+        doc, sheet = self.doc, self.doc.Parameters
+        self.assertFalse(any(obj.Name.startswith("WifiNvme") for obj in doc.Objects))
+        self.assertFalse(any(name.startswith("WifiNvme") for name in sheet.PropertiesList))
+        previous = App.openDocument(str(ROOT / "v18/acer-homelab.FCStd"))
+        try:
+            region = previous.WifiNvmeCouponRegion.Shape
+            bounds = region.BoundBox
+            floor = Part.makeBox(bounds.XLength, bounds.YLength, sheet.FloorThickness.Value,
+                                 App.Vector(bounds.XMin, bounds.YMin, sheet.FloorZ.Value))
+            actual = doc.BaseLeft.Shape.common(region)
+            self.assertLess(actual.cut(floor).Volume, 1e-5)
+            self.assertLess(floor.cut(actual).Volume, 1e-5)
+            before, after = previous.BaseLeft.Shape, doc.BaseLeft.Shape
+            self.assertLess(difference_outside(before, after, region).Volume, 1e-5)
+            self.assertLess(difference_outside(after, before, region).Volume, 1e-5)
+            objects = [*previous.PrintedParts.Group, *previous.MetalInserts.Group,
+                       *previous.FitTests.Group, previous.Body, previous.Body001]
+            objects += [obj for obj in previous.Hardware.Group if "Shape" in obj.PropertiesList]
+            for name in {obj.Name for obj in objects}:
+                if (name in ("BaseLeft", "BaseRight", "WifiEnvelope", "WifiSocket", "WifiOemStandoff", "WifiRetainingScrew")
+                        or name.startswith("WifiNvme")):
+                    continue
+                before, after = global_shape(previous.getObject(name)), global_shape(doc.getObject(name))
+                self.assertLess(before.cut(after).Volume, 1e-5, name)
+                self.assertLess(after.cut(before).Volume, 1e-5, name)
+            for path in (ROOT / "v18/print").glob("*.stl"):
+                if path.name.startswith(("01-", "02-", "21-")):
+                    continue
+                current = OUTPUT / "print" / path.name
+                if path.read_bytes() == current.read_bytes():
+                    continue
+                before_mesh, after_mesh = Mesh.Mesh(str(path)), Mesh.Mesh(str(current))
+                self.assertEqual(before_mesh.CountFacets, after_mesh.CountFacets, path.name)
+                self.assertAlmostEqual(before_mesh.Volume, after_mesh.Volume, delta=0.001, msg=path.name)
+                self.assertEqual(
+                    {tuple(round(value, 5) for value in point.Vector) for point in before_mesh.Points},
+                    {tuple(round(value, 5) for value in point.Vector) for point in after_mesh.Points}, path.name)
+            for extension in ("stl", "3mf"):
+                self.assertFalse((OUTPUT / "print" / f"21-wifi-nvme-fit-coupon.{extension}").exists())
+        finally:
+            App.closeDocument(previous.Name)
+
+    def test_wifi_photo_pose_insertion_notch_and_direction_toward_heat_pipe(self):
+        doc, sheet = self.doc, self.doc.Parameters
+        self.assertAlmostEqual(doc.WifiEnvelope.Shape.BoundBox.YMax, sheet.WifiY.Value + sheet.WifiInsertionDepth.Value)
+        self.assertAlmostEqual(doc.WifiEnvelope.Shape.BoundBox.YMin, sheet.WifiCardY.Value)
+        self.assertAlmostEqual(doc.WifiSocket.Shape.BoundBox.YMin, sheet.WifiY.Value)
+        self.assertAlmostEqual(doc.WifiMountHole.Placement.Base.y,
+                               sheet.WifiMountY.Value)
+        self.assertLess(doc.WifiEnvelope.Shape.common(doc.WifiSocket.Shape).Volume, 1e-5)
+        pipe = global_shape(doc.Body001)
+        tail = App.Vector(sheet.WifiX.Value + sheet.WifiWidth.Value / 2,
+                          doc.WifiMountHole.Placement.Base.y, sheet.WifiSeatZ.Value)
+        mouth = App.Vector(tail.x, sheet.WifiY.Value, tail.z)
+        self.assertLess(Part.Vertex(tail).distToShape(pipe)[0], Part.Vertex(mouth).distToShape(pipe)[0])
+        evidence = json.loads((OUTPUT / "wifi-photo-placement.json").read_text())
+        for name, point in (("socket_mouth_centre", mouth), ("card_tail_screw_centre", tail)):
+            observed = App.Vector(*evidence["observed_world_xy_mm"][name], point.z)
+            self.assertLess(point.distanceToPoint(observed), 2.5, name)
+        exit_probe = Part.makeBox(1, 1, sheet.WifiThickness.Value + 0.2,
+                                  App.Vector(tail.x - 0.5, tail.y - 0.5, sheet.WifiSeatZ.Value - 0.1))
+        self.assertLess(exit_probe.common(doc.WifiEnvelope.Shape).Volume, 1e-5)
+        previous = App.openDocument(str(ROOT / "v19/acer-homelab.FCStd"))
+        try:
+            changed = {"BaseRight", "WifiEnvelope", "WifiSocket", "WifiOemStandoff", "WifiRetainingScrew"}
+            objects = [*previous.PrintedParts.Group, *previous.MetalInserts.Group,
+                       *previous.FitTests.Group, previous.Body, previous.Body001]
+            objects += [obj for obj in previous.Hardware.Group if "Shape" in obj.PropertiesList]
+            for name in {obj.Name for obj in objects} - changed:
+                before, after = global_shape(previous.getObject(name)), global_shape(doc.getObject(name))
+                self.assertLess(before.cut(after).Volume, 1e-5, name)
+                self.assertLess(after.cut(before).Volume, 1e-5, name)
+            before, after = previous.BaseRight.Shape, doc.BaseRight.Shape
+            for a, b in ((before, after), (after, before)):
+                self.assertLess(difference_outside(a, b, doc.WifiMount.Shape).Volume, 1e-5)
+            for name in ("WifiEnvelope", "WifiSocket", "WifiStandoff", "WifiRetainingScrew"):
+                after = global_shape(doc.getObject(name))
+                self.assertGreater(after.distToShape(pipe)[0], 0.1, name)
+                for neighbour in (doc.RamEnvelope, doc.SsdEnvelope, doc.SsdSocket, doc.FanCable):
+                    self.assertGreater(after.distToShape(neighbour.Shape)[0], 0.1, (name, neighbour.Name))
+            driver = Part.makeCylinder(3, 30, App.Vector(tail.x, tail.y, sheet.WifiSeatZ.Value
+                                                        + sheet.WifiThickness.Value + 1.5))
+            for obj in [*doc.PrintedParts.Group, doc.Body, doc.Body001, doc.FanCover,
+                        doc.FanCable, doc.FanCablePlug, doc.FanBoardHeader]:
+                if "LidComponent" in obj.PropertiesList and obj.LidComponent:
+                    continue
+                self.assertGreater(driver.distToShape(global_shape(obj))[0], 0.1, obj.Name)
+        finally:
+            App.closeDocument(previous.Name)
+
+    def test_complete_dc_fixture_has_the_actual_wall_key_and_m2x8_stack(self):
+        doc, sheet = self.doc, self.doc.Parameters
+        frame = doc.DcFrameFitCoupon.Shape
+        expected = doc.BaseLeft.Shape.common(doc.DcPodCouponRegion.Shape)
+        self.assertTrue(frame.isValid())
+        self.assertEqual(len(frame.Solids), 1)
+        self.assertLess(frame.cut(expected).Volume, 1e-5)
+        self.assertLess(expected.cut(frame).Volume, 1e-5)
+        self.assertLess(frame.common(doc.DcInternalCradle.Shape).Volume, 1e-5)
+        self.assertLess(frame.common(doc.DcPodFitCoupon.Shape).Volume, 1e-5)
+        self.assertAlmostEqual(doc.DcAntiRotationKey.Shape.distToShape(frame)[0], 0.2, places=5)
+        shank = Part.makeCylinder(1, sheet.DcPanelScrewLength.Value,
+                                  App.Vector(sheet.CaseX.Value - sheet.IoPanelThickness.Value,
+                                             sheet.DcBodyY.Value - 5, sheet.DcBodyZ.Value + 2),
+                                  App.Vector(1, 0, 0))
+        for obj in (doc.DcPodFitCoupon, doc.DcFrameFitCoupon, doc.DcInternalCradle):
+            self.assertLess(shank.common(obj.Shape).Volume, 1e-5, obj.Name)
+        wrong_stack = doc.DcInternalCradle.Shape.copy()
+        wrong_stack.translate(App.Vector(-sheet.Wall.Value, 0, 0))
+        self.assertGreater(wrong_stack.common(doc.DcPodFitCoupon.Shape).Volume, 0.1)
+        self.assertGreater(shank.common(wrong_stack).Volume, 0.1)
+        self.assertAlmostEqual(doc.DcPodFitCoupon.Shape.BoundBox.ZMax, sheet.WallTop.Value)
+
+    def test_rj45_bench_concept_has_clear_body_path_catch_and_release_opening(self):
+        doc = self.doc
+        for obj in (doc.Rj45BenchGuide, doc.Rj45BenchLid, doc.Rj45BenchCatchPlate):
+            self.assertTrue(obj.Shape.isValid(), obj.Name)
+            self.assertEqual(len(obj.Shape.Solids), 1)
+            self.assertIn(obj, doc.FitTests.Group)
+            self.assertNotIn(obj, doc.PrintedParts.Group)
+            self.assertFalse(obj.Visibility)
+            self.assertGreater(obj.Shape.distToShape(global_shape(doc.Body))[0], 1)
+            self.assertLess(obj.Shape.common(doc.Rj45BenchPlugBodyGauge.Shape).Volume, 1e-5)
+        body = doc.Rj45BenchPlugBodyGauge.Shape.BoundBox
+        approach = Part.makeBox(body.XLength + 20, body.YLength, body.ZLength,
+                                App.Vector(body.XMin - 20, body.YMin, body.ZMin))
+        self.assertLess(approach.common(doc.Rj45BenchGuide.Shape).Volume, 1e-5)
+        self.assertLess(approach.common(doc.Rj45BenchLid.Shape).Volume, 1e-5)
+        self.assertLess(doc.Rj45BenchReleaseOpening.Shape.common(doc.Rj45BenchGuide.Shape).Volume, 1e-5)
+        self.assertLess(doc.Rj45BenchGuide.Shape.common(doc.Rj45BenchLid.Shape).Volume, 1e-5)
+        catch = doc.Rj45BenchCatch.Shape
+        self.assertLess(catch.cut(doc.Rj45BenchCatchPlate.Shape).Volume, 1e-5)
+        self.assertLess(doc.Rj45BenchCatchPlate.Shape.common(doc.Rj45BenchGuide.Shape).Volume, 1e-5)
+        self.assertEqual(doc.MainPort0.OffBoardBenchGuide, doc.Rj45BenchGuide)
+
+    def test_bench_entry_flares_only_the_body_mouth_and_release_tool_stays_clear(self):
+        doc, sheet = self.doc, self.doc.Parameters
+        plain = doc.Rj45BenchBlank.Shape.cut(doc.Rj45BenchBodyChannel.Shape)
+        plain = plain.cut(doc.Rj45BenchLatchChannel.Shape).cut(doc.Rj45BenchReleaseOpening.Shape)
+        removed = []
+        for i in range(2):
+            lead = doc.getObject(f"Rj45BenchEntryFlare{i}").Shape
+            self.assertTrue(lead.isValid())
+            self.assertEqual(len(lead.Solids), 1)
+            self.assertLess(lead.BoundBox.XMax, doc.Rj45BenchCatch.Shape.BoundBox.XMin)
+            self.assertAlmostEqual(lead.BoundBox.XMax, -40 + sheet.Rj45BenchEntryLength.Value, places=5)
+            self.assertGreater(plain.common(lead).Volume, 0.1)
+            self.assertLess(doc.Rj45BenchGuide.Shape.common(lead).Volume, 1e-5)
+            removed.append(plain.common(lead).Volume)
+        self.assertAlmostEqual(removed[0], removed[1], places=5)
+        for obj in (doc.Rj45BenchGuide, doc.Rj45BenchLid, doc.Rj45BenchCatchPlate):
+            self.assertLess(obj.Shape.common(doc.Rj45BenchReleaseProbe.Shape).Volume, 1e-5)
+        self.assertNotIn(doc.Rj45BenchReleaseProbe, doc.PrintedParts.Group)
+        self.assertFalse(doc.Rj45BenchReleaseProbe.Visibility)
+
+    def test_rj45_catch_is_ramped_serviceable_and_has_complete_blind_screw_stacks(self):
+        doc, sheet = self.doc, self.doc.Parameters
+        guide, lid, plate = (doc.getObject(name).Shape for name in
+                             ("Rj45BenchGuide", "Rj45BenchLid", "Rj45BenchCatchPlate"))
+        ramp = doc.Rj45BenchCatchRamp.Shape
+        self.assertGreater(ramp.Volume, 0)
+        self.assertGreaterEqual(sheet.Rj45BenchCatchRamp.Value, sheet.Rj45BenchCatchHeight.Value)
+        self.assertLess(sheet.Rj45BenchCatchRamp.Value, ramp.BoundBox.XLength)
+        self.assertLess(plate.common(guide).Volume, 1e-5)
+        self.assertLess(lid.common(doc.Rj45BenchInspectionWindow.Shape).Volume, 1e-5)
+        for i in range(2):
+            hole = doc.getObject(f"Rj45BenchCatchPlateHole{i}")
+            lower = doc.getObject(f"Rj45BenchCatchMount{i}InsertPocket").Shape
+            upper = doc.getObject(f"Rj45BenchMount{i}InsertPocket").Shape
+            self.assertGreater(lower.distToShape(upper)[0], sheet.InsertMinimumWall.Value)
+            self.assertLess(hole.Shape.common(plate).Volume, 1e-5)
+            axis = App.Vector(hole.Placement.Base.x, hole.Placement.Base.y,
+                              -sheet.Rj45BenchCatchPlateThickness.Value)
+            shank = Part.makeCylinder(1, sheet.Rj45BenchScrewLength.Value, axis)
+            head = Part.makeCylinder(1.9, 1.5, axis - App.Vector(0, 0, 1.5))
+            for part in (guide, plate, lid):
+                self.assertLess(part.common(shank).Volume, 1e-5)
+                self.assertLess(part.common(head).Volume, 1e-5)
+        withdrawn = plate.copy()
+        for distance in (0.5, 2, 6):
+            withdrawn = plate.copy()
+            withdrawn.translate(App.Vector(0, 0, -distance))
+            self.assertLess(withdrawn.common(guide).Volume, 1e-5)
+
+    def test_rj45_standalone_remains_parametric_through_saved_edit_and_revert(self):
+        doc = App.openDocument(str(OUTPUT / "rj45-mechanical-prototype.FCStd"))
+        names = ("Rj45BenchGuide", "Rj45BenchLid", "Rj45BenchCatchPlate")
+        originals = {name: doc.getObject(name).Shape.copy() for name in names}
+        edits = {"Rj45BenchCatchX": "8.5 mm", "Rj45BenchCatchHeight": "1 mm",
+                 "Rj45BenchCatchRamp": "1.5 mm", "Rj45BenchPlugWidth": "12.8 mm",
+                 "Rj45BenchCatchClearance": "0.4 mm", "Rj45BenchReleaseDiameter": "4.5 mm"}
+        values = {name: doc.Parameters.getContents(doc.Parameters.getCellFromAlias(name)) for name in edits}
+        try:
+            for name, value in edits.items():
+                doc.Parameters.set(doc.Parameters.getCellFromAlias(name), "=" + value)
+            doc.recompute()
+            for name in names:
+                shape = doc.getObject(name).Shape
+                self.assertTrue(shape.isValid())
+                self.assertEqual(len(shape.Solids), 1)
+                self.assertGreater(originals[name].cut(shape).Volume + shape.cut(originals[name]).Volume, 0.01)
+            with tempfile.TemporaryDirectory(prefix="acer-rj45-test-") as directory:
+                path = Path(directory) / "edited.FCStd"
+                doc.saveCopy(str(path))
+                App.closeDocument(doc.Name)
+                doc = App.openDocument(str(path))
+                doc.recompute()
+                for name, value in values.items():
+                    doc.Parameters.set(doc.Parameters.getCellFromAlias(name), value)
+                doc.recompute()
+                doc.save()
+                App.closeDocument(doc.Name)
+                doc = App.openDocument(str(path))
+                doc.recompute()
+                for name, shape in originals.items():
+                    self.assertLess(shape.cut(doc.getObject(name).Shape).Volume, 1e-5, name)
+                    self.assertLess(doc.getObject(name).Shape.cut(shape).Volume, 1e-5, name)
+        finally:
+            App.closeDocument(doc.Name)
+
+    def test_fan_has_a_thin_open_cover_curved_rotor_and_clear_outlet(self):
+        sheet = self.doc.Parameters
+        casing = self.doc.BlowerFan.Shape
+        cover = self.doc.FanCover.Shape
+        rotor = self.doc.FanImpeller.Shape
+        hub = self.doc.FanHub.Shape
+        self.assertAlmostEqual(cover.BoundBox.ZLength, sheet.FanCoverThickness.Value, places=5)
+        intake = Part.makeCylinder(sheet.FanInletRadius.Value - 0.01, 1,
+                                   App.Vector(sheet.FanX.Value, sheet.FanY.Value,
+                                              sheet.FanHeight.Value - 0.7))
+        self.assertLess(cover.common(intake).Volume, 1e-5)
+        mouth = Part.makeBox(2 * (sheet.FanRadius.Value - sheet.FanWallThickness.Value) - 0.2,
+                             1, sheet.FanHeight.Value - 2,
+                             App.Vector(sheet.FanX.Value - sheet.FanRadius.Value
+                                        + sheet.FanWallThickness.Value + 0.1,
+                                        sheet.RadiatorY.Value + sheet.RadiatorDepth.Value
+                                        + sheet.FanOutletGap.Value - 0.5, 1))
+        self.assertLess(casing.common(mouth).Volume, 1e-5)
+        self.assertLess(cover.common(mouth).Volume, 1e-5)
+        for a, b in ((rotor, casing), (rotor, cover), (hub, casing), (hub, cover)):
+            self.assertGreater(a.distToShape(b)[0], 0.1)
+            self.assertLess(a.common(b).Volume, 1e-5)
+        blades = [o for o in self.doc.Objects if o.Name.startswith("FanBlade")
+                  and o.Name[len("FanBlade"):].isdigit()]
+        self.assertEqual(len(blades), 48)
+        self.assertTrue(all(any(isinstance(f.Surface, Part.Cylinder) for f in o.Shape.Faces)
+                            for o in blades))
+        for obj in (self.doc.BlowerFan, self.doc.FanCover, self.doc.FanImpeller, self.doc.FanHub):
+            self.assertIn(obj, self.doc.Hardware.Group)
+            self.assertNotIn(obj, self.doc.PrintedParts.Group)
+            self.assertTrue(obj.Shape.isValid())
+            self.assertEqual(len(obj.Shape.Solids), 1)
+            self.assertIn("PROVISIONAL", obj.GeometryNote)
+
+    def test_photo_inferred_ears_have_matching_supports_and_open_screw_paths(self):
+        self.assertIsNone(self.doc.getObject("EstimatedFanMount2"))
+        for i in range(2):
+            tab = self.doc.getObject(f"FanTab{i}")
+            support = self.doc.getObject(f"EstimatedFanMount{i}")
+            hole = self.doc.getObject(f"FanTabHole{i}")
+            with self.subTest(ear=i):
+                self.assertAlmostEqual(tab.Placement.Base.x, support.Placement.Base.x, places=5)
+                self.assertAlmostEqual(tab.Placement.Base.y, support.Placement.Base.y, places=5)
+                self.assertAlmostEqual(tab.Shape.BoundBox.ZMin, support.Shape.BoundBox.ZMax, places=5)
+                self.assertLess(self.doc.BlowerFan.Shape.common(hole.Shape).Volume, 1e-5)
+                access = Part.makeCylinder(2.2, 15, App.Vector(tab.Placement.Base.x,
+                                                              tab.Placement.Base.y, 2))
+                for obj in (self.doc.BlowerFan, self.doc.FanCover):
+                    self.assertLess(obj.Shape.common(access).Volume, 1e-5)
+
+    def test_fan_parameter_edit_save_reopen_and_revert_restores_geometry(self):
+        sheet = self.doc.Parameters
+        names = ("BlowerFan", "FanCover", "FanImpeller", "FanHub", "BaseRight",
+                 "FanCable", "FanCableKeepout")
+        original = {name: self.doc.getObject(name).Shape.copy() for name in names}
+        cell = sheet.getCellFromAlias("FanX")
+        value = sheet.getContents(cell)
+        try:
+            sheet.set(cell, "=222 mm")
+            self.doc.recompute()
+            self.assertAlmostEqual(self.doc.FanTab0.Placement.Base.x,
+                                   sheet.FanX.Value + sheet.FanMount0OffsetX.Value, places=5)
+            self.assertAlmostEqual(self.doc.FanInlet.Placement.Base.x, 222, places=5)
+            for name in names:
+                self.assertTrue(self.doc.getObject(name).Shape.isValid())
+            with tempfile.TemporaryDirectory(prefix="acer-fan-test-") as directory:
+                path = Path(directory) / "fan.FCStd"
+                self.doc.saveCopy(str(path))
+                copy = App.openDocument(str(path))
+                try:
+                    copy.recompute()
+                    copy.Parameters.set(cell, value)
+                    copy.recompute()
+                    for name, before in original.items():
+                        after = copy.getObject(name).Shape
+                        with self.subTest(part=name):
+                            self.assertLess(before.cut(after).Volume, 1e-5)
+                            self.assertLess(after.cut(before).Volume, 1e-5)
+                finally:
+                    App.closeDocument(copy.Name)
+        finally:
+            sheet.set(cell, value)
+            self.doc.recompute()
+
+    def test_fan_lead_has_continuous_slack_route_and_clearance_allowance(self):
+        doc, sheet = self.doc, self.doc.Parameters
+        cable = doc.FanCable.Shape
+        keepout = doc.FanCableKeepout.Shape
+        for obj in (doc.FanCable, doc.FanCablePlug, doc.FanBoardHeader, doc.FanCableKeepout):
+            self.assertTrue(obj.Shape.isValid(), obj.Name)
+            self.assertEqual(len(obj.Shape.Solids), 1, obj.Name)
+            self.assertNotIn(obj, doc.PrintedParts.Group)
+        self.assertIn(doc.FanCableKeepout, doc.RoutingKeepouts.Group)
+        self.assertNotIn(doc.FanCableKeepout, doc.Hardware.Group)
+        self.assertFalse(doc.FanCableKeepout.Visibility)
+        self.assertLess(cable.distToShape(doc.FanCablePlug.Shape)[0], 1e-5)
+        self.assertLess(doc.FanCablePlug.Shape.distToShape(doc.FanBoardHeader.Shape)[0], 1e-5)
+        self.assertLess(cable.common(doc.BlowerFan.Shape).Volume, 1e-5)
+        self.assertAlmostEqual(doc.FanCableBend0.Radius.Value, sheet.FanCableBendRadius.Value)
+        self.assertAlmostEqual(doc.FanCableKeepoutProfile.Radius.Value,
+                               sheet.FanCableRadius.Value + sheet.FanCableClearance.Value)
+        hardware = [doc.Body, doc.Body001]
+        hardware += [o for o in doc.Hardware.Group if "Shape" in o.PropertiesList
+                     and o not in (doc.FanCable, doc.FanCablePlug)]
+        for obj in hardware + list(doc.PrintedParts.Group):
+            with self.subTest(route_vs=obj.Name):
+                self.assertGreater(keepout.distToShape(global_shape(obj))[0], 1e-5)
+                self.assertGreater(cable.distToShape(global_shape(obj))[0], 0.1)
+        for insert in doc.MetalInserts.Group:
+            self.assertGreater(keepout.distToShape(insert.Shape)[0], 1e-5)
+
+    def test_mainboard_ports_straddle_pcb_and_leave_the_board_untouched(self):
+        doc, sheet = self.doc, self.doc.Parameters
+        board = global_shape(doc.Body)
+        floor = sheet.FloorZ.Value + sheet.FloorThickness.Value
+        ports = [doc.getObject(f"MainPort{i}") for i in range(4)] + [doc.MainAudioJack]
+        for obj in ports:
+            with self.subTest(port=obj.Name):
+                self.assertTrue(obj.Shape.isValid())
+                self.assertEqual(len(obj.Shape.Solids), 1)
+                self.assertLess(obj.Shape.BoundBox.ZMin, -doc.Pad.Length.Value)
+                self.assertGreater(obj.Shape.BoundBox.ZMax, 0)
+                self.assertGreater(obj.Shape.BoundBox.ZMin - floor, 2)
+                self.assertLess(obj.Shape.common(board).Volume, 1e-5)
+                self.assertGreaterEqual(obj.Shape.distToShape(board)[0],
+                                        sheet.PortPcbClearance.Value - 1e-5)
+                for part in doc.PrintedParts.Group:
+                    self.assertLess(obj.Shape.common(part.Shape).Volume, 1e-5)
+        for i in range(4):
+            access = doc.getObject(f"MainPort{i}Access").Shape
+            for part in doc.PrintedParts.Group:
+                self.assertLess(access.common(part.Shape).Volume, 1e-5)
+        for part in doc.PrintedParts.Group:
+            self.assertLess(doc.MainAudioAccess.Shape.common(part.Shape).Volume, 1e-5)
+
+    def test_port_vertical_edit_recomputes_opening_and_survives_saved_revert(self):
+        sheet = self.doc.Parameters
+        cell = sheet.getCellFromAlias("Usb1BottomZ")
+        old = sheet.getContents(cell)
+        names = ("MainPort1", "EstimatedPortCut1", "IoPanel")
+        original = {name: self.doc.getObject(name).Shape.copy() for name in names}
+        try:
+            sheet.set(cell, "=-3.8 mm")
+            self.doc.recompute()
+            self.assertAlmostEqual(self.doc.MainPort1.Shape.BoundBox.ZMin, -3.8, places=5)
+            self.assertAlmostEqual(self.doc.EstimatedPortCut1.Shape.BoundBox.ZMin,
+                                   -3.8 - sheet.PortPanelClearance.Value, places=5)
+            self.assertTrue(self.doc.IoPanel.Shape.isValid())
+            with tempfile.TemporaryDirectory(prefix="acer-ports-test-") as directory:
+                path = Path(directory) / "ports.FCStd"
+                self.doc.saveCopy(str(path))
+                restored = App.openDocument(str(path))
+                try:
+                    restored.recompute()
+                    self.assertAlmostEqual(restored.MainPort1.Shape.BoundBox.ZMin, -3.8, places=5)
+                    restored.Parameters.set(cell, old)
+                    restored.recompute()
+                    for name, before in original.items():
+                        after = restored.getObject(name).Shape
+                        self.assertLess(before.cut(after).Volume, 1e-5)
+                        self.assertLess(after.cut(before).Volume, 1e-5)
+                finally:
+                    App.closeDocument(restored.Name)
+        finally:
+            sheet.set(cell, old)
+            self.doc.recompute()
 
 
 if __name__ == "__main__":

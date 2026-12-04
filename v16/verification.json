@@ -1,0 +1,16 @@
+{
+  "revision": "v16",
+  "milestone": "Photo-corrected digital placement and detached unpowered nonconductive-dummy fixture preparation only",
+  "headless_tests": {"tests": 52, "failures": 0, "errors": 0, "duration_seconds": 203.523},
+  "actual_private_gui_tests": {"tests": 2, "failures": 0, "errors": 0},
+  "print_exports": {"stl": 21, "geometry_only_3mf": 21, "watertight_and_matching": true},
+  "changed_stl_from_v15": ["01-base-left.stl", "19-ssd-retention-fit-coupon.stl"],
+  "other_stl_byte_identical_to_v15": 19,
+  "preview_meshes": 71,
+  "previews": "Fresh native GUI screenshots and fresh Blender scene/renders",
+  "source_preservation": "Measured board, original pipe geometry and unrelated installed physical parts checked by regression tests",
+  "historical_artifact_hashes_checked": 494,
+  "photo_registration": "Three measured-hole landmarks, approximate affine registration, no rescaling of measured CAD",
+  "physical_fit_performed": false,
+  "powered_or_thermal_validation_performed": false
+}

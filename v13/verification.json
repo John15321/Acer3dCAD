@@ -1,0 +1,19 @@
+{
+  "revision": "v13",
+  "headless_geometry_export_tests": {"tests": 44, "failures": 0, "errors": 0},
+  "actual_native_gui_tests": {"tests": 2, "failures": 0, "errors": 0},
+  "frozen_v4_v12_artifacts_checked": 307,
+  "changed_native_print_geometry_from_v12": ["BaseLeft", "IoPanel", "DcJackStrap"],
+  "unchanged_stl_hashes_from_v12": 10,
+  "retessellated_but_native_geometry_unchanged": ["BaseRight"],
+  "wifi_support": "OEM socket and metal standoff references only; actual presence, position and height unverified. No new printed floor post or invented measured-board hole.",
+  "rj45_repair": "Blocked on surviving contact-carrier condition, front/side close-ups and plug seating measurements. No functional repair geometry fabricated.",
+  "charging_port": "External case-supported OEM wired-jack pod beside Ethernet, provisional dimensions and wire reach",
+  "physical_fit": "not performed",
+  "powered_tests": "not performed",
+  "prints": "sixteen geometry-only STL/3MF pairs, plastic only",
+  "new_local_coupons": ["13-dc-jack-fit-coupon.3mf", "14-ssd-guide-fit-coupon.3mf"],
+  "corrected_findings": ["R1 MFG13-01: both DC stop roots and extended seat now supported from floor, rear corner relieved around panel boss", "SSD mounting hole now follows card thickness; tested 2.1 mm with compatible screw length"],
+  "source_syntax_whitespace": "seven Python/macro files parse, source diff whitespace check passed",
+  "blender_colour_management": "pre-existing OCIO mismatch, fallback rendering; native GUI colours independently tested"
+}

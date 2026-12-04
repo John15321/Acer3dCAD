@@ -1,0 +1,70 @@
+{
+  "revision": "v15",
+  "candidate_iteration": 1,
+  "candidate_sha256": "8dbf77f3c587b12bd1aef0c0cc0de50eeb2d3c42a7c207387e795fda120aa147",
+  "candidate_manifest": "review-candidate.json",
+  "candidate_file_count": 67,
+  "native_sha256": "fecad862091d56516e4df9a519b6b2048d28e00741b3ab5d58e70c83f863f5c6",
+  "generator_sha256": "1514c15494d749ec7843b1b4df354456325f8697d207b6f40b6c22ce533ebc96",
+  "milestone": "Measured unpowered detached nonconductive-dummy SSD support/retaining-insert bench preparation only",
+  "digital_verdict": "no-blocking-findings",
+  "mandatory_findings": [],
+  "implemented": [
+    "Exact full-length crop of BaseLeft retains both complete rails, guides, tail post and actual insert pocket in export 19.",
+    "Hidden parameter-linked SSD screwdriver reference checks a provisional 6 mm diameter by 30 mm straight path above the retaining head, with the lid removed.",
+    "Assembly and insert fit-test material notes require black ABS. Only bare outline and alignment-skeleton tests permit PLA."
+  ],
+  "reviews": [
+    {
+      "persona": "3D printing",
+      "agent_id": "3fee3c56-4e2e-498b-978b-1449ee35cf7e",
+      "report": "v15-r1-printing-review.md",
+      "verdict": "no-blocking-findings",
+      "independent_evidence": "Actual STL/3MF closed single-component meshes, bijective vertex/connectivity agreement, supported floor-down growth with no elevated downward facets, adequate nominal insert walls and top access."
+    },
+    {
+      "persona": "CAD",
+      "agent_id": "a49c7208-01ba-4620-92b2-cc6ef80e3072",
+      "report": "v15-r1-cad-report.md",
+      "verdict": "no-blocking-findings",
+      "independent_evidence": "Independently constructed exact crop, 779 prior solid objects unchanged, meaningful coupled edits/save/reopen/revert of 25 affected or protected shapes, actual mesh/native agreement, 70-solid STEP scope unchanged, source archive exact and all 430 historical hashes preserved."
+    },
+    {
+      "persona": "Mechanical and thermal",
+      "agent_id": "7e0c13fc-4ffc-4a29-a274-bf2e714e483f",
+      "report": "v15-r1-mechanical-review.md",
+      "verdict": "no-blocking-findings",
+      "independent_evidence": "Continuous floor-connected load paths, nominal 3 mm insert engagement, 1.6 mm blind-tip margin, correct head bearing and bounded melt-band overlap; unobstructed nominal lid-off driver path, not ergonomic or strength validation."
+    }
+  ],
+  "release_checks": {
+    "headless_tests_passed": 51,
+    "headless_seconds": 236.738,
+    "expanded_fixture_native_stl_3mf_test": "passed separately after adding bidirectional export/native checks",
+    "actual_native_gui_tests_passed": 2,
+    "plastic_stl_3mf_pairs": 21,
+    "new_fixture_dimensions_xyz_mm": [28.7, 84, 15.5],
+    "new_fixture_solid_volume_mm3": 13822.226524431702,
+    "fraction_of_left_base_solid_volume": 0.09281446533716374,
+    "previous_stls_byte_identical": 20,
+    "unchanged_previous_native_solid_objects": 779,
+    "historical_v4_v14_artifact_hashes_preserved": 430,
+    "blender_and_render_reuse": "All 71 native-exported physical mesh/material/label records identical to v14; byte-identical scene and renders reused, not freshly rendered",
+    "source_syntax_whitespace": "passed",
+    "local_markdown_links": "verified",
+    "scheduler": "Not requested or created for this iteration"
+  },
+  "physical_gates": [
+    "Match real insert OD/length/recommended bore, screw and driver; pass ABS coupon 07 with purchased stock first.",
+    "Slice the new detached fixture flat floor-down at 100 percent scale, black ABS, maximum 0.20 mm for every layer, and inspect actual paths, brims and bed exclusions.",
+    "Use only the loose nonconductive 22 x 80 x 1.6 mm dummy with its 2.2 mm centred hole 3.5 mm from the tail. Check printed rails/post coplanarity, burrs, warp and cooled insert seating before gently starting the screw. Stop on binding, bottoming, cracking or bowing.",
+    "Do not attach this duplicate fixture to the motherboard or stack it inside the case. It contains no socket and does not establish insertion angle, travel, component clearance or electrical mating.",
+    "Before a later actual-drive cold-fit, measure the retained motherboard-mounted socket plane, actual card/hole, underside components, bare edge strips and full-base flatness. A local fixture does not establish case warp, strength, creep or a permitted torque.",
+    "All earlier RJ45 contact-carrier, OEM Wi-Fi mount, jack/harness and cooling hardware physical gates remain unchanged. Preserve OEM cooler mounting/preload/seals; no powered or unattended-use approval."
+  ],
+  "actual_fit_and_retention": "blocked-on-physical-evidence",
+  "full_case_print_approval": false,
+  "functional_rj45_repair": false,
+  "powered_or_unattended_approval": false,
+  "record_scope": "Post-review evidence record outside the 67-file frozen candidate. Reports, probe scripts/results and checks are preserved in review-evidence.zip. The installed geometry is unchanged; export 19 is a separate bench fixture."
+}

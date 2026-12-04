@@ -1,0 +1,12 @@
+{
+  "revision": "v12",
+  "headless_geometry_export_tests": {"tests": 38, "failures": 0, "errors": 0},
+  "actual_native_gui_tests": {"tests": 2, "failures": 0, "errors": 0},
+  "frozen_v4_v11_artifacts_checked": 259,
+  "changed_stl_from_v11": ["01-base-left.stl", "05-io-panel-ESTIMATED.stl"],
+  "unchanged_stl_from_v11": 12,
+  "physical_fit": "not performed; cable/header and connector dimensions/positions are provisional",
+  "powered_thermal_tests": "not performed",
+  "prints": "fourteen geometry-only STL/3MF pairs; OEM hardware, routing keepout and metal excluded",
+  "blender_colour_management": "pre-existing OCIO mismatch; fallback rendering, native FreeCAD colours independently verified"
+}

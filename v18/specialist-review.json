@@ -1,0 +1,58 @@
+{
+  "revision": "v18",
+  "iteration": 2,
+  "candidate_sha256": "34f4a59340f8d22595cda37ae6a71b14d0827a4d07f0fd4455df75ae88f0f4d5",
+  "native_sha256": "1de08211762d57d44279652b8969d73aeb8df6d2d9d2da7b2adaf37c6e5d7962",
+  "generator_sha256": "9ce9d99a1e3e3eb501696efdfa47021e5d63dd300aa7f269e6614b9ab6414896",
+  "milestone": "Digital multi-length mounting and detached unpowered nonconductive-dummy fixture preparation only",
+  "status": "All three independent specialists have no blocking findings for the named limited milestone.",
+  "reviews": [
+    {
+      "persona": "3D-printing specialist",
+      "agent_id": "422183ad-360e-46e0-ba6d-e509e2207d00",
+      "verdict": "no-blocking-findings",
+      "report": "v18-r2-printing-report.md",
+      "evidence": "v18-r2-printing-evidence.json",
+      "initial_report": "v18-r1-printing-report.md",
+      "initial_probe": "v18-r1-printing-probe.py",
+      "finding_disposition": "FDM-01 resolved by explicitly documenting 61 mm seating rails in an 80 mm bay, not continuous 80 mm contact. The user required four mounting lengths. No geometry change was needed."
+    },
+    {
+      "persona": "CAD specialist",
+      "agent_id": "2e14eea9-3592-43ab-b07f-bad4b7a4c9e6",
+      "verdict": "no-blocking-findings",
+      "report": "v18-r2-cad-report.md",
+      "evidence": "v18-r2-cad-evidence.json",
+      "initial_report": "v18-r1-cad-report.md",
+      "initial_probe": "v18-r1-cad-probe.py",
+      "finding_disposition": "Eight independent check groups passed, including measured source, actual bores, saved edit/reopen/revert and STEP scope. Rail wording corrected; geometry unchanged."
+    },
+    {
+      "persona": "Mechanical and thermal specialist",
+      "agent_id": "c79c4a69-3e1b-4896-aa4a-cc1d12ab46f3",
+      "verdict": "no-blocking-findings",
+      "report": "v18-r2-mechanical-report.md",
+      "evidence": "v18-r2-mechanical-evidence.json",
+      "initial_report": "v18-r1-mechanical-report.md",
+      "initial_probe": "v18-r1-mechanical-probe.py",
+      "finding_disposition": "Seven focused check groups passed. Nominal fastener stacks and all card lengths clear. The 0.4 mm rear seam-driver margin is an explicit later empty-base actual-tool cold-fit gate."
+    }
+  ],
+  "review_history": {
+    "iteration_1_candidate_sha256": "26bc54fa98f43df8bcec730f873999602957702d55b3de055e2e82b9859f605e",
+    "iteration_1": "Printing requested rail-length wording reconciliation; CAD/mechanical had no blocking geometry findings.",
+    "iteration_2": "Only contract and verification changed and review-resolution.json was added. All CAD sources, parameters, source archive, native, STEP, meshes and previews remained byte-identical. All three specialists independently verified the delta and rebound their verdicts."
+  },
+  "physical_gates": [
+    "Match actual black ABS process and insert/standoff/screw stock using sacrificial coupons.",
+    "Use one movable purchased standoff per used bay; unused inserts flush, no spare tall posts or screws under cards.",
+    "Cold-fit detached nonconductive dummies at all four lengths, checking bare edge support, notch datum, underside clearance and tools.",
+    "Check the actual empty full-base rear seam and driver at the 0.4 mm nominal restriction; bay coupons omit the seam boss.",
+    "Measure actual OEM sockets, card/carrier, component edges and insulation before populated installation.",
+    "Optional bay needs a measured purchased A/E-to-M PCIe adapter replacing Wi-Fi. Adapter geometry, cable route, power, host routing, firmware enumeration and boot remain unverified.",
+    "Preserve OEM cooler preload and seals. Supervised baseline/comparison thermal checks are required before powered acceptance."
+  ],
+  "electrical_or_thermal_approval": false,
+  "unattended_operation_approval": false,
+  "evidence_archive": "review-evidence.zip"
+}

@@ -1,0 +1,108 @@
+{
+  "revision": "v20",
+  "milestone": "Detached unpowered Wi-Fi fastener coupon preparation using a loose nonconductive dummy only",
+  "headless_tests": {
+    "tests": 58,
+    "failures": 0,
+    "errors": 0,
+    "duration_seconds": 313.0
+  },
+  "actual_private_gui_tests": {
+    "tests": 3,
+    "failures": 0,
+    "errors": 0
+  },
+  "print_exports": {
+    "stl": 23,
+    "geometry_only_3mf": 23,
+    "watertight_and_matching": true
+  },
+  "changed_stl_from_v19": [
+    "02-base-right.stl"
+  ],
+  "added_stl": [
+    "21-wifi-retention-fit-coupon.stl"
+  ],
+  "other_stl_byte_identical_to_v19": 21,
+  "preservation": "Measured PCB/cooler, main SSD socket and bay, RJ45 and other hardware unchanged. Right-base symmetric difference confined to Wi-Fi anchor.",
+  "wifi": {
+    "direction": "Toward heat pipe, negative Y",
+    "socket_mouth_centre_xy_mm": [
+      160.5,
+      114
+    ],
+    "card_y_bounds_mm": [
+      85.5,
+      115.5
+    ],
+    "retaining_centre_xy_mm": [
+      160.5,
+      85.5
+    ],
+    "load_path": "Card tail to purchased 6 mm M2 riser to low right-base anchor and case floor, not an asserted OEM support",
+    "anchor_top_z_mm": -2,
+    "blind_relief_floor_mm": 4,
+    "photo_evidence": "wifi-photo-placement.json and label-redacted wifi-photo-registration.png",
+    "physical_gate": "Actual socket height, insertion angle, antenna connectors/leads, tail notch, omitted OEM structures and purchased stock remain unmeasured",
+    "clearances_mm": {
+      "WifiMount/Body": 2.692582403567267,
+      "WifiMount/Body001": 51.74618656503083,
+      "WifiMount/BlowerFan": 22.52706869852643,
+      "WifiMount/FanCover": 30.09685494986881,
+      "WifiMount/FanImpeller": 35.56764663330132,
+      "WifiMount/FanHub": 48.08417711403881,
+      "WifiMount/FanCable": 23.873335941136435,
+      "WifiMount/FanCablePlug": 20.201926074426044,
+      "WifiMount/FanBoardHeader": 16.93085030171884,
+      "WifiMount/RamEnvelope": 56.09457517762497,
+      "WifiMount/SsdEnvelope": 132.65611718163905,
+      "WifiMount/SsdSocket": 130.2167102485291,
+      "WifiStandoff/Body": 3.6000000000000085,
+      "WifiStandoff/Body001": 52.32964961334609,
+      "WifiStandoff/BlowerFan": 23.231942086538407,
+      "WifiStandoff/FanCover": 28.90389508181143,
+      "WifiStandoff/FanImpeller": 36.44056461312768,
+      "WifiStandoff/FanHub": 48.94056461312769,
+      "WifiStandoff/FanCable": 24.285061703847433,
+      "WifiStandoff/FanCablePlug": 20.81128091716849,
+      "WifiStandoff/FanBoardHeader": 17.905444566227683,
+      "WifiStandoff/RamEnvelope": 56.829863692891166,
+      "WifiStandoff/SsdEnvelope": 133.50328332173393,
+      "WifiStandoff/SsdSocket": 131.1029956173263,
+      "WifiEnvelope/Body": 3.9999999999999947,
+      "WifiEnvelope/Body001": 47.90735963232946,
+      "WifiEnvelope/BlowerFan": 14.637281168304447,
+      "WifiEnvelope/FanCover": 21.13922356366522,
+      "WifiEnvelope/FanImpeller": 28.747486003152435,
+      "WifiEnvelope/FanHub": 41.14712815451917,
+      "WifiEnvelope/FanCable": 8.902486587271412,
+      "WifiEnvelope/FanCablePlug": 7.5,
+      "WifiEnvelope/FanBoardHeader": 6.5,
+      "WifiEnvelope/RamEnvelope": 47.5,
+      "WifiEnvelope/SsdEnvelope": 117.957619508025,
+      "WifiEnvelope/SsdSocket": 116.47424608041041,
+      "WifiRetainingScrew/Body": 4.707440918375935,
+      "WifiRetainingScrew/Body001": 52.44984998229478,
+      "WifiRetainingScrew/BlowerFan": 23.530138629085904,
+      "WifiRetainingScrew/FanCover": 28.277009764047705,
+      "WifiRetainingScrew/FanImpeller": 36.50789079574438,
+      "WifiRetainingScrew/FanHub": 48.84922406811452,
+      "WifiRetainingScrew/FanCable": 24.34212887647267,
+      "WifiRetainingScrew/FanCablePlug": 20.72610320544436,
+      "WifiRetainingScrew/FanBoardHeader": 17.740514251067935,
+      "WifiRetainingScrew/RamEnvelope": 56.91429607125505,
+      "WifiRetainingScrew/SsdEnvelope": 133.4828041801389,
+      "WifiRetainingScrew/SsdSocket": 131.10135033074496
+    }
+  },
+  "ssd_slot_scope": "MAIN OEM SSD SLOT ONLY. No secondary bay or Wi-Fi-to-NVMe compatibility.",
+  "previews": {
+    "fresh_installed_mesh_records": 76,
+    "native_gui_captures": 7,
+    "canonical_native_not_saved_by_capture": true
+  },
+  "historical_artifact_hashes_checked": 782,
+  "physical_fit_or_fastener_testing_performed": false,
+  "electrical_or_powered_validation_performed": false,
+  "unattended_operation_approved": false
+}

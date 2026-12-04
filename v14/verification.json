@@ -1,0 +1,23 @@
+{
+  "revision": "v14",
+  "round": 3,
+  "headless_tests": {"tests": 48, "failures": 0, "errors": 0, "seconds": 184.104},
+  "actual_native_gui_tests": {"tests": 2, "failures": 0, "errors": 0},
+  "plastic_stl_3mf_pairs": 20,
+  "historical_v4_v13_artifacts_frozen": 359,
+  "nvme_interface": "OEM socket remains mounted on measured motherboard, mouth follows board edge; card enters estimated slot by 1.5 mm at provisional 2.5 mm seat. No extension cable or relocated socket.",
+  "charging_interface": "Rejected exterior pod removed; separate internal cradle, panel/frame M2x8 bolt and locating key, two M2x5 strap screws. Exact panel and frame coupons reproduce complete local stack.",
+  "rj45_scope": "Separate hidden OFF-BOARD spare-plug guide/lid concept only. Not installed over contacts, not an electrical repair. Entry flares ease body insertion, square catch requires deliberate clip depression.",
+  "clearance_probe": "Hidden native construction cylinder marks 2 mm underside release-tool access, excluded from print/STEP/Blender exports.",
+  "preserved": "Measured PCB features, five mounting centres, original heat pipe, OEM cooling geometry and earlier deliverables",
+  "physical_fit": "not performed",
+  "powered_or_thermal_tests": "not performed",
+  "full_case_print_approval": false,
+  "geometry_only_3mf": true,
+  "material": "black ABS, grey inspection shell",
+  "printer_xyz_mm": [256, 256, 256],
+  "maximum_every_layer_mm": 0.2,
+  "blender": "Refreshed from 71 current physical preview meshes; existing OpenColorIO configuration warning, native colours independently verified",
+  "functional_rj45_blocker": "Current surviving contact-carrier/frame condition and measured plug seat unavailable",
+  "wifi_mount": "Unverified retained OEM socket/standoff reference; not a new printed mounting repair"
+}

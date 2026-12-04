@@ -1,14 +1,20 @@
 # Acer homelab enclosure
 
-**Implementation status: v10 adds representative lid-joint coupons; v9 case geometry is retained. Black ABS and metal heat-set inserts are intended. Insert sizes are provisional until matched to actual stock and coupons. Physical fit and thermal performance are unverified.** This is not an exact replica of unmeasured components.
+**Current revision: v20.** See [photo-registered Wi-Fi and case-supported retention](wifi-retention-v20.md). Wi-Fi still points toward the heat pipe, but its estimated absolute position now follows the registered photo. A low floor anchor and purchased M2 riser replace the floating OEM support assumption. Coupon 21 is now a detached Wi-Fi tail fastener test, not the removed secondary SSD fixture. Real socket/seat, antenna routing and omitted OEM structures remain unmeasured. Only the main OEM SSD socket has 2230/2242/2260/2280 mounting; no second SSD bay, adapter compatibility or 22110 support is claimed.
+
+The [serviceable off-board RJ45 prototype](rj45-serviceable-v17.md), [photo-corrected SSD datum](ssd-placement-v16.md), and [internal charging cradle](three-rounds-v14.md) remain applicable. V15's assumed 80 mm photo card, v13's external charging pod and v18's secondary SSD bay are superseded. The detailed v12 geometry and hardware quantities below are historical baseline guidance where not superseded; use v20's Wi-Fi stack and v19's main SSD mounting. Black ABS and purchased metal inserts/risers are intended; estimates are not exact replicas.
 
 ## What is modelled
 
-The original 210.1 x 135 mm motherboard geometry, its three sketches/pads, and the original swept heat pipe are retained in v10. Five circular through-holes are read directly from the measured PCB shape to position mounting bosses. The PCB is not rescaled or retraced. V4-v9 deliverables remain frozen; the alignment skeleton's registration geometry is unchanged.
+The original 210.1 x 135 mm motherboard geometry, its three sketches/pads, and the original swept heat pipe are retained in v12. Five circular through-holes are read directly from the measured PCB shape to position mounting bosses. The PCB is not rescaled or retraced. V4-v11 deliverables remain frozen; the alignment skeleton's registration geometry is unchanged.
 
 The exposed CPU face is at source Z = -1 mm, on the side opposite the PCB's positive-Z extrusion. The heat pipe originally spans Z = -2 to +2 mm. Translating its body by -3 mm puts its contacting face against the CPU at Z = -1 mm instead of through the PCB. The hardware reference container is then rotated 180 degrees about X and translated by the board height, presenting the CPU side upward. These are native placements, not altered source sketches.
 
-The blower, fin stack, SO-DIMM, Wi-Fi module, M.2 2280 SSD, daughterboards, connectors, and wired DC jack are deliberately labelled **ESTIMATED**. The SSD uses a conservative straight extension beyond the board edge; the daughterboards occupy separate mounting bays. Neither their exact positions nor their screw patterns are measured.
+The blower, fin stack, SO-DIMM, Wi-Fi module, short M.2 SSD, daughterboards, connectors, and wired DC jack are deliberately labelled **ESTIMATED**. V16 places the provisional 22 x 42 mm SSD beside the RAM in its motherboard-mounted socket, inset 3 mm from the board edge, without an extension cable. The longer silver OEM carrier is not extra card length and is not modelled. Exact component positions, socket height and screw patterns remain unmeasured.
+
+V11 replaces the black fan drum with a hollow D-shaped casing, a thin silver cover, a real intake opening, curved representative impeller blades and a black hub. Two asymmetric ear references replace the arbitrary three-ear pattern. Their editable estimated centres are (255, 35) and (190, 87) mm; matching base-right supports and insert references move with them. A provisional 2 mm blower-to-radiator gap avoids the preserved pipe and requires the actual OEM seal. It is not a validated air connection. The fan is never printed. See [photo evidence and v11 review status](photo-informed-fan.md).
+
+V12 adds a continuous swept fan-lead bundle, an ivory mating plug/header and a hidden 1 mm radial free-route allowance. Mainboard ports now extend below and above PCB Z=-1..0 mm, with at least 4 mm nominal floor clearance. Estimated connector bodies, not the measured PCB, receive a passage relief. Their panel openings follow the same editable offsets. The I/O sill moves down 1 mm; estimated port XY positions also change to avoid two trusted board mounts. These are preparation envelopes, not measured connector internals, cable length or electrical instructions. See [the v12 contract and physical gates](cable-and-midmount-ports.md).
 
 ## Enclosure
 
@@ -18,7 +24,7 @@ The base and lid each split into two parts. Integrated bosses use four horizonta
 
 The original cooling arrangement is retained in plan. The lid has a circular blower intake grille and a short inlet ring, with a nominal 1 mm gap above the estimated fan housing. An exhaust duct leads from the radiator to the front slots; its roof is attached to the lid. Its lower surface now grows continuously from the case floor, avoiding an unsupported elevated ledge without reducing the airflow throat. Shortened radiator supports stay away from the measured pipe; every printed part is checked for at least 2 mm nominal pipe clearance. Additional grilles ventilate the motherboard area.
 
-The main I/O openings are in a removable panel, so correcting their positions does not require reprinting the shell. The base has an open-top notch, not an unsupported 112 mm header; the panel reaches the lid underside when assembled. Separate right-wall openings serve the relocated USB and audio boards. The front has a DC-jack opening with a cradle and retaining strap. A 12.2 mm power-button opening and two 6.6 mm antenna-bulkhead openings are reserved on the rear.
+The main I/O openings are in a removable panel. Position corrections within the frame opening need only a new panel; v12's lower opening requires a revised left base too. The base has an open-top notch, not an unsupported 112 mm header; the panel reaches the lid underside when assembled. Separate right-wall openings serve the relocated USB and audio boards. V14's charging jack is beside Ethernet with an internal removable cradle; the old front opening and exterior pod are removed. A 12.2 mm power-button opening and two 6.6 mm antenna-bulkhead openings are reserved on the rear.
 
 ```mermaid
 flowchart LR
@@ -80,15 +86,15 @@ Use the insert/tool supplier's method and an appropriate temperature-controlled 
 | Hardware | Starting quantity | Notes |
 |---|---:|---|
 | M3 heat-set inserts | 12 | Four seam-clamp, four lid-boss, four underside foot connections; plus two for simultaneous base/lid coupon tests |
-| M2 heat-set inserts | 19 | Five PCB, eight estimated fan/storage/daughterboard, four I/O panel, two DC strap connections |
+| M2 heat-set inserts | 18 | Five PCB, seven estimated fan/storage/daughterboard, four I/O panel, two DC strap connections |
 | Metal M3 x 12 screws | 4 | Horizontal seam clamps; plus two for simultaneous base/lid coupon tests |
 | Metal M3 x 10 screws | 4 | Foot screws |
 | Metal M3 x 8 screws | 4 | Lid into top inserts |
-| Metal M2 x 5 screws | 15 | Five PCB (nominal 0.5 mm top washers), eight estimated mounts, two DC strap |
+| Metal M2 x 5 screws | 14 | Five PCB (nominal 0.5 mm top washers), seven estimated mounts, two DC strap |
 | Metal M2 x 8 screws | 4 | I/O panel, fitted from inside the case |
 | Insulating washers | As needed | Verify both PCB faces, insert rims and component clearances |
 
-Lengths are provisional selections for represented washer-free stacks except the PCB's nominal 0.5 mm top washer. The seam screw crosses a 6 mm head-side boss plus a 0.25 mm hard-stop land, engages the full 4 mm insert and leaves 1.25 mm before the screw relief ends. The hard stops preserve the measured mount spacing when tightened. The 9 mm receiver leaves 2 mm behind the 7 mm relief. Feet remain 8 mm tall; their 3.5 mm counterbores give nominal 0.5 mm desk clearance for 3 mm-high heads. Check actual head diameter (model allows 6 mm), head height, washer stack, engagement and blind-tip clearance on coupons. Do not mix v6/v7 splice hardware with v10.
+Lengths are provisional selections for represented washer-free stacks except the PCB's nominal 0.5 mm top washer. Fan ear thickness remains an assumed 2 mm, not a screw-length measurement. The seam screw crosses a 6 mm head-side boss plus a 0.25 mm hard-stop land, engages the full 4 mm insert and leaves 1.25 mm before the screw relief ends. The hard stops preserve the measured mount spacing when tightened. The 9 mm receiver leaves 2 mm behind the 7 mm relief. Feet remain 8 mm tall; their 3.5 mm counterbores give nominal 0.5 mm desk clearance for 3 mm-high heads. Check actual head diameter (model allows 6 mm), head height, washer stack, engagement and blind-tip clearance on coupons. Do not mix v6/v7 splice hardware with v12.
 
 Brass is conductive. Verify that neither insert rims nor screw heads can short traces/components on either PCB face. Use appropriate insulation and adjust support height/screw length if needed. The 4 mm PCB hole particularly requires suitable head/washer coverage. Estimated fan ears, connectors and screw-head clearances still need real cold-fit checks.
 
@@ -96,7 +102,7 @@ Fit inserts while parts are separate. Slide the empty base halves together horiz
 
 ## Low-filament motherboard alignment test
 
-**Use `11-motherboard-alignment-skeleton.3mf` for board registration.** It is a single **216.1 x 141 x 8.6 mm** part that fits the P2S without splitting. Matching STL and `v10/motherboard-alignment-skeleton.FCStd` are available, plus the hidden **FitTests** group. The existing skeleton has identical geometry; small physical-fit corrections are deferred. It does not check larger insert bosses or metal hardware.
+**Use `11-motherboard-alignment-skeleton.3mf` for board registration.** It is a single **216.1 x 141 x 8.6 mm** part that fits the P2S without splitting. Matching STL and `v12/motherboard-alignment-skeleton.FCStd` are available, plus the hidden **FitTests** group. The existing skeleton has identical geometry; small physical-fit corrections are deferred. It does not check larger insert bosses, fan ears, cable routing or metal hardware.
 
 The frame follows the measured PCB outline with 0.6 mm edge clearance, 2.4 mm-wide rails, and a 1.6 mm-thick base. Short spokes connect five raised seats to the frame. The seats reproduce the case's hole centres, with tapered locating pins that enter the real motherboard holes instead of requiring screws. The 7 mm seating height leaves clearance below the PCB for the components represented in v4.
 
@@ -116,27 +122,27 @@ Print flat with pins upward, at 100% scale, 0.2 mm layers, and no supports. PLA 
 
 ## Editing
 
-V10 opens with the two lid panels and associated inserts hidden. The original pipe is **MEASURED copper heat pipe above CPU** under **Hardware > SourceHardware**, copper-coloured at body and sweep-tip level. Green identifies PCBs, silver the CPU contact face/radiator/connectors, gold the metal inserts, and grey the ABS shell; the fan housing stays dark. Identification colours do not change black ABS. Select lid parts in **PrintedParts** and press Space to show them; matching insert references are under **MetalInserts**. Base and lid coupons are hidden under **FitTests**.
+V12 opens with the two lid panels and associated inserts hidden. The original pipe is **MEASURED copper heat pipe above CPU** under **Hardware > SourceHardware**, copper-coloured at body and sweep-tip level. Green identifies PCBs, silver the CPU contact face/radiator/fan cover/connectors, gold the metal inserts, and grey the ABS shell. The fan housing, impeller, hub and cable remain dark; its plug/header are ivory. Identification colours do not change black ABS. Select lid parts in **PrintedParts** and press Space to show them; matching insert references are under **MetalInserts**. Base and lid coupons are hidden under **FitTests**. **Hardware > RoutingKeepouts** is a hidden clearance reference, not a physical part.
 
 Colours are saved in native FreeCAD `ShapeAppearance` materials, including per-face PCB/CPU colours, not just Blender previews or custom colour labels. Headless rebuilds use FreeCAD's own material serializer. The grey-display bug was failed GUI-state restoration: transient-property counts, separate material files, and their restoration order must be preserved. The heat-pipe geometry was present throughout. Close and reopen an already-open document to reload the corrected display state, saving any in-memory edits separately first.
 
-In the FreeCAD document, edit the **Parameters** spreadsheet and recompute. Walls, case size, seam, screws, major envelope positions, and cooling clearances use native expressions. Construction is ordinary boxes, cylinders, prisms, fuses, cuts, and intersections, not a hidden mesh or a custom recompute plugin.
+In the FreeCAD document, edit the **Parameters** spreadsheet and recompute. Walls, case size, seam, screws, major envelope positions, cable paths and connector offsets use native expressions. Construction is ordinary boxes, cylinders, prisms, sweeps, fuses, cuts, and intersections, not a hidden mesh or a custom recompute plugin.
 
-Estimated main-port positions, small mounting patterns, and some secondary details are editable native primitives under **Construction**. Expand the relevant cut/fuse, edit the tool primitive, then recompute. Do not show construction operands when inspecting the assembled model.
+Estimated main-port positions, widths, heights and bottom Z offsets have named spreadsheet aliases, shared with the panel cuts. Small mounting patterns and secondary details remain editable native primitives under **Construction**. Expand the relevant cut/fuse, edit the tool primitive, then recompute. Do not show construction operands when inspecting the assembled model.
 
-To rebuild, edit `cad/parameters.json` and run `cad/BuildHomelab.FCMacro` through FreeCAD's macro dialog. This overwrites v10 outputs from v4, never frozen v5-v9. `v10/parameters.json` records build values. Direct spreadsheet/shape edits are not copied back to the generator. Re-export changed printed parts after direct edits. `cad/PrepareViews.FCMacro` refreshes native colours and closed/open PNG views, leaving the saved CAD in the open inspection view.
+To rebuild, edit `cad/parameters.json` and run `cad/BuildHomelab.FCMacro` through FreeCAD's macro dialog. This overwrites v17 outputs from v4, never frozen v5-v16. `v17/parameters.json` records build values. Direct spreadsheet/shape edits are not copied back to the generator. Re-export changed printed parts after direct edits. `cad/PrepareViews.FCMacro` refreshes native colours and closed/open PNG views, leaving the saved CAD in the open inspection view.
 
-`v10/acer-homelab.blend` contains a mesh-based inspection scene with the lid hidden, plus camera and lighting. FreeCAD remains the dimensional source of truth. Previews render in background Blender, without opening desktop windows.
+`v12/acer-homelab.blend` contains a mesh-based inspection scene with the lid hidden, plus camera and lighting. FreeCAD remains the dimensional source of truth. Previews render in background Blender, without opening desktop windows.
 
 ## Validation and remaining checks
 
-The generator checks solid validity, plastic/electronics clashes, pipe/PCB contact, pipe/plastic distances, seam clearance, nominal screw engagement/tip/desk clearances, intended heat-set melt bands, watertight STL/3MF round-trips and P2S size limits. `v10/validation.json` records results. Tests verify native colours and visibility, insert/coupon geometry, seam shanks/heads/empty-assembly driver paths, occlusion across the seam, source/skeleton preservation and reversible spreadsheet edits. No screw or insert is included in a print export.
+The generator checks solid validity, plastic/electronics clashes, pipe/PCB contact, pipe/plastic distances, seam clearance, nominal screw engagement/tip/desk clearances, intended heat-set melt bands, watertight STL/3MF round-trips and P2S size limits. `v12/validation.json` additionally records fan-lead clearance and main-port vertical/floor/approach checks. Tests verify native colours and visibility, insert/coupon geometry, seam shanks/heads/empty-assembly driver paths, occlusion across the seam, source/skeleton preservation and reversible spreadsheet edits. No fan, wire, screw or insert is included in a print export.
 
-The v10 suite includes 32 headless regressions, including exact lid-coupon crops, exterior-down mesh orientation, unchanged v9 assembly geometry, independently phased layer-step envelopes, rejection of an off-axis insert reference and unsupported wall/lip shelf starts. Two additional tests in `cad/test_gui_colours.py` verify actual FreeCAD colours and visibility after open, recompute, save/reopen and GUI metadata rewrite. They run in a private native FreeCAD process without touching desktop windows. `v10/freecad-colours.png` is a genuine FreeCAD viewport capture, not a Blender render.
+The v12 suite passes 38 headless regressions, including continuous cable/clearance geometry, PCB-straddling ports, linked openings and parameter edit/save/reopen/revert. Preservation checks limit left-base changes to the old/new I/O regions; other printed parts, apart from the I/O panel, retain v11 geometry. Two additional tests in `cad/test_gui_colours.py` pass actual FreeCAD colours and visibility checks after open, recompute, save/reopen and GUI metadata rewrite, including the cable/plug/header and hidden allowance. They run in a private native FreeCAD process without touching desktop windows. The `v12/freecad-*.png` files are genuine FreeCAD viewport captures, not Blender renders.
 
-All 173 frozen v4-v9 artifacts retain their pre-v10 SHA-256 fingerprints. Blender uses fallback colour management because of an installed OCIO mismatch; native FreeCAD materials are independent of it. V10 adds lid coupons, not new enclosure geometry, mounting positions, cooler routing, clamp datums or alignment-skeleton geometry.
+All 259 frozen v4-v11 artifacts retain their SHA-256 fingerprints. Blender uses fallback colour management because of an installed OCIO mismatch; native FreeCAD materials are independent of it. V12 changes cable/connector references, the left-base I/O sill and panel with its lower fastener positions. It does not change cooler routing, measured mounts, right base, joints, lid, coupons or alignment-skeleton geometry.
 
-These are geometric checks, not physical certification. Verify the SSD/socket orientation, daughterboard ribbon lengths, I/O plug clearances, DC jack dimensions, fan mounts, and screw/washer fit. Wire paths, connector insertion travel, motherboard flex, manufacturing tolerances, and detailed fan internals are not simulated.
+These are geometric checks, not physical certification. Verify the SSD/socket orientation, daughterboard ribbon lengths, I/O plug/boot/latch clearances, DC jack dimensions, fan mounts, and screw/washer fit. The fan wire is a provisional smooth envelope, not a flexible-cable simulation. Connector insertion travel, motherboard flex, manufacturing tolerances, and detailed fan internals are not simulated.
 
 The historical approvals in `docs/specialist-review.md`, `docs/v8-specialist-review.md` and `docs/layer-aware-seam.md` apply only to their named revisions. See [current base and lid coupon status](fit-coupons.md) for v10. Matching inserts and passing the ABS seam/insert coupons and cold-fit gates remain prerequisites, not completed physical tests.
 
@@ -156,6 +162,9 @@ Start battery-free with the original external adapter, verified fan operation, u
 
 | Decision | Reason |
 |---|---|
+| Replace the generic drum with a photo-informed OEM blower in v11 | Match the visible D-shaped silver cover, curved impeller and two asymmetric ears |
+| Keep fan dimensions and mount centres provisional | Photos establish appearance, not an exact measured fan or screw pattern |
+| Revise only the dependent fan supports; retain the board/pipe | Guessed mounting geometry must adapt to the measured source, never the reverse |
 | Add exact v10 lid coupons without changing the case | Test the thinner lip and its clamp before spending filament on full halves |
 | Add v9 layer-step relief only to mating overlap recesses | Retain mounting datums while allowing independently sliced 0.20 mm steps |
 | Preserve v4 board dimensions and features | User identified these measurements as accurate |

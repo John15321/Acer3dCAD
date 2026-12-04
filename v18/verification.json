@@ -1,0 +1,59 @@
+{
+  "revision": "v18",
+  "milestone": "Digital multi-length mounting and detached unpowered nonconductive-dummy fixture preparation only",
+  "headless_tests": {
+    "tests": 57,
+    "failures": 0,
+    "errors": 0,
+    "duration_seconds": 392.777
+  },
+  "actual_private_gui_tests": {
+    "tests": 3,
+    "failures": 0,
+    "errors": 0
+  },
+  "print_exports": {
+    "stl": 23,
+    "geometry_only_3mf": 23,
+    "watertight_and_matching": true
+  },
+  "changed_stl_from_v17": [
+    "01-base-left.stl",
+    "19-ssd-retention-fit-coupon.stl"
+  ],
+  "new_stl": [
+    "21-wifi-nvme-fit-coupon.stl"
+  ],
+  "other_stl_byte_identical_to_v17": 20,
+  "supported_card_lengths_each_bay_mm": [
+    30,
+    42,
+    60,
+    80
+  ],
+  "successive_anchor_spacing_mm": [
+    12,
+    18,
+    20
+  ],
+  "anchors_present_simultaneously": 8,
+  "movable_standoffs_per_used_bay": 1,
+  "rail_seating_length_mm": 61,
+  "rail_connector_and_tail_exclusions_mm": [
+    10,
+    9
+  ],
+  "optional_2280_anchor_to_rear_seam_driver_mm": 0.4,
+  "saved_reopened_recomputed_all_lengths_both_bays": true,
+  "main_oem_socket_and_wifi_socket": "Preserved, not freely relocated",
+  "optional_bay": "Mechanical preparation only. Requires verified purchased A/E-to-M PCIe adapter replacing Wi-Fi; routing, power, firmware and boot unverified.",
+  "previews": {
+    "fresh_installed_mesh_records": 79,
+    "fresh_blender_scene_and_renders": true,
+    "native_views": "Captured in owned private Xvfb; canonical documents not saved by captures"
+  },
+  "historical_artifact_hashes_checked": 633,
+  "physical_fit_or_fastener_testing_performed": false,
+  "electrical_or_powered_validation_performed": false,
+  "unattended_operation_approved": false
+}

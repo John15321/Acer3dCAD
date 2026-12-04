@@ -1,0 +1,76 @@
+{
+  "source": "IMGS_OG/open.jpg",
+  "source_sha256": "fc0bc2960b3ab57faf10977767d9d81d77e9736a023e528154db48049c581996",
+  "image_transform": "Rotate original 90 degrees clockwise, then thumbnail to 2000 x 1500 pixels",
+  "landmarks": [
+    {
+      "world_xy_mm": [
+        3,
+        39.8
+      ],
+      "oriented_photo_xy_px": [
+        207,
+        963
+      ]
+    },
+    {
+      "world_xy_mm": [
+        92.46,
+        3.31
+      ],
+      "oriented_photo_xy_px": [
+        615,
+        1127
+      ]
+    },
+    {
+      "world_xy_mm": [
+        182.73,
+        119.71835030889156
+      ],
+      "oriented_photo_xy_px": [
+        1024,
+        610
+      ]
+    }
+  ],
+  "method": "Three-point affine registration onto unchanged measured PCB; only estimated component placement is derived",
+  "observations_oriented_photo_px": {
+    "socket_mouth_centre": [
+      285,
+      552
+    ],
+    "card_tail_screw_centre": [
+      283,
+      365
+    ]
+  },
+  "approximate_world_observations_mm": {
+    "socket_mouth_centre": [
+      20.486140957944272,
+      132.1406753440454
+    ],
+    "card_tail_screw_centre": [
+      20.209032559745623,
+      174.1241324835425
+    ]
+  },
+  "selected_parameters": {
+    "SsdX": 10.5,
+    "SsdLength": 42,
+    "SsdSocketInset": 3,
+    "SsdMountEndInset": 0
+  },
+  "derived_nominal": {
+    "socket_mouth_centre_xy_mm": [
+      21.5,
+      132
+    ],
+    "tail_screw_centre_xy_mm": [
+      21.5,
+      172.5
+    ]
+  },
+  "interpretation": "Short card with end notch on longer OEM metal carrier, not a fully populated 80 mm PCB",
+  "limitations": "Manual pixel landmarks, perspective and cover obscure exact geometry. Approximate placement only; real socket Z, insertion, card outline, bracket and fastener measurements remain required."
+}

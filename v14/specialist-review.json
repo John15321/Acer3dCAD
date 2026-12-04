@@ -1,0 +1,78 @@
+{
+  "revision": "v14",
+  "completed_improvement_rounds": 3,
+  "final_candidate_sha256": "4858bf80d9abae6d3dacebb7ce5681cf5f225b12e00583bee6f396cb114252ce",
+  "candidate_manifest": "review-candidate.json",
+  "candidate_file_count": 68,
+  "native_sha256": "365e3b5258c5710e9d6ba8989386b2a53699ad177da4271e931502e877868c98",
+  "generator_sha256": "8cc682e6c6b1b85f857b8bad76174de9bb6fbe92f9983bc045356904a49d2216",
+  "milestone": "Measured unpowered disconnected-jack fixture and detached spare-plug bench preparation only",
+  "digital_verdict": "no-blocking-findings",
+  "full_case_print_approval": false,
+  "functional_rj45_repair": false,
+  "powered_or_unattended_approval": false,
+  "rounds": [
+    {
+      "round": 1,
+      "candidate_sha256": "91b68af17804d292979142529a73bc209eac937c8fc89d55ed9c2905305e92bd",
+      "improvements": "Motherboard-linked slotted NVMe socket with card engagement and coupled supports; rejected exterior DC pod replaced by separate internal cradle.",
+      "tests": {"headless": 45, "actual_gui": 2},
+      "verdicts": {"printing": "changes-required", "cad": "no-blocking-findings", "mechanical_thermal": "changes-required"},
+      "finding": "M14-01 / MFG14-R1-01: panel-only coupon omitted the 3 mm frame and key recess. Wrong flush stack reproduced 8 mm3 key interference and 3.141593 mm3 screw interference."
+    },
+    {
+      "round": 2,
+      "candidate_sha256": "a1859dbfb0192e29499f951b93dee020cc3388ce826a2aedc67229412695b610",
+      "improvements": "Exact keyed frame coupon and full-height panel coupon restore complete DC stack and 5.4 mm top ligament; added separate adjustable RJ45 body-guide/catch/lid bench concept.",
+      "tests": {"headless": 47, "actual_gui": 2},
+      "verdicts": {"printing": "no-blocking-findings", "cad": "no-blocking-findings", "mechanical_thermal": "no-blocking-findings"},
+      "resolved": "Missing-frame finding closed independently in actual native/mesh checks. Optional entry and release-visibility refinements carried into round 3."
+    },
+    {
+      "round": 3,
+      "candidate_sha256": "4858bf80d9abae6d3dacebb7ce5681cf5f225b12e00583bee6f396cb114252ce",
+      "improvements": "Parametric bilateral body-entry flares preserve seated/catch geometry; explicit clip-depression instructions, underside release-tool clearance view and key-bridge inspection instructions.",
+      "tests": {"headless": 48, "actual_gui": 2},
+      "verdicts": {"printing": "no-blocking-findings", "cad": "no-blocking-findings", "mechanical_thermal": "no-blocking-findings"},
+      "mandatory_findings": []
+    }
+  ],
+  "final_reviewers": [
+    {"persona": "3D printing", "agent_id": "f3d8ae38-5058-4c93-a36c-98059d70cf38", "report": "v14-r3-printing-review.md", "verdict": "no-blocking-findings"},
+    {"persona": "CAD", "agent_id": "ac19f313-c7aa-4c32-8c11-7414174da53a", "report": "v14-r3-cad-report.md", "verdict": "no-blocking-findings"},
+    {"persona": "Mechanical and thermal", "agent_id": "ab19cf0a-031c-4878-abdf-838af3c44762", "report": "v14-r3-mechanical-review.md", "verdict": "no-blocking-findings"}
+  ],
+  "final_checks": {
+    "headless_tests_passed": 48,
+    "actual_native_gui_tests_passed": 2,
+    "historical_v4_v13_hashes_preserved": 359,
+    "plastic_stl_3mf_pairs": 20,
+    "source_and_macro_syntax": "passed",
+    "source_whitespace": "passed",
+    "local_markdown_links": "verified",
+    "rendered_scene": "71 physical meshes plus preview ground; independent CAD reviewer verified no bench parts or release probe in Blender",
+    "monitor": "schedule 4 stopped after all three final specialist verdicts"
+  },
+  "independent_final_measurements": {
+    "guide_only_material_removed_from_r2_mm3": 8.11008,
+    "material_removed_per_entry_flare_mm3": 4.05504,
+    "flare_end_to_catch_mm": 6.8,
+    "nominal_tool_flare_mm": 0.8,
+    "actual_mouth_plane_flare_per_side_mm": 0.768,
+    "release_probe_diameter_mm": 2,
+    "release_probe_nominal_minimum_clearance_mm": 0.1,
+    "guide_bounds_mm": [18, 29.5, 13.3],
+    "lid_bounds_mm": [18, 29.5, 2]
+  },
+  "remaining_physical_gates": [
+    "Measure actual motherboard-mounted SSD socket plane, drive dimensions/components, bare bearing edges and insertion travel. No extension cable or socket relocation is assumed.",
+    "Confirm actual OEM Wi-Fi socket/standoff/screw presence. The model remains a retained-metal reference, not a supplied printed mounting repair.",
+    "Use all four DC fixture parts: 13 panel, 16 frame, 15 cradle and 10 strap. Match three inserts, one M2x8 panel/frame screw and two M2x5 strap screws. Do not assemble the long screw into a panel/cradle-only stack.",
+    "Inspect actual black ABS sliced paths and printed key-recess bridge sag, insert fits and key clearance. Use 100 percent scale, supplied orientations and at most 0.20 mm on every layer.",
+    "Test only a disconnected jack and detached spare plug away from motherboard contacts. The nominal release-tool side margin is only 0.1 mm, not a guaranteed practical fit.",
+    "Manually depress the measured plug clip at the square catch. Start lid-off, establish easy withdrawal, then check release with the loosely fitted removable lid before retention loading. Remove the lid if resistance is unexpected.",
+    "Actual RJ45 carrier/frame condition and measured plug seat remain required before any installed functional repair. No printed electrical carrier or exposed-pin trial mating is supplied.",
+    "Actual jack lead reach/strain relief, insert stock, retention force, ABS creep and full-case warp remain unverified. Complete unpowered cold-fit before any separately supervised OEM-baseline thermal comparison; preserve OEM cooler preload and seals."
+  ],
+  "record_scope": "Final post-review release status. All 68 files in the final manifest remain unchanged, including the pre-verdict contract docs/three-rounds-v14.md. This record, README release status, review archives and review-evidence.zip are outside that frozen manifest. All three rounds' manifests, checks and specialist reports are preserved under reviews and in the evidence archive."
+}

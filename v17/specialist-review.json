@@ -1,0 +1,50 @@
+{
+  "revision": "v17",
+  "iteration": 1,
+  "candidate_sha256": "5c7008145bad471817a0ba9d13809bb1d7c71d3bf77a84deb3ef5412af1c4292",
+  "standalone_sha256": "94dc3fdf208bb2028eb98dfe0c0e65c170f78c241778c942e022ac16da983a78",
+  "generator_sha256": "9a66aa800ca70d6310e5e9ffa6b78e878822978c550f9c4b00c2c8aaf4a9cff2",
+  "milestone": "Detached disconnected spare-plug mechanical guide/latch preparation only",
+  "verdict": "no-blocking-findings",
+  "reviews": [
+    {
+      "persona": "3D-printing",
+      "agent_id": "a85727fc-bb28-4764-a68c-71d336262be4",
+      "verdict": "no-blocking-findings",
+      "report": "v17-r1-printing-report.json",
+      "independent_evidence": "Actual native parts, all 22 connected watertight matching mesh pairs, print orientation, ramp support, insert walls and nineteen unchanged prior STL files verified"
+    },
+    {
+      "persona": "CAD",
+      "agent_id": "c9bd9316-6f63-45a2-95dc-c11a0bbaf8b1",
+      "verdict": "no-blocking-findings",
+      "report": "v17-r1-cad-review.json",
+      "independent_evidence": "Eight focused tests, independent standalone saved parameter edit/reopen/revert/reopen, positive release/stem clearances, all 22 mesh pairs, valid 70-solid STEP, 76 candidate and 561 historical hashes verified"
+    },
+    {
+      "persona": "mechanical/thermal",
+      "agent_id": "ddb5cbd6-6f54-42f1-9b0f-cf76ca9ba660",
+      "verdict": "no-blocking-findings",
+      "report": "v17-r1-mechanical-report.md",
+      "independent_evidence": "Nominal screw/head clearance, 3 mm engagement, 2 mm tip relief, 3.3 mm pocket separation, release clearances and sampled catch plate withdrawal verified"
+    }
+  ],
+  "evidence_archive": "review-evidence.zip",
+  "historical_artifact_hashes_preserved": 561,
+  "physical_gates": [
+    "Verify actual insert dimensions, ABS coupon and flush insertion",
+    "Inspect blind-pocket ceiling toolpaths and printed sag",
+    "Measure spare-plug body and clip; verify travel, return, gentle retention and release with lid off first",
+    "Verify actual screw-head and release-tool access",
+    "Obtain surviving OEM contact-carrier/frame and board-relative plug-seat measurements before motherboard integration"
+  ],
+  "nonblocking_observation": "Catch-height edits also change the guide socket slightly. Existing guide reuse is conditional on checking the edited envelope, not an unconditional interchangeability claim.",
+  "not_approved": [
+    "Automatic locking or tested retention strength",
+    "Motherboard installation or insertion over exposed contacts",
+    "Functional electrical connector repair",
+    "Full-case pull-load path",
+    "Powered operation, thermal service or unattended use"
+  ],
+  "publication": "Local artifacts only; no commit or push performed"
+}

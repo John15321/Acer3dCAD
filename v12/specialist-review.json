@@ -1,0 +1,67 @@
+{
+  "revision": "v12",
+  "candidate_sha256": "8024aea7b448eb6a549efeb7332ec1de1b3560f6779348fee396f7ab911b3795",
+  "candidate_manifest": "review-candidate.json",
+  "candidate_file_count": 53,
+  "native_sha256": "a10b4159e139efb442fb8d12b6abace75e59e6536b885f64a51a81d299772a4e",
+  "milestone": "Digital integration and preparation for unpowered OEM cable/port cold-fit after actual interface measurements",
+  "digital_verdict": "no-blocking-findings",
+  "actual_fit_and_retention": "blocked-on-physical-evidence",
+  "full_case_print_approval": false,
+  "powered_or_unattended_approval": false,
+  "reviews": [
+    {
+      "persona": "3D printing",
+      "agent_id": "f3d8ae38-5058-4c93-a36c-98059d70cf38",
+      "verdict": "no-blocking-findings",
+      "evidence": "Actual native/mesh checks confirm a floor-supported 3 mm sill, top-open I/O window, valid connected flat-print panel, minimum 2.5 mm inter-aperture web and 3.25 mm lower ligament, correct exports and provisional lower-fastener clearances."
+    },
+    {
+      "persona": "CAD",
+      "agent_id": "ac19f313-c7aa-4c32-8c11-7414174da53a",
+      "verdict": "no-blocking-findings",
+      "evidence": "Valid single sweep with four zero-gap joins and 48.707963 mm centreline, all five midmount ports with 0.15 mm PCB clearance, linked apertures, multi-parameter save/reopen/revert with 0 mm3 differences, preserved measured geometry, correct imported STEP and print scope."
+    },
+    {
+      "persona": "Mechanical and thermal",
+      "agent_id": "ab19cf0a-031c-4878-abdf-838af3c44762",
+      "verdict": "no-blocking-findings",
+      "evidence": "Positive physical cable/root and free-route clearances, plug access, port undersides, all four provisional M2 shank/head/driver stacks, unchanged OEM cooler interfaces. Real cable restraint, stock, sealing and fit still require physical evidence."
+    }
+  ],
+  "independent_measurements": {
+    "cable_centreline_mm": 48.707963,
+    "cable_volume_mm3": 64.651195,
+    "physical_cable_to_pcb_mm": 2.35,
+    "physical_cable_to_casing_at_root_mm": 0.2,
+    "physical_cable_to_right_base_mm": 5.77814,
+    "free_route_keepout_to_pcb_mm": 1.35,
+    "free_route_keepout_to_right_base_mm": 4.77814,
+    "minimum_port_to_pcb_mm": 0.15,
+    "minimum_port_to_floor_mm": 4.0,
+    "minimum_port_to_any_plastic_mm": 1.0,
+    "minimum_panel_inter_aperture_web_mm": 2.5,
+    "minimum_panel_bottom_ligament_mm": 3.25,
+    "io_sill_height_mm": 3.0
+  },
+  "release_checks": {
+    "headless_tests_passed": 38,
+    "actual_native_gui_tests_passed": 2,
+    "frozen_v4_v11_artifact_fingerprints_preserved": 259,
+    "unchanged_stls_from_v11": 12,
+    "changed_stls_from_v11": ["01-base-left.stl", "05-io-panel-ESTIMATED.stl"],
+    "python_and_macro_syntax_files": 7,
+    "source_whitespace": "passed",
+    "local_markdown_links": "verified",
+    "review_monitor": "stopped after all three limited-milestone verdicts"
+  },
+  "remaining_gates": [
+    "Measure actual connector positions and undersides, board-edge relationship, plug/boot/latch envelopes and access before relying on or printing revised left base and panel.",
+    "Measure OEM lead length, exit, bend tolerance, header/plug location and removal direction. The represented route is not proof of fit or a pinout.",
+    "Retain OEM strain relief and edge protection; establish actual restraint with lid fitted. The hidden allowance supplies no retention. Do not drill the real fan casing to match the reference exit.",
+    "Match real heat-set inserts, screws, washers and driver, test ABS coupons and verify complete stacks, insulation and engagement.",
+    "Unpowered cold-fit with adapter and battery disconnected, preserving OEM cooler preload and seals. No PCB bending, forced pipe movement, rotor contact, cable migration or lid pressure.",
+    "Only after cold-fit passes, separately perform supervised OEM-baseline/comparison cooling tests. No powered or unattended-use approval."
+  ],
+  "record_scope": "Post-review evidence record. The 53 reviewed CAD/source/test/export/preview files remain unchanged. Narrative status updates, this record and review-evidence.zip are outside that frozen manifest."
+}

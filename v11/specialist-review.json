@@ -1,0 +1,51 @@
+{
+  "revision": "v11",
+  "candidate_sha256": "0b9ee438cdf793747e8dc210683a5cfefa0dbbffd8e4b103bf210f2a4590cf14",
+  "candidate_manifest": "review-candidate.json",
+  "candidate_file_count": 51,
+  "milestone": "Photo-informed digital OEM blower model and preparation for unpowered OEM-fan cold-fit after actual measurements",
+  "digital_verdict": "no-blocking-findings",
+  "actual_support_fit": "blocked-on-physical-evidence",
+  "powered_thermal_approval": false,
+  "replacement_fan_printing": false,
+  "full_base_print_recommendation": false,
+  "reviews": [
+    {
+      "persona": "3D printing",
+      "agent_id": "f3d8ae38-5058-4c93-a36c-98059d70cf38",
+      "verdict": "no-blocking-findings",
+      "evidence": "Actual posts floor-connected with open vertical bores; no new unsupported starts; native differences confined to old/new fan post volumes; all fourteen STL/3MF pairs plastic-only."
+    },
+    {
+      "persona": "CAD",
+      "agent_id": "ac19f313-c7aa-4c32-8c11-7414174da53a",
+      "verdict": "no-blocking-findings",
+      "evidence": "Photo/native consistency, valid parametric single solids, saved multi-parameter edit/reopen/revert restoration, measured source preservation, support-only base differences, each fan solid once in imported STEP."
+    },
+    {
+      "persona": "Mechanical and thermal",
+      "agent_id": "ab19cf0a-031c-4878-abdf-838af3c44762",
+      "verdict": "no-blocking-findings",
+      "evidence": "Ear/post bearing contact, provisional M2 screw engagement and lid-off driver access, positive board/pipe clearances and open stationary airflow interfaces. Actual seal and cooler preload require physical verification."
+    }
+  ],
+  "independent_findings": {
+    "other_thirteen_stls_identical_to_v10": true,
+    "base_right_change_outside_old_new_fan_posts_mm3": 0,
+    "casing_to_measured_board_mm": 1.059911,
+    "casing_to_measured_pipe_mm": 1.031125,
+    "lower_post_to_board_mm": 1.960,
+    "impeller_to_casing_mm": 0.30,
+    "impeller_to_cover_mm": 1.20,
+    "lid_ring_to_cover_mm": 1.00,
+    "seal_status": "Unverified. Provisional 2 mm plane spacing does not establish aligned outlet/radiator perimeter sealing."
+  },
+  "remaining_gates": [
+    "Measure actual ear centres, natural seating planes, tab and hole dimensions, casing height, intake/outlet perimeter and cable exit before relying on or printing the changed supports.",
+    "Match real heat-set insert dimensions, screws, washers and driver; verify retention, engagement, no bottoming and flush cooled insert rims.",
+    "Unpowered cold-fit with battery and adapter disconnected, preserving OEM cooler preload and seals. No PCB flex, forced pipe movement, casing distortion, rotor rubbing, lid pressure or cable intrusion.",
+    "Only after cold-fit passes, perform separate supervised baseline/comparison thermal and airflow testing. No unattended-use approval."
+  ],
+  "preserved_v4_v10_artifact_fingerprints": 214,
+  "record_scope": "Post-review evidence record. The 51 reviewed CAD/source/test/export/preview files remain unchanged; this record and narrative verdict updates are outside that frozen manifest."
+}

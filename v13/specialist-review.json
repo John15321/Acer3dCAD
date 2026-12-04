@@ -1,0 +1,76 @@
+{
+  "revision": "v13",
+  "candidate_iteration": "R2",
+  "candidate_sha256": "46ee6ce6c8e65f0b6c71683b52c77b4d95a90e47ebd6e3b63bc0b961cee29b9c",
+  "candidate_manifest": "review-candidate.json",
+  "candidate_file_count": 57,
+  "native_sha256": "2740af001738d4c0ef33ad16aeb96c29bc37531a06778585e866efb94a88a01d",
+  "generator_sha256": "e311fbe4041a3bb5fec82e96d7051a6036d9fbf5dde5c70c79a3c5b3f987693d",
+  "milestone": "Digital preparation and measured, unpowered local DC-jack and SSD-guide fit coupons only",
+  "digital_verdict": "no-blocking-findings",
+  "actual_fit_and_retention": "blocked-on-physical-evidence",
+  "functional_rj45_repair": "blocked-on-contact-carrier-and-plug-seating-evidence",
+  "wifi_mount": "Unverified retained OEM socket and metal standoff references, not a supplied printed mounting repair",
+  "full_case_print_approval": false,
+  "powered_or_unattended_approval": false,
+  "reviews": [
+    {
+      "persona": "3D printing",
+      "agent_id": "f3d8ae38-5058-4c93-a36c-98059d70cf38",
+      "verdict": "no-blocking-findings",
+      "report": "v13-r2-printing-review.md",
+      "evidence": "Closed MFG13-01: complete fence footprints supported in native model and actual base/coupon STL and 3MF meshes. No replacement unsupported relief starts; exact watertight flat-print coupons."
+    },
+    {
+      "persona": "CAD",
+      "agent_id": "ac19f313-c7aa-4c32-8c11-7414174da53a",
+      "verdict": "no-blocking-findings",
+      "report": "v13-r2-cad-report.md",
+      "evidence": "Independently verified supported roots and 0.35 mm seat/boss clearance nominally and at DC Y26; saved thickness-linked SSD hole, exact crop/export fidelity and 16-shape edit/reopen/revert with zero symmetric differences. Preserved all 307 historical fingerprints."
+    },
+    {
+      "persona": "Mechanical and thermal",
+      "agent_id": "ab19cf0a-031c-4878-abdf-838af3c44762",
+      "verdict": "no-blocking-findings",
+      "report": "v13-r2-mechanical-review.md",
+      "evidence": "Supported fence roots retain positive axial jack capture; exact local crops preserve their interfaces. Conservative continuous upward envelopes clear the base for a 30 mm empty-panel lift. Straight outward removal remains obstructed. No strength or thermal certification."
+    }
+  ],
+  "resolved_findings": [
+    {
+      "id": "MFG13-01",
+      "finding": "Two 1 x 12 mm unsupported DC fence-root shelves in R1",
+      "fix": "Extended seat and floor below both roots; relieved rear corner around panel boss and linked fence minimum Y to actual boss and DC placement",
+      "verification": "Independent native 0.2 mm support slabs have zero missing volume; former shelf facets absent from actual STL/3MF meshes"
+    },
+    {
+      "id": "SSD-hole-depth",
+      "finding": "Fixed-depth card hole left material across screw bore with 2.1 mm card thickness",
+      "fix": "Hole height follows SsdThickness + 0.2 mm",
+      "verification": "Edited 2.1 mm card with compatible 6 mm screw has open bore and zero screw-shank/card intersection; saved roundtrip restores geometry"
+    }
+  ],
+  "release_checks": {
+    "headless_tests_passed": 44,
+    "actual_native_gui_tests_passed": 2,
+    "frozen_v4_v12_artifact_fingerprints_preserved": 307,
+    "plastic_stl_3mf_pairs": 16,
+    "unchanged_stls_from_v12": 10,
+    "changed_native_print_geometry_from_v12": ["BaseLeft", "IoPanel", "DcJackStrap"],
+    "retessellated_but_native_geometry_unchanged": ["BaseRight"],
+    "new_local_coupons": ["13-dc-jack-fit-coupon", "14-ssd-guide-fit-coupon"],
+    "source_syntax_whitespace": "passed",
+    "local_markdown_links": "verified",
+    "review_monitor": "schedule 3 stopped after all three final R2 verdicts"
+  },
+  "remaining_gates": [
+    "Match real card type, socket height, component-free edge strips, underside components, screw stack and insertion travel before relying on the SSD cradle.",
+    "Verify the original Wi-Fi socket, metal mount and screw actually exist and match. Do not drill the board or place a loose metal standoff on it.",
+    "Measure actual jack shoulders, insulation, wire exit, harness reach/passability, strain relief and plug access. No rewiring or extension is authorized by CAD.",
+    "Print the small local coupons in black ABS at 100 percent scale, maximum 0.20 mm for every layer, and matched insert/screw stock. Inspect the slicer and test only a disconnected jack and nonconductive card dummy.",
+    "Coupon tests do not establish full pod stiffness, permissible plug pull load, strap creep, long-rail warp or populated assembly service clearance.",
+    "Current RJ45 front/side close-ups, surviving insulating carrier condition and measured plug seat are required before designing a functional repair. No trial insertion over exposed pins.",
+    "Require unpowered complete cold-fit before separately supervised OEM-baseline thermal comparison. Preserve original cooler preload and seals. No powered or unattended-use approval."
+  ],
+  "record_scope": "Post-review evidence record. The 57 reviewed source, native, export, preview and verification files remain unchanged. Narrative status, this record and review-evidence.zip are outside the frozen manifest. Reports named above are stored in review-evidence.zip."
+}

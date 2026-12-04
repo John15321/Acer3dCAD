@@ -14,7 +14,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "cad"))
 from gui_state import read_gui_state, set_appearance, write_gui_state
 
-OUTPUT = ROOT / "v10"
+OUTPUT = ROOT / "v20"
+SSD_LENGTHS = (30, 42, 60, 80)
+MAIN_PORTS = (("Ethernet", "Ethernet"), ("Usb1", "USB A"),
+              ("Hdmi", "HDMI"), ("Usb2", "USB A second"))
 GREEN = (0.12, 0.42, 0.27)
 BLACK = (0.08, 0.09, 0.11)
 CHARCOAL = (0.16, 0.17, 0.19)
@@ -24,6 +27,8 @@ BLUE = (0.20, 0.39, 0.60)
 COPPER = (0.78, 0.43, 0.20)
 SILVER = (0.70, 0.73, 0.77)
 BRASS = (0.83, 0.64, 0.22)
+IVORY = (0.88, 0.86, 0.78)
+AMBER = (0.95, 0.58, 0.12)
 
 
 def heat_set_melt_band(metal):
@@ -41,8 +46,55 @@ def build():
     OUTPUT.mkdir(exist_ok=True)
     (OUTPUT / "print").mkdir(exist_ok=True)
     config = json.loads((ROOT / "cad/parameters.json").read_text())
+    if not (0 < config["FanCableRadius"] + config["FanCableClearance"] < config["FanCableBendRadius"]
+            and config["FanCableZ"] > config["FanCableRadius"] + config["FanCableClearance"]):
+        raise ValueError("Fan lead needs positive routing clearance and a larger bend radius")
+    if not (0 < config["FanCoverThickness"] < config["FanHeight"] - 2
+            and 0 < config["FanWallThickness"] < config["FanRadius"] - config["FanInletRadius"] - 3):
+        raise ValueError("Fan cover and wall must leave an open, positive-clearance rotor cavity")
     if not 0 < config["PrintLayerHeight"] <= 0.3:
         raise ValueError("PrintLayerHeight must be positive and no greater than 0.30 mm")
+    if min(config["SsdDriverDiameter"], config["SsdDriverLength"]) <= 0:
+        raise ValueError("SSD driver diameter and access length must be positive")
+    if not (0 <= config["SsdSocketInset"] and 0 <= config["SsdMountEndInset"] < 1.1
+            and config["SsdLength"] in SSD_LENGTHS
+            and config["SsdBayLength"] == max(SSD_LENGTHS)
+            and 0 < config["SsdInsertionDepth"] < config["SsdSocketDepth"]):
+        raise ValueError("SSD needs an inboard socket, open tail notch and a supported 2230/2242/2260/2280 length")
+    anchor_z = config["SsdSeatZ"] - config["SsdStandoffHeight"]
+    wifi_anchor_z = config["WifiSeatZ"] - config["SsdStandoffHeight"]
+    if not (0 < config["WifiInsertionDepth"] < 4
+            and 0 <= config["WifiMountEndInset"] < 1.1
+            and 2 <= config["WifiScrewLength"] - config["WifiThickness"]
+            <= config["SsdStandoffThreadDepth"] - 0.5
+            and wifi_anchor_z - config["InsertM2ReliefDepth"] - config["FloorZ"]
+            >= config["InsertMinimumWall"]):
+        raise ValueError("Wi-Fi needs an open tail notch, blind floor anchor and compatible purchased riser/screw")
+    if not (0 < config["SsdUnderComponentDepth"] < config["SsdStandoffHeight"]
+            and config["InsertM2Length"] <= config["SsdStandoffStudLength"]
+            <= config["InsertM2ReliefDepth"] - 0.5
+            and config["TabScrewLength"] - config["SsdThickness"] >= 3
+            and config["TabScrewLength"] - config["SsdThickness"] + 0.5 <= config["SsdStandoffThreadDepth"]
+            and config["SsdStandoffThreadDepth"] + 1 <= config["SsdStandoffHeight"]
+            and anchor_z - config["InsertM2ReliefDepth"] - config["FloorZ"] >= config["InsertMinimumWall"]):
+        raise ValueError("SSD movable standoff needs measured thread depths, underside clearance and a blind anchor floor")
+    if not (0 < config["Rj45BenchCatchX"] < config["Rj45BenchPlugDepth"] - 2
+            and 0 < config["Rj45BenchLatchFloor"] + config["Rj45BenchCatchHeight"] < config["Rj45BenchSeatZ"]
+            and 0 < config["Rj45BenchLatchWidth"] < config["Rj45BenchPlugWidth"]
+            and config["Rj45BenchFlange"] >= config["InsertM2OuterDiameter"] + 2 * config["InsertMinimumWall"]):
+        raise ValueError("RJ45 bench concept needs an open plug/latch channel and adequate insert walls")
+    if not (0 < config["Rj45BenchEntryLength"] < config["Rj45BenchCatchX"]
+            and 0 < config["Rj45BenchEntryFlare"] < 2):
+        raise ValueError("RJ45 entry flare must retain side walls and stop before the catch")
+    if not (config["Rj45BenchCatchHeight"] <= config["Rj45BenchCatchRamp"] < 2
+            and 0 < config["Rj45BenchCatchClearance"] < 0.5
+            and config["Rj45BenchCatchX"] >= 4
+            and config["Rj45BenchCatchPlateThickness"] >= config["InsertMinimumWall"]
+            and config["Rj45BenchCatchX"] + 5 < config["Rj45BenchPlugDepth"]
+            and 0 < config["Rj45BenchReleaseDiameter"] <= config["Rj45BenchLatchWidth"] - 1
+            and config["Rj45BenchSeatZ"] + config["Rj45BenchPlugHeight"] + config["Rj45BenchRoofGap"]
+                >= 2 * config["InsertM2ReliefDepth"] + config["InsertMinimumWall"]):
+        raise ValueError("RJ45 removable catch needs a printable ramp, release room and separated blind pockets")
     if config["JointClearance"] + 2 * config["PrintLayerHeight"] >= min(
             config["FloorThickness"], config["LidThickness"]):
         raise ValueError("Layer-step relief must leave an overlapping floor and lid")
@@ -58,10 +110,10 @@ def build():
                                 + config["InsertMinimumWall"] - 1e-5):
             raise ValueError(f"{thickness} needs more material behind the insert pocket")
     previous = OUTPUT / "acer-homelab.FCStd"
-    gui_reference = previous if previous.exists() else ROOT / "v9/acer-homelab.FCStd"
+    gui_reference = previous if previous.exists() else ROOT / "v19/acer-homelab.FCStd"
     gui_state = read_gui_state(gui_reference if gui_reference.exists() else ROOT / "v4/v4.FCStd")
     doc = App.openDocument(str(ROOT / "v4/v4.FCStd"))
-    doc.Label = "Acer homelab v10 - base and lid joint fit tests"
+    doc.Label = "Acer homelab v20 - photo-registered Wi-Fi and case-supported retention"
     original_roots = list(doc.RootObjects)
     board = doc.getObject("Body")
     pipe = doc.getObject("Body001")
@@ -70,6 +122,15 @@ def build():
     pipe_offset = cpu_face_z - pipe.Shape.BoundBox.ZMax
     board_height = doc.getObject("Pad").Shape.BoundBox.YMax
     config.update(HeatPipeSourceOffset=pipe_offset, SourceBoardHeight=board_height)
+    config["SsdSocketMouthY"] = board_height - config["SsdSocketInset"]
+    config["SsdY"] = config["SsdSocketMouthY"] - config["SsdInsertionDepth"]
+    config["SsdAnchorZ"] = anchor_z
+    config["WifiAnchorZ"] = wifi_anchor_z
+    config["WifiCardY"] = config["WifiY"] + config["WifiInsertionDepth"] - config["WifiLength"]
+    config["WifiMountY"] = config["WifiCardY"] + config["WifiMountEndInset"]
+    if (config["SsdY"] + config["SsdBayLength"] - config["SsdMountEndInset"]
+            + config["BoardBossRadius"] >= config["CaseY"] + config["CaseWidth"] - config["Wall"]):
+        raise ValueError("The longest SSD anchor must fit inside the unchanged rear wall")
 
     params = doc.addObject("Spreadsheet::Sheet", "Parameters")
     params.Label = "EDIT dimensions here (mm); recompute"
@@ -79,6 +140,12 @@ def build():
         params.set(f"A{row}", name)
         params.set(f"B{row}", f"={value} mm")
         params.setAlias(f"B{row}", name)
+    params.set(params.getCellFromAlias("SsdSocketMouthY"), "=SourceBoardHeight - SsdSocketInset")
+    params.set(params.getCellFromAlias("SsdY"), "=SsdSocketMouthY - SsdInsertionDepth")
+    params.set(params.getCellFromAlias("SsdAnchorZ"), "=SsdSeatZ - SsdStandoffHeight")
+    params.set(params.getCellFromAlias("WifiAnchorZ"), "=WifiSeatZ - SsdStandoffHeight")
+    params.set(params.getCellFromAlias("WifiCardY"), "=WifiY + WifiInsertionDepth - WifiLength")
+    params.set(params.getCellFromAlias("WifiMountY"), "=WifiCardY + WifiMountEndInset")
     params.setColumnWidth("A", 235)
     params.setColumnWidth("B", 115)
     doc.recompute()
@@ -90,6 +157,9 @@ def build():
     inserts = doc.addObject("App::DocumentObjectGroup", "MetalInserts")
     inserts.Label = "PURCHASED brass heat-set inserts (sizes provisional, NOT printable)"
     hardware.addObject(inserts)
+    routing = doc.addObject("App::DocumentObjectGroup", "RoutingKeepouts")
+    routing.Label = "CLEARANCE ONLY (hidden, NOT physical hardware or printable)"
+    hardware.addObject(routing)
     source = doc.addObject("App::Part", "SourceHardware")
     source.Label = "Original measured v4 geometry, CPU side up"
     for obj in original_roots:
@@ -176,8 +246,8 @@ def build():
         obj.Visibility = True
         if group == printed or group == coupons:
             obj.addProperty("App::PropertyString", "MaterialNote", "Documentation")
-            obj.MaterialNote = ("Unpowered fit test; PLA permitted"
-                                if group == coupons and obj.Name != "FastenerCoupon" else
+            obj.MaterialNote = ("Unpowered outline/registration test; PLA permitted"
+                                if group == coupons and obj.Name in ("MeasuredBoardTemplate", "AlignmentSkeleton") else
                                 "Black ABS; display accents identify parts, not filament changes")
         return obj
 
@@ -273,13 +343,35 @@ def build():
     for i, (x, y, diameter) in enumerate(board_mounts):
         support(f"MeasuredBoardMount{i}", x, y, p("BoardSupportZ"), p("BoardBossRadius"))
 
-    fan_tabs = [(p("FanX") + " - " + p("FanRadius"), p("FanY")),
-                (p("FanX") + " + " + p("FanRadius") + " + 1 mm", p("FanY")),
-                (p("FanX"), p("FanY") + " + " + p("FanRadius") + " + 1 mm")]
+    fan_tabs = [(p("FanX") + f" + {p(f'FanMount{i}OffsetX')}",
+                 p("FanY") + f" + {p(f'FanMount{i}OffsetY')}") for i in range(2)]
     for i, (x, y) in enumerate(fan_tabs):
         support(f"EstimatedFanMount{i}", x, y, 0, p("BoardBossRadius"))
-    support("EstimatedSsdMount", p("SsdX") + " + " + p("SsdWidth") + " / 2",
-            p("SsdY") + " + " + p("SsdLength") + " - 3.5 mm", 0, p("BoardBossRadius"))
+    def ssd_mounting_bay(prefix):
+        x, y, seat, anchor = (p(prefix + suffix) for suffix in ("X", "Y", "SeatZ", "AnchorZ"))
+        for length in SSD_LENGTHS:
+            support(f"{prefix}Mount22{length}", x + " + " + p("SsdWidth") + " / 2",
+                    y + f" + {length} mm - " + p("SsdMountEndInset"),
+                    anchor, p("BoardBossRadius"))
+        rails = []
+        for i, rail_x in enumerate((
+                x + " - " + p("CardGuideClearance") + " - " + p("CardGuideWall"),
+                x + " + " + p("SsdWidth") + " - " + p("SsdRailEdgeSeat"))):
+            rail = box(f"{prefix}EdgeSeat{i}", rail_x, y + " + 10 mm", floor_top + " - 0.1 mm",
+                       p("CardGuideWall") + " + " + p("CardGuideClearance") + " + " + p("SsdRailEdgeSeat"),
+                       p("SsdBayLength") + " - 19 mm", seat + " - (" + floor_top + ") + 0.1 mm")
+            rails.append(rail)
+            additions.append(rail)
+            guard_x = rail_x if i == 0 else x + " + " + p("SsdWidth") + " + " + p("CardGuideClearance")
+            additions.append(box(f"{prefix}EdgeGuide{i}", guard_x, y + " + 10 mm", seat + " - 0.1 mm",
+                                 p("CardGuideWall"), p("SsdBayLength") + " - 19 mm",
+                                 p("CardGuideHeight") + " + 0.1 mm"))
+        return rails
+
+    ssd_rails = ssd_mounting_bay("Ssd")
+    wifi_mount_x = p("WifiX") + " + " + p("WifiWidth") + " / 2"
+    wifi_mount_y = p("WifiMountY")
+    support("WifiMount", wifi_mount_x, wifi_mount_y, p("WifiAnchorZ"), p("BoardBossRadius"))
     for i, dy in enumerate((5, 56)):
         support(f"EstimatedUsbMount{i}", p("UsbBoardX") + " + 4 mm",
                 p("UsbBoardY") + f" + {dy} mm", 0, p("BoardBossRadius"))
@@ -292,12 +384,44 @@ def build():
                              p("RadiatorY") + " + " + p("RadiatorSupportInset"),
                              floor_top + " - 0.1 mm", 3, p("RadiatorSupportDepth"),
                              p("RadiatorZ") + " - (" + floor_top + ") + 0.1 mm"))
-    additions.append(box("DcJackSeat", 23, -8, floor_top + " - 0.1 mm", 10, 11,
-                         "0 mm - (" + floor_top + ") + 0.1 mm"))
-    dc_centres = ("23 mm - " + p("BoardBossRadius") + " - " + p("FitClearance"),
-                  "33 mm + " + p("BoardBossRadius") + " + " + p("FitClearance"))
-    for i, x in enumerate(dc_centres):
-        support(f"DcJackCradle{i}", x, -2, 10, p("BoardBossRadius"))
+    dc_xs = (p("DcBodyX") + " + 3 mm", p("DcBodyX") + " + 9 mm")
+    dc_y = p("DcBodyY") + " - 5 mm"
+    dc_min_y = dc_y + " - " + p("BoardBossRadius")
+    dc_width = p("DcBodyWidth") + " + 5.35 mm + " + p("BoardBossRadius")
+    dc_top = p("DcBodyZ") + " + " + p("DcBodyHeight")
+    dc_pieces, dc_holes = [], []
+    dc_seat = box("DcJackSeat", inner_x, dc_min_y, p("DcBodyZ") + " - 2 mm",
+                  p("DcBodyX") + " + " + p("DcBodyLength") + " + 2.2 mm - (" + inner_x + ")",
+                  dc_width, 2)
+    dc_pieces.append(dc_seat)
+    for i, x in enumerate(dc_xs):
+        dc_pieces.append(cylinder(f"DcJackCradle{i}", x, dc_y, p("DcBodyZ") + " - 0.1 mm",
+                                  p("BoardBossRadius"), p("DcBodyHeight") + " + 0.1 mm"))
+        insert_pocket(f"DcJackCradle{i}", (x, dc_y, dc_top), 2, dc_holes)
+    dc_pieces.append(box("DcPanelLug0", inner_x, dc_min_y, p("DcBodyZ") + " - 2 mm",
+                         "8 mm - (" + inner_x + ")", "2 * " + p("BoardBossRadius"), 7.2))
+    insert_pocket("DcPanelLug0", (inner_x, dc_y, p("DcBodyZ") + " + 2 mm"),
+                  2, dc_holes, axis=(1, 0, 0))
+    base_holes.append(cylinder("DcFrameMountClearance0", p("CaseX") + " - 1 mm",
+                               dc_y, p("DcBodyZ") + " + 2 mm",
+                               p("M2Clearance") + " / 2", p("Wall") + " + 2 mm", axis=(1, 0, 0)))
+    dc_pieces.append(box("DcAntiRotationKey", p("CaseX"), dc_y + " - 2 mm",
+                         p("DcBodyZ") + " - 2 mm", p("Wall") + " + 0.1 mm", 2, 2))
+    base_holes.append(box("DcAntiRotationKeyRelief", p("CaseX") + " - 0.1 mm",
+                          dc_y + " - 2.2 mm", p("DcBodyZ") + " - 2.2 mm",
+                          p("Wall") + " + 0.2 mm", 2.4, 2.4))
+    for suffix, x, gap, low, y in (
+            ("Front", p("DcBodyX") + " - 2 mm", "8.8 mm", "0.6 mm", p("DcBodyY") + " - 1 mm"),
+            ("Rear", p("DcBodyX") + " + " + p("DcBodyLength"), "6 mm", "2 mm", p("DcBodyY") + " - 1 mm")):
+        fence = box("Dc" + suffix + "FenceBlank", x, y,
+                    p("DcBodyZ") + " - 0.1 mm", 2,
+                    p("DcBodyY") + " + " + p("DcBodyWidth") + " + 0.35 mm - (" + y + ")",
+                    p("DcBodyHeight") + " + 0.1 mm")
+        relief = box("Dc" + suffix + "FenceRelief", x + " - 0.1 mm",
+                     p("DcBodyY") + " + " + p("DcBodyWidth") + " / 2 - (" + gap + ") / 2",
+                     p("DcBodyZ") + " + " + low, 2.2, gap,
+                     p("DcBodyHeight") + " + 0.1 mm")
+        dc_pieces.append(cut("Dc" + suffix + "Fence", fence, [relief]))
 
     duct_depth = p("RadiatorY") + " - (" + inner_y + ")"
     additions.extend([
@@ -325,8 +449,10 @@ def build():
                                4.2, p("Wall") + " + 2 mm", axis=(1, 0, 0)))
     base_holes.append(cylinder("PowerButtonOpening", 245, p("CaseY") + " + " + p("CaseWidth") + " + 1 mm",
                                6, 6.1, p("Wall") + " + 2 mm", axis=(0, -1, 0)))
-    base_holes.append(cylinder("DcPowerOpening", 28, p("CaseY") + " - 1 mm", 5,
-                               4.6, p("Wall") + " + 2 mm", axis=(0, 1, 0)))
+    base_holes.append(cylinder("DcPowerOpening", p("CaseX") + " - 1 mm",
+                               p("DcBodyY") + " + " + p("DcBodyWidth") + " / 2",
+                               p("DcBodyZ") + " + " + p("DcBodyHeight") + " / 2",
+                               4.6, p("Wall") + " + 2 mm", axis=(1, 0, 0)))
     for i, x in enumerate((260, 275)):
         base_holes.append(cylinder(f"AntennaOpening{i}", x,
                                    p("CaseY") + " + " + p("CaseWidth") + " + 1 mm",
@@ -523,17 +649,33 @@ def build():
                                      axis=(1, 0, 0)))
     panel = fuse("IoPanelWithInsertBosses", panel_bosses)
     panel_tools = []
-    for i, (y, width, z, height) in enumerate(((33, 20, -0.5, 15), (58, 18, -0.5, 9),
-                                             (79, 20, -0.5, 8), (100, 18, -0.5, 9))):
+    for i, y in enumerate((dc_y,)):
+        panel_tools.append(cylinder(f"DcPanelMountClearance{i}",
+                                     p("CaseX") + " - " + p("IoPanelThickness") + " - 0.1 mm",
+                                     y, p("DcBodyZ") + " + 2 mm", p("M2Clearance") + " / 2",
+                                     p("IoPanelThickness") + " + 0.2 mm", axis=(1, 0, 0)))
+    for i, (prefix, _) in enumerate(MAIN_PORTS):
+        padding = p("PortPanelClearance")
         panel_tools.append(box(f"EstimatedPortCut{i}", p("CaseX") + " - " + p("IoPanelThickness") + " - 1 mm",
-                               y, z, p("IoPanelThickness") + " + 2 mm", width, height))
+                               p(prefix + "Y") + " - " + padding,
+                               p(prefix + "BottomZ") + " - " + padding,
+                               p("IoPanelThickness") + " + 2 mm",
+                               p(prefix + "Width") + " + 2 * " + padding,
+                               p(prefix + "Height") + " + 2 * " + padding))
     panel_tools.append(cylinder("EstimatedAudioCut", p("CaseX") + " - " + p("IoPanelThickness") + " - 1 mm",
-                                128, 3.5, 4, p("IoPanelThickness") + " + 2 mm", axis=(1, 0, 0)))
+                                128, p("MainAudioCentreZ"), "3 mm + " + p("PortPanelClearance"),
+                                p("IoPanelThickness") + " + 2 mm", axis=(1, 0, 0)))
+    panel_tools.append(cylinder("DcPanelJackOpening", p("CaseX") + " - " + p("IoPanelThickness") + " - 1 mm",
+                                p("DcBodyY") + " + " + p("DcBodyWidth") + " / 2",
+                                p("DcBodyZ") + " + " + p("DcBodyHeight") + " / 2",
+                                4.6, p("IoPanelThickness") + " + 2 mm", axis=(1, 0, 0)))
     for i, (y, z) in enumerate(panel_fasteners):
         insert_pocket(f"IoPanelMount{i}", (p("CaseX") + " - " + p("IoPanelBossDepth"), y, z),
                       2, panel_tools, axis=(1, 0, 0))
     panel = finish(cut("IoPanel", panel, panel_tools), printed,
                    "05 Replaceable I-O panel - ESTIMATED openings", CASE_LID_GREY, True)
+    dc_cradle = finish(cut("DcInternalCradle", fuse("DcInternalCradleBlank", dc_pieces), dc_holes),
+                       printed, "15 INTERNAL charging cradle, panel screw + locating key; NOT RJ45", CASE_GREY, True)
 
     feet = []
     for i, (x, y) in enumerate(corners):
@@ -547,10 +689,13 @@ def build():
         ]
         feet.append(finish(cut(f"DetachableFoot{i}", blank, tools), printed,
                            f"Foot {i+1} (print four identical)", CASE_GREY))
-    strap = box("DcStrapBlank", dc_centres[0] + " - 3 mm", -7, 10,
-                "16 mm + 2 * " + p("BoardBossRadius") + " + 2 * " + p("FitClearance"), 9, 2)
-    strap_holes = [cylinder(f"DcStrapHole{i}", x, -2, 9.9, p("M2Clearance") + " / 2", 2.2)
-                   for i, x in enumerate(dc_centres)]
+    strap = box("DcStrapBlank", p("DcBodyX"), dc_min_y, dc_top,
+                12, dc_width, 2)
+    strap_holes = [cylinder(f"DcStrapHole{i}", x, dc_y, dc_top + " - 0.1 mm",
+                            p("M2Clearance") + " / 2", 2.2) for i, x in enumerate(dc_xs)]
+    strap_holes.append(box("DcStrapCableRelief", p("DcBodyX") + " + 9 mm",
+                            p("DcBodyY") + " - " + p("DcCableAllowance"), dc_top + " - 0.1 mm",
+                            4, p("DcBodyWidth") + " + 2 * " + p("DcCableAllowance"), 2.2))
     strap = finish(cut("DcJackStrap", strap, strap_holes), printed,
                    "DC jack retaining strap - ESTIMATED", BLUE, True)
 
@@ -558,15 +703,141 @@ def build():
     def estimated(obj, label, color=GREEN):
         return finish(obj, hardware, "ESTIMATED " + label, color, True)
 
-    fan_body = cylinder("FanHousing", p("FanX"), p("FanY"), 0, p("FanRadius"), p("FanHeight"))
-    fan_outlet = box("FanOutlet", 190, 20, 1, 70, 23, p("FanHeight") + " - 1 mm")
-    fan_pieces = [fan_body, fan_outlet]
-    fan_holes = [cylinder("FanInlet", p("FanX"), p("FanY"), p("FanHeight") + " - 2 mm",
-                          p("FanInletRadius"), 3)]
+    fan_front = p("RadiatorY") + " + " + p("RadiatorDepth") + " + " + p("FanOutletGap")
+    cover_z = p("FanHeight") + " - " + p("FanCoverThickness")
+
+    def fan_outline(name, z, height, inset=0, open_outlet=False):
+        radius = p("FanRadius") + f" - ({expression(inset)})"
+        front = fan_front + (" - 0.1 mm" if open_outlet else "")
+        rounded_back = cylinder(name + "Round", p("FanX"), p("FanY"), z, radius, height)
+        rounded_back.Angle = 180
+        return fuse(name, [
+            rounded_back,
+            box(name + "Throat", p("FanX") + " - (" + radius + ")", front, z,
+                "2 * (" + radius + ")", p("FanY") + " - (" + front + ")", height),
+        ])
+
+    fan_outer = fan_outline("FanHousing", 0, cover_z)
+    fan_cavity = fan_outline("FanScrollCavity", p("FanWallThickness"), p("FanHeight"),
+                             p("FanWallThickness"), open_outlet=True)
+    fan_shell = cut("FanScrollShell", fan_outer, [fan_cavity])
+    fan_pieces = [fan_shell]
+    fan_holes = []
     for i, (x, y) in enumerate(fan_tabs):
-        fan_pieces.append(cylinder(f"FanTab{i}", x, y, 0, 4, 2))
+        fan_pieces.append(cylinder(f"FanTab{i}", x, y, 0, p("FanEarRadius"), 2))
         fan_holes.append(cylinder(f"FanTabHole{i}", x, y, -0.1, 1.1, 2.2))
-    fan = estimated(cut("BlowerFan", fuse("FanWithTabs", fan_pieces), fan_holes), "blower fan + outlet", BLACK)
+    fan_pieces.append(box("FanLowerEarRoot", fan_tabs[1][0], fan_tabs[1][1] + " - 8 mm",
+                          0, 8, 8, 2))
+    ear_clearance = cylinder("FanUpperEarRecess", *fan_tabs[0], 2,
+                              p("FanEarRadius") + " + 0.5 mm", p("FanHeight"))
+    cable_x = p("FanX") + " + " + p("FanCableExitOffsetX")
+    cable_y = p("FanY") + " + " + p("FanCableExitOffsetY")
+    cable_exit = cylinder("FanCableExitHole", cable_x, cable_y + " - 2 mm", p("FanCableZ"),
+                           p("FanCableRadius") + " + 0.2 mm", 6, axis=(0, 1, 0))
+    fan = estimated(cut("BlowerFan", fuse("FanWithTabs", fan_pieces),
+                        [*fan_holes, ear_clearance, cable_exit]),
+                    "OEM blower: black scroll housing + two ears + lead exit", BLACK)
+    cover_blank = fan_outline("FanCoverBlank", cover_z, p("FanCoverThickness"))
+    fan_inlet = cylinder("FanInlet", p("FanX"), p("FanY"), cover_z + " - 0.1 mm",
+                          p("FanInletRadius"), p("FanCoverThickness") + " + 0.2 mm")
+    fan_cover = estimated(cut("FanCover", cover_blank, [fan_inlet, ear_clearance]),
+                          "OEM blower: thin silver cover, open circular intake", SILVER)
+
+    rotor_base = cylinder("FanRotorBase", p("FanX"), p("FanY"), p("FanWallThickness") + " + 0.3 mm",
+                           p("FanInletRadius") + " + 2.5 mm", 0.7)
+    blades = []
+    for i in range(48):
+        angle = i * 7.5
+        x = p("FanX") + f" + 0.56 * {p('FanInletRadius')} * cos({angle} deg)"
+        y = p("FanY") + f" + 0.56 * {p('FanInletRadius')} * sin({angle} deg)"
+        outer = cylinder(f"FanBladeOuter{i}", x, y, p("FanWallThickness") + " + 0.9 mm",
+                          "0.52 * " + p("FanInletRadius"),
+                          p("FanHeight") + " - " + p("FanWallThickness") + " - 2.7 mm")
+        inner = cylinder(f"FanBladeInner{i}", x, y, p("FanWallThickness") + " + 0.8 mm",
+                          "0.52 * " + p("FanInletRadius") + " - 0.45 mm", p("FanHeight"))
+        outer.Angle = 100
+        for obj in (outer, inner):
+            obj.Placement.Rotation = App.Rotation(App.Vector(0, 0, 1), angle)
+        blades.append(cut(f"FanBlade{i}", outer, [inner]))
+    impeller = estimated(fuse("FanImpeller", [rotor_base, *blades]),
+                         "OEM blower: curved impeller blades (48 representative, NOT measured)", CHARCOAL)
+    hub_blank = cylinder("FanHubBlank", p("FanX"), p("FanY"),
+                          p("FanWallThickness") + " + 1 mm",
+                          "0.60 * " + p("FanInletRadius"),
+                          p("FanHeight") + " - " + p("FanWallThickness") + " - 2.4 mm")
+    hub_dimples = [
+        cylinder(f"FanHubDimple{i}", p("FanX") + f" + {7 * math.cos(i*2*math.pi/3)} mm",
+                 p("FanY") + f" + {7 * math.sin(i*2*math.pi/3)} mm",
+                 p("FanHeight") + " - 1.7 mm", 0.6, 0.4) for i in range(3)
+    ]
+    hub = estimated(cut("FanHub", hub_blank, hub_dimples), "OEM blower: black motor hub", BLACK)
+    fan_objects = [fan, fan_cover, impeller, hub]
+    for obj in fan_objects:
+        obj.addProperty("App::PropertyString", "PhotoSources", "Documentation")
+        obj.PhotoSources = "IMGS_OG/measurments.jpg; IMGS_OG/open.jpg; IMGS_Meas/open.jpg"
+        obj.addProperty("App::PropertyString", "GeometryNote", "Documentation")
+        obj.GeometryNote = ("OEM hardware reference, NOT printable. Photo-informed silhouette/materials; "
+                            "dimensions, two ear centres, thicknesses and rotor geometry are PROVISIONAL. "
+                            "Preserve the real fan, cooler preload and OEM radiator seal.")
+
+    def fan_lead_path(name, radius, start_y):
+        bend = p("FanCableBendRadius")
+        turn_y = p("FanY") + " + " + p("FanCableTurnOffsetY")
+        first_x = cable_x + " - " + bend
+        last_x = p("FanCableEndX") + " + " + bend
+        points = ((cable_x, start_y), (cable_x, turn_y),
+                  (first_x, turn_y + " + " + bend), (last_x, turn_y + " + " + bend),
+                  (p("FanCableEndX"), turn_y), (p("FanCableEndX"), p("FanCableEndY")))
+        runs = []
+        for i, suffix in enumerate(("ExitRun", "SlackRun", "PlugRun")):
+            line = make("Part::Line", name + suffix)
+            for end, (x, y) in enumerate(points[2 * i:2 * i + 2], 1):
+                for prop, value in ((f"X{end}", x), (f"Y{end}", y), (f"Z{end}", p("FanCableZ"))):
+                    set_value(line, prop, value)
+            runs.append(line)
+        bends = []
+        for i, x in enumerate((first_x, last_x)):
+            arc = make("Part::Circle", name + f"Bend{i}")
+            for prop, value in (("Radius", bend),
+                                ("Placement.Base.x", x), ("Placement.Base.y", turn_y),
+                                ("Placement.Base.z", p("FanCableZ"))):
+                set_value(arc, prop, value)
+            arc.Angle1, arc.Angle2 = i * 90, (i + 1) * 90
+            bends.append(arc)
+        path = make("Part::Compound", name + "Path")
+        path.Links = [runs[0], bends[0], runs[1], bends[1], runs[2]]
+        profile = make("Part::Circle", name + "Profile")
+        for prop, value in (("Radius", radius), ("Placement.Base.x", cable_x),
+                            ("Placement.Base.y", start_y), ("Placement.Base.z", p("FanCableZ"))):
+            set_value(profile, prop, value)
+        profile.Placement.Rotation = App.Rotation(App.Vector(0, 0, 1), App.Vector(0, 1, 0))
+        sweep = make("Part::Sweep", name)
+        sweep.Sections = [profile]
+        sweep.Spine = (path, [f"Edge{i}" for i in range(1, 6)])
+        sweep.Solid = True
+        sweep.Frenet = False
+        return sweep
+
+    cable = estimated(fan_lead_path("FanCable", p("FanCableRadius"), cable_y),
+                      "OEM fan lead: provisional bundled route with slack (NOT printable)", BLACK)
+    plug = estimated(box("FanCablePlug", p("FanCableEndX") + " - 2 mm",
+                          p("FanCableEndY") + " - 4 mm", p("FanCableZ") + " - 1 mm", 4, 4, 2),
+                     "OEM fan lead plug (connector type/pinout unverified)", IVORY)
+    header = estimated(box("FanBoardHeader", p("FanCableEndX") + " - 3 mm",
+                            p("FanCableEndY") + " - 8 mm", 0, 6, 4,
+                            p("FanCableZ") + " + 1 mm"),
+                       "fan motherboard header keep-out (position unmeasured)", IVORY)
+    cable_keepout = finish(
+        fan_lead_path("FanCableKeepout", p("FanCableRadius") + " + " + p("FanCableClearance"),
+                      cable_y + " + 4 mm"),
+        routing, "CLEARANCE ONLY: fan lead free run, excludes first 4 mm at casing exit", AMBER, True)
+    cable_keepout.Visibility = False
+    routing.Visibility = False
+    for obj in (cable, plug, header, cable_keepout):
+        obj.addProperty("App::PropertyString", "RouteNote", "Documentation")
+        obj.RouteNote = ("PROVISIONAL route/header, not measured cable length or electrical pinout. "
+                         "Retain OEM lead; verify slack, connector access and clearance from impeller, "
+                         "hot pipe and lid. No printed restraint or electrical modification specified.")
     radiator_pieces = [box("FinBase", p("RadiatorX"), p("RadiatorY"), p("RadiatorZ"),
                            p("RadiatorLength"), p("RadiatorDepth"), 1)]
     for i in range(38):
@@ -574,17 +845,89 @@ def build():
                                    p("RadiatorY"), p("RadiatorZ") + " + 0.9 mm",
                                    0.6, p("RadiatorDepth"), p("RadiatorHeight") + " - 0.9 mm"))
     radiator = estimated(fuse("Radiator", radiator_pieces), "radiator fins", SILVER)
-    ram = estimated(box("RamEnvelope", 18, 104, 1, 70, 28, 5), "SO-DIMM clearance")
-    wifi = estimated(box("WifiEnvelope", 146, 102, 0, 22, 30, 4), "Wi-Fi module, antenna leads not modelled")
+    ram = estimated(box("RamEnvelope", p("RamX"), p("RamY"), 1, 70, 28, 5),
+                    "SO-DIMM clearance beside SSD, photo-informed position")
+    wifi_blank = box("WifiBoardBlank", p("WifiX"), p("WifiCardY"), p("WifiSeatZ"),
+                     p("WifiWidth"), p("WifiLength"), p("WifiThickness"))
+    wifi = estimated(cut("WifiEnvelope", wifi_blank, [
+        cylinder("WifiMountHole", wifi_mount_x, wifi_mount_y, p("WifiSeatZ") + " - 0.1 mm",
+                 1.1, p("WifiThickness") + " + 0.2 mm")
+    ]), "Wi-Fi card TOWARD HEAT PIPE, photo-registered estimate with open tail notch")
+    wifi_socket = estimated(cut("WifiSocket", box(
+        "WifiSocketBlank", p("WifiX"), p("WifiY"), 0,
+        p("WifiWidth"), 4, p("WifiSeatZ") + " + " + p("WifiThickness") + " + 1 mm"), [
+            box("WifiSocketCardSlot", p("WifiX") + " - " + p("PortPcbClearance"),
+                p("WifiY") + " - " + p("PortPcbClearance"),
+                p("WifiSeatZ") + " - " + p("PortPcbClearance"),
+                p("WifiWidth") + " + 2 * " + p("PortPcbClearance"),
+                p("WifiInsertionDepth") + " + 2 * " + p("PortPcbClearance"),
+                p("WifiThickness") + " + 2 * " + p("PortPcbClearance"))
+        ]), "Wi-Fi OEM motherboard socket, photo-informed, NOT an SSD socket", BLACK)
+    wifi_socket.addProperty("App::PropertyLink", "MountedOn", "Documentation")
+    wifi_socket.MountedOn = board
 
-    ssd_blank = box("SsdBlank", p("SsdX"), p("SsdY"), 0,
+    ssd_blank = box("SsdBlank", p("SsdX"), p("SsdY"), p("SsdSeatZ"),
                     p("SsdWidth"), p("SsdLength"), p("SsdThickness"))
     ssd = estimated(cut("SsdEnvelope", ssd_blank, [
         cylinder("SsdMountHole", p("SsdX") + " + " + p("SsdWidth") + " / 2",
-                 p("SsdY") + " + " + p("SsdLength") + " - 3.5 mm", -0.1, 1.1, 2)
-    ]), "M.2 2280 SSD, straight extension beyond board edge")
-    ssd_socket = estimated(box("SsdSocket", p("SsdX"), p("SsdY") + " - 6 mm", 0,
-                               p("SsdWidth"), 6, 5), "SSD socket keep-out", BLACK)
+                 p("SsdY") + " + " + p("SsdLength") + " - " + p("SsdMountEndInset"),
+                 p("SsdSeatZ") + " - 0.1 mm", 1.1,
+                 p("SsdThickness") + " + 0.2 mm")
+    ]), "M.2 SSD: select 30/42/60/80 mm in SsdLength; 42 mm photo-informed default")
+    def purchased_card_standoff(prefix, x, y, seat, anchor):
+        blank = make("Part::Prism", prefix + "StandoffHex")
+        blank.Polygon = 6
+        for prop, value in (("Circumradius", 4 / math.sqrt(3)), ("Height", p("SsdStandoffHeight")),
+                            ("Placement.Base.x", x), ("Placement.Base.y", y),
+                            ("Placement.Base.z", anchor)):
+            set_value(blank, prop, value)
+        body = cut(prefix + "StandoffBody", blank, [
+            cylinder(prefix + "StandoffFemaleThread", x, y,
+                     seat + " - " + p("SsdStandoffThreadDepth"), 1.1,
+                     p("SsdStandoffThreadDepth") + " + 0.1 mm")])
+        obj = finish(fuse(prefix + "Standoff", [
+            body, cylinder(prefix + "StandoffMaleStud", x, y,
+                           anchor + " - " + p("SsdStandoffStudLength"), 1,
+                           p("SsdStandoffStudLength") + " + 0.1 mm")]),
+            hardware, "PURCHASED M2 " + prefix + " standoff; actual stock PROVISIONAL", BRASS, True)
+        obj.addProperty("App::PropertyString", "MountingNote", "Documentation")
+        obj.MountingNote = (
+            "Match actual 6 mm body, 3 mm male stud and >=4 mm female depth; threads are schematic. "
+            "Case-floor anchor carries the load. Do not drill the PCB; check actual OEM underside structures.")
+        return obj
+
+    ssd_standoff = purchased_card_standoff(
+        "Ssd", p("SsdX") + " + " + p("SsdWidth") + " / 2",
+        p("SsdY") + " + " + p("SsdLength") + " - " + p("SsdMountEndInset"),
+        p("SsdSeatZ"), p("SsdAnchorZ"))
+    ssd_standoff.MountingNote += " Install only one movable M2 standoff: 2230/2242/2260/2280; no unused tall posts."
+    wifi_post = purchased_card_standoff("Wifi", wifi_mount_x, wifi_mount_y, p("WifiSeatZ"), p("WifiAnchorZ"))
+    wifi_post.MountingNote += (
+        " PROVISIONAL replacement support, not an asserted OEM standoff. Retain the original socket. "
+        "Card points toward the heat pipe. Verify tail notch, antenna leads, insertion angle and stock before installation.")
+    underbody = box("SsdUnderbodyKeepout", p("SsdX") + " + " + p("SsdRailEdgeSeat") + " + 0.25 mm",
+                    p("SsdY") + " + 6 mm", p("SsdSeatZ") + " - " + p("SsdUnderComponentDepth"),
+                    p("SsdWidth") + " - 2 * (" + p("SsdRailEdgeSeat") + " + 0.25 mm)",
+                    p("SsdLength") + " - 9.5 mm", p("SsdUnderComponentDepth"))
+    underbody.Label = "CLEARANCE ONLY: provisional SSD underside components, excludes bare edges/tail"
+    ssd_socket = estimated(cut("SsdSocket", box(
+        "SsdSocketBlank", p("SsdX") + " - 1 mm",
+        p("SsdSocketMouthY") + " - " + p("SsdSocketDepth"), 0,
+        p("SsdWidth") + " + 2 mm", p("SsdSocketDepth"),
+        p("SsdSeatZ") + " + " + p("SsdThickness") + " + 1 mm"), [
+            box("SsdSocketCardSlot", p("SsdX") + " - " + p("PortPcbClearance"),
+                p("SsdY") + " - " + p("PortPcbClearance"),
+                p("SsdSeatZ") + " - " + p("PortPcbClearance"),
+                p("SsdWidth") + " + 2 * " + p("PortPcbClearance"),
+                p("SsdInsertionDepth") + " + 2 * " + p("PortPcbClearance"),
+                p("SsdThickness") + " + 2 * " + p("PortPcbClearance"))
+        ]), "MOTHERBOARD-MOUNTED M.2 socket, mouth INBOARD beside RAM, photo-informed", BLACK)
+    ssd_socket.addProperty("App::PropertyLink", "MountedOn", "Documentation")
+    ssd_socket.MountedOn = board
+    ssd_socket.addProperty("App::PropertyString", "InterfaceNote", "Documentation")
+    ssd_socket.InterfaceNote = ("Photo-informed OEM motherboard socket, not a relocated connector. "
+                                "Mouth inset, card size, insertion and seat height are editable estimates; "
+                                "retain original socket. Long silver carrier is not an 80 mm card.")
     daughters = []
     for name, prefix, offsets in (("UsbDaughterboard", "UsbBoard", (5, 56)),
                                   ("AudioDaughterboard", "AudioBoard", (4, 31))):
@@ -598,19 +941,69 @@ def build():
                                  12, 16, 7), "daughterboard USB socket", SILVER)
     daughter_audio = estimated(cylinder("DaughterAudioJack", 278, p("AudioBoardY") + " + 18 mm", 4,
                                         3.2, 10, axis=(1, 0, 0)), "daughterboard audio jack", BLACK)
-    ports = []
-    for i, (name, y, width, height) in enumerate((("Ethernet", 34, 18, 14), ("USB A", 59, 16, 7),
-                                                ("HDMI", 80, 18, 6), ("USB A second", 101, 16, 7))):
-        ports.append(estimated(box(f"MainPort{i}", -3, y, 0, 20 if i == 0 else 15, width, height),
-                               name + " socket", SILVER))
-    ports.append(estimated(cylinder("MainAudioJack", -3, 128, 3.5, 3, 12, axis=(1, 0, 0)),
-                           "main audio jack", BLACK))
+    ports, port_access = [], []
+    pcb_bottom = "0 mm - Pad.Length"
+    access_x = p("CaseX") + " - " + p("IoPanelThickness") + " - 12 mm"
+    access_depth = "-3 mm - (" + access_x + ")"
+
+    def port_pcb_slot(name, y, width, depth):
+        return box(name, "0 mm - " + p("PortPcbClearance"), y + " - 1 mm",
+                   pcb_bottom + " - " + p("PortPcbClearance"), depth + " + 1 mm",
+                   width + " + 2 mm", "Pad.Length + 2 * " + p("PortPcbClearance"))
+
+    for i, (prefix, label) in enumerate(MAIN_PORTS):
+        y, width, bottom, height, depth = (p(prefix + suffix)
+                                           for suffix in ("Y", "Width", "BottomZ", "Height", "Depth"))
+        blank = box(f"MainPort{i}Envelope", -3, y, bottom, depth, width, height)
+        slot = port_pcb_slot(f"MainPort{i}PcbSlot", y, width, depth)
+        recess = box(f"MainPort{i}FaceRecess", -3.1, y + " + 0.8 mm", bottom + " + 0.6 mm",
+                     2, width + " - 1.6 mm", height + " - 1.2 mm")
+        ports.append(estimated(cut(f"MainPort{i}", blank, [slot, recess]),
+                               label + " MID-MOUNT socket, above AND below PCB", SILVER))
+        port_access.append(box(
+            f"MainPort{i}Access", access_x,
+            y + " - " + p("PortPanelClearance"), bottom + " - " + p("PortPanelClearance"),
+            access_depth,
+            width + " + 2 * " + p("PortPanelClearance"),
+            height + " + 2 * " + p("PortPanelClearance")))
+    audio_blank = cylinder("MainAudioEnvelope", -3, 128, p("MainAudioCentreZ"), 3, 12, axis=(1, 0, 0))
+    audio_slot = port_pcb_slot("MainAudioPcbSlot", "125 mm", "6 mm", "12 mm")
+    audio_recess = cylinder("MainAudioFaceRecess", -3.1, 128, p("MainAudioCentreZ"), 1.8, 2, axis=(1, 0, 0))
+    ports.append(estimated(cut("MainAudioJack", audio_blank, [audio_slot, audio_recess]),
+                           "main audio jack, straddles PCB", BLACK))
+    port_access.append(cylinder("MainAudioAccess", access_x,
+                                128, p("MainAudioCentreZ"), "3 mm + " + p("PortPanelClearance"),
+                                access_depth, axis=(1, 0, 0)))
+    for obj in ports:
+        obj.addProperty("App::PropertyString", "MountingNote", "Documentation")
+        obj.MountingNote = ("MID-MOUNT reference: body extends above and below measured PCB Z=-1..0. "
+                            "PCB passage is relieved in the estimated connector, never cut into the measured board. "
+                            "Vertical offsets, face recess and internal construction are PROVISIONAL.")
+    ports[0].addProperty("App::PropertyString", "RepairStatus", "Documentation")
+    ports[0].RepairStatus = ("DAMAGED OEM RJ45: housing/latch missing per user. This solid is ONLY a clearance "
+                            "envelope, NOT the surviving contacts or a working repair. Need front/side close-ups "
+                            "and contact-carrier dimensions before a functional latch/guide can be designed.")
     dc_jack = estimated(fuse("DcJack", [
-        box("DcJackBody", 23, -8, 0, 10, 10, 10),
-        cylinder("DcJackBarrel", 28, -12, 5, 4, 5, axis=(0, 1, 0)),
-    ]), "original wired DC jack, cradle and strap", BLACK)
-    hardware_objects = [board, pipe, fan, radiator, ram, wifi, ssd, ssd_socket,
-                        *daughters, daughter_usb, daughter_audio, *ports, dc_jack]
+        box("DcJackBody", p("DcBodyX"), p("DcBodyY"), p("DcBodyZ"),
+            p("DcBodyLength"), p("DcBodyWidth"), p("DcBodyHeight")),
+        cylinder("DcJackBarrel", p("CaseX") + " - " + p("IoPanelThickness"),
+                 p("DcBodyY") + " + " + p("DcBodyWidth") + " / 2",
+                 p("DcBodyZ") + " + " + p("DcBodyHeight") + " / 2", 4,
+                 p("DcBodyX") + " + 1 mm - " + p("CaseX") + " + " + p("IoPanelThickness"), axis=(1, 0, 0)),
+    ]), "wired DC jack beside Ethernet, internal panel cradle; original lead reach UNVERIFIED", BLACK)
+    card_screws = []
+    for prefix, x, y, seat, length in (
+            ("Ssd", p("SsdX") + " + " + p("SsdWidth") + " / 2",
+             p("SsdY") + " + " + p("SsdLength") + " - " + p("SsdMountEndInset"),
+             p("SsdSeatZ") + " + " + p("SsdThickness"), p("TabScrewLength")),
+            ("Wifi", wifi_mount_x, wifi_mount_y, p("WifiSeatZ") + " + " + p("WifiThickness"),
+             p("WifiScrewLength"))):
+        card_screws.append(estimated(fuse(prefix + "RetainingScrew", [
+            cylinder(prefix + "ScrewShank", x, y, seat + " - " + length, 1, length),
+            cylinder(prefix + "ScrewHead", x, y, seat, 2.2, 1.5),
+        ]), "METAL M2 " + prefix + " retaining screw, stock/engagement PROVISIONAL", SILVER))
+    hardware_objects = [board, pipe, *fan_objects, cable, plug, header, radiator, ram, wifi, wifi_socket, wifi_post, ssd, ssd_socket, ssd_standoff,
+                        *daughters, daughter_usb, daughter_audio, *ports, dc_jack, *card_screws]
 
     coupon_pieces = [box("BossCouponBlank", 0, 0, 0, 66, 36, 3)]
     coupon_tools = [cylinder("CouponOrientationNotch", 0, 0, -0.1, 3, 3.2)]
@@ -651,6 +1044,181 @@ def build():
         obj.MaterialNote = "Black ABS lid-lip/clamp fit coupon; print exterior face down before full halves"
         obj.Visibility = False
         lid_samples.append(obj)
+    extra_fit_samples = []
+    for name, region, label in (
+            ("DcPodFitCoupon",
+             box("DcPodCouponRegion", p("CaseX") + " - " + p("IoPanelBossDepth"),
+                 dc_min_y, p("FloorZ"),
+                 p("DcBodyX") + " + " + p("DcBodyLength") + " + 2 mm - (" + p("CaseX") + " - " + p("IoPanelBossDepth") + ")",
+                 dc_width,
+                 p("WallTop") + " - " + p("FloorZ")),
+             "DC PANEL gauge: use FRAME coupon 16, cradle 15 and strap 10 for full mounting test"),
+            ("SsdGuideFitCoupon",
+             box("SsdGuideCouponRegion", p("SsdX") + " - " + p("CardGuideClearance") + " - " + p("CardGuideWall"),
+                 p("SsdY") + " + 12 mm", p("FloorZ"),
+                 p("SsdWidth") + " + 2 * (" + p("CardGuideClearance") + " + " + p("CardGuideWall") + ")",
+                 12, p("SsdSeatZ") + " + " + p("CardGuideHeight") + " - " + p("FloorZ")),
+             "SSD edge-guide FIT COUPON: exact 12 mm crop, verify bare edge clearance")):
+        parent = panel if name == "DcPodFitCoupon" else base_left
+        sample = finish(boolean("Common", name, parent, region), coupons, label, BLUE)
+        sample.MaterialNote = "Black ABS local fit test; use measured unpowered hardware or a nonconductive dummy"
+        sample.Visibility = False
+        extra_fit_samples.append(sample)
+    dc_frame_sample = finish(boolean("Common", "DcFrameFitCoupon", base_left, doc.DcPodCouponRegion),
+                             coupons, "16 DC FRAME fit coupon: actual wall, mount hole and locating-key recess", BLUE)
+    dc_frame_sample.MaterialNote = "Black ABS; pair with panel coupon 13, cradle 15 and strap 10, never omit the 3 mm wall"
+    dc_frame_sample.Visibility = False
+    ssd_retention_region = box(
+        "SsdRetentionCouponRegion",
+        p("SsdX") + " - " + p("CardGuideClearance") + " - " + p("CardGuideWall"),
+        p("SsdY") + " - 2 mm", p("FloorZ"),
+        p("SsdWidth") + " + 2 * (" + p("CardGuideClearance") + " + " + p("CardGuideWall") + ")",
+        p("SsdBayLength") + " + 2 mm + max(2 mm, " + p("BoardBossRadius")
+        + " + 0.5 mm - " + p("SsdMountEndInset") + ")",
+        p("SsdSeatZ") + " + " + p("CardGuideHeight") + " - " + p("FloorZ"))
+    ssd_retention_sample = finish(
+        boolean("Common", "SsdRetentionFitCoupon", base_left, ssd_retention_region),
+        coupons, "19 SSD MULTI-LENGTH fixture: exact rails and four recessed anchors, NO socket", BLUE)
+    ssd_retention_sample.MaterialNote = "Black ABS full-length support/fastener test; detached nonconductive card dummy only"
+    ssd_retention_sample.addProperty("App::PropertyLink", "InstalledParent", "Documentation")
+    ssd_retention_sample.InstalledParent = base_left
+    ssd_retention_sample.addProperty("App::PropertyString", "TestScope", "Documentation")
+    ssd_retention_sample.TestScope = (
+        "Exact case crop, not an installed part. Four measured M2 inserts, ONE movable purchased standoff "
+        "and a compatible retaining screw. "
+        "Loose nonconductive card dummy only; no socket, electrical mating or insertion-angle validation. "
+        "Do not attach this duplicate fixture to the motherboard or stack it inside the case.")
+    ssd_retention_sample.Visibility = False
+    wifi_retention_region = box("WifiRetentionCouponRegion",
+                                wifi_mount_x + " - 8 mm", wifi_mount_y + " - 8 mm",
+                                p("FloorZ"), 16, 16, p("WifiAnchorZ") + " - " + p("FloorZ"))
+    wifi_retention_sample = finish(
+        boolean("Common", "WifiRetentionFitCoupon", base_right, wifi_retention_region),
+        coupons, "21 Wi-Fi tail FASTENER coupon: exact floor anchor, NO socket", BLUE)
+    wifi_retention_sample.addProperty("App::PropertyLink", "InstalledParent", "Documentation")
+    wifi_retention_sample.InstalledParent = base_right
+    wifi_retention_sample.addProperty("App::PropertyString", "TestScope", "Documentation")
+    wifi_retention_sample.TestScope = (
+        "DETACHED tail fastener coupon only: one measured M2 insert, purchased 6 mm riser and M2x4 screw. "
+        "Use a loose 1 mm nonconductive notched dummy. No motherboard, socket registration or insertion-angle test. "
+        "Do not stack the duplicate coupon inside the case or insert it beneath real hardware.")
+    wifi_retention_sample.Visibility = False
+    ssd_driver = cylinder(
+        "SsdDriverAccess",
+        p("SsdX") + " + " + p("SsdWidth") + " / 2",
+        p("SsdY") + " + " + p("SsdLength") + " - " + p("SsdMountEndInset"),
+        p("SsdSeatZ") + " + " + p("SsdThickness") + " + 1.5 mm",
+        p("SsdDriverDiameter") + " / 2", p("SsdDriverLength"))
+    ssd_driver.Label = "CLEARANCE ONLY: SSD driver with lid removed; match real tool, NOT printable"
+    set_appearance(ssd_driver, IVORY)
+
+    bench_width = f"({p('Rj45BenchPlugWidth')} + 2 * {p('Rj45BenchSideGap')} + 4 mm)"
+    bench_height = f"({p('Rj45BenchSeatZ')} + {p('Rj45BenchPlugHeight')} + {p('Rj45BenchRoofGap')})"
+    bench_length = p("Rj45BenchPlugDepth") + " + 2 mm"
+    bench_latch_y = f"45 mm + {bench_width} / 2 - {p('Rj45BenchLatchWidth')} / 2"
+    bench_blank = box("Rj45BenchBlank", -40, "45 mm - " + p("Rj45BenchFlange"), 0,
+                      bench_length, bench_width + " + 2 * " + p("Rj45BenchFlange"), bench_height)
+    bench_tools = [
+        box("Rj45BenchBodyChannel", -40.1, 47, p("Rj45BenchSeatZ"),
+            p("Rj45BenchPlugDepth") + " + 0.1 mm", bench_width + " - 4 mm",
+            bench_height + " - " + p("Rj45BenchSeatZ") + " + 0.1 mm"),
+        box("Rj45BenchLatchChannel", -40.1, bench_latch_y, p("Rj45BenchLatchFloor"),
+            p("Rj45BenchPlugDepth") + " + 0.1 mm", p("Rj45BenchLatchWidth"),
+            p("Rj45BenchSeatZ") + " - " + p("Rj45BenchLatchFloor") + " + 0.1 mm"),
+        box("Rj45BenchReleaseOpening", -40.1, bench_latch_y, -0.1,
+            p("Rj45BenchCatchX") + " + 0.1 mm", p("Rj45BenchLatchWidth"),
+            p("Rj45BenchSeatZ") + " + 0.2 mm"),
+    ]
+    for i, y in enumerate(("47 mm", f"45 mm + {bench_width} - 2 mm + {p('Rj45BenchEntryFlare')}")):
+        lead = make("Part::Wedge", f"Rj45BenchEntryFlare{i}")
+        tip = "0 mm" if i == 0 else p("Rj45BenchEntryFlare")
+        for prop, value in (("Xmin", 0), ("Xmax", p("Rj45BenchEntryFlare")),
+                            ("X2min", tip), ("X2max", tip), ("Ymin", 0),
+                            ("Ymax", p("Rj45BenchEntryLength") + " + 0.05 mm"),
+                            ("Zmin", 0), ("Zmax", bench_height + " - " + p("Rj45BenchSeatZ") + " + 0.1 mm"),
+                            ("Z2min", 0), ("Z2max", bench_height + " - " + p("Rj45BenchSeatZ") + " + 0.1 mm"),
+                            ("Placement.Base.x", -40.05), ("Placement.Base.y", y),
+                            ("Placement.Base.z", p("Rj45BenchSeatZ"))):
+            set_value(lead, prop, value)
+        lead.Placement.Rotation = App.Rotation(App.Vector(0, 0, 1), -90)
+        bench_tools.append(lead)
+    catch_x = "-40 mm + " + p("Rj45BenchCatchX")
+    bench_tools.append(box(
+        "Rj45BenchCatchSocket", catch_x + " - " + p("Rj45BenchCatchClearance"),
+        bench_latch_y + " - " + p("Rj45BenchCatchClearance"), -0.1,
+        "2 mm + 2 * " + p("Rj45BenchCatchClearance"),
+        p("Rj45BenchLatchWidth") + " + 2 * " + p("Rj45BenchCatchClearance"),
+        p("Rj45BenchLatchFloor") + " + " + p("Rj45BenchCatchHeight") + " + 0.2 mm"))
+    bench_floor = cut("Rj45BenchOpenFrame", bench_blank, bench_tools)
+    catch_stem = box("Rj45BenchCatchStem", catch_x, bench_latch_y, -0.1,
+                     2, p("Rj45BenchLatchWidth"), p("Rj45BenchLatchFloor") + " + 0.2 mm")
+    catch_ramp = make("Part::Wedge", "Rj45BenchCatchRamp")
+    for prop, value in (("Xmin", 0), ("Xmax", 2), ("X2min", p("Rj45BenchCatchRamp")), ("X2max", 2),
+                        ("Ymin", 0), ("Ymax", p("Rj45BenchCatchHeight")),
+                        ("Zmin", 0), ("Zmax", p("Rj45BenchLatchWidth")),
+                        ("Z2min", 0), ("Z2max", p("Rj45BenchLatchWidth")),
+                        ("Placement.Base.x", catch_x),
+                        ("Placement.Base.y", bench_latch_y + " + " + p("Rj45BenchLatchWidth")),
+                        ("Placement.Base.z", p("Rj45BenchLatchFloor"))):
+        set_value(catch_ramp, prop, value)
+    catch_ramp.Placement.Rotation = App.Rotation(App.Vector(1, 0, 0), 90)
+    bench_catch = fuse("Rj45BenchCatch", [catch_stem, catch_ramp])
+    plate_blank = box("Rj45BenchCatchPlateBlank", catch_x + " - 3 mm",
+                       "45 mm - " + p("Rj45BenchFlange"), "-" + p("Rj45BenchCatchPlateThickness"),
+                       8, bench_width + " + 2 * " + p("Rj45BenchFlange"),
+                       p("Rj45BenchCatchPlateThickness"))
+    bench_pockets, bench_lid_holes, bench_plate_holes = [], [], []
+    for i, y in enumerate(("45 mm - " + p("Rj45BenchFlange") + " / 2",
+                            "45 mm + " + bench_width + " + " + p("Rj45BenchFlange") + " / 2")):
+        x = f"-40 mm + ({bench_length}) / 2"
+        insert_pocket(f"Rj45BenchMount{i}", (x, y, bench_height), 2, bench_pockets, reference=False)
+        bench_lid_holes.append(cylinder(f"Rj45BenchLidHole{i}", x, y, bench_height + " - 0.1 mm",
+                                        p("M2Clearance") + " / 2", p("Rj45BenchLidThickness") + " + 0.2 mm"))
+        insert_pocket(f"Rj45BenchCatchMount{i}", (catch_x + " + 1 mm", y, 0),
+                      2, bench_pockets, axis=(0, 0, 1), reference=False)
+        bench_plate_holes.append(cylinder(
+            f"Rj45BenchCatchPlateHole{i}", catch_x + " + 1 mm", y,
+            "-" + p("Rj45BenchCatchPlateThickness") + " - 0.1 mm",
+            p("M2Clearance") + " / 2", p("Rj45BenchCatchPlateThickness") + " + 0.2 mm"))
+    bench_guide = finish(cut("Rj45BenchGuide", bench_floor, bench_pockets),
+                         coupons, "17 RJ45 OFF-BOARD guide, removable underside catch", AMBER, True)
+    bench_lid_holes.append(box(
+        "Rj45BenchInspectionWindow", catch_x + " + 3 mm",
+        bench_latch_y + " - 1 mm", bench_height + " - 0.1 mm",
+        p("Rj45BenchPlugDepth") + " - " + p("Rj45BenchCatchX") + " - 4 mm",
+        p("Rj45BenchLatchWidth") + " + 2 mm", p("Rj45BenchLidThickness") + " + 0.2 mm"))
+    bench_lid = finish(cut("Rj45BenchLid",
+                           box("Rj45BenchLidBlank", -40, "45 mm - " + p("Rj45BenchFlange"), bench_height,
+                               bench_length, bench_width + " + 2 * " + p("Rj45BenchFlange"),
+                               p("Rj45BenchLidThickness")), bench_lid_holes),
+                       coupons, "18 RJ45 OFF-BOARD inspection lid, two purchased M2 screws", BLUE, True)
+    bench_plate_holes.append(box(
+        "Rj45BenchPlateReleaseNotch", -40.1, bench_latch_y,
+        "-" + p("Rj45BenchCatchPlateThickness") + " - 0.1 mm",
+        p("Rj45BenchCatchX") + " + 0.1 mm", p("Rj45BenchLatchWidth"),
+        p("Rj45BenchCatchPlateThickness") + " + 0.2 mm"))
+    bench_plate = finish(cut(
+        "Rj45BenchCatchPlate", fuse("Rj45BenchCatchPlateWithRamp", [plate_blank, bench_catch]),
+        bench_plate_holes), coupons, "20 RJ45 OFF-BOARD replaceable ramped catch plate", GREEN, True)
+    for obj in (bench_guide, bench_lid, bench_plate):
+        obj.MaterialNote = "Black ABS OFF-BOARD spare-plug test only; NEVER place over exposed mainboard pins"
+        obj.ModelStatus = "PROVISIONAL mechanical concept only; no measured electrical carrier, latch or plug-seat alignment"
+        obj.Visibility = False
+    ports[0].addProperty("App::PropertyLink", "OffBoardBenchGuide", "Documentation")
+    ports[0].OffBoardBenchGuide = bench_guide
+    bench_body = box("Rj45BenchPlugBodyGauge", -40,
+                     "47 mm + " + p("Rj45BenchSideGap"), p("Rj45BenchSeatZ"),
+                     p("Rj45BenchPlugDepth") + " - 0.2 mm", p("Rj45BenchPlugWidth"), p("Rj45BenchPlugHeight"))
+    bench_body.Label = "Spare plug BODY allowance only, no contacts or exact clip model"
+    release_probe = cylinder("Rj45BenchReleaseProbe",
+                              "-40 mm + " + p("Rj45BenchCatchX") + " - 2.8 mm",
+                              f"45 mm + {bench_width} / 2", -8, p("Rj45BenchReleaseDiameter") + " / 2",
+                              p("Rj45BenchSeatZ") + " + 8 mm")
+    set_appearance(release_probe, IVORY)
+    release_probe.Label = "CLEARANCE ONLY: editable release-tool path from below, NOT printable hardware"
+    release_probe.addProperty("App::PropertyString", "UsageNote", "Documentation")
+    release_probe.UsageNote = ("Disconnected spare-plug bench only. Verify the actual clip can depress below the "
+                               "ramped replaceable catch. Remove lid or catch plate if release is uncertain.")
     doc.recompute()
     template = make("Part::Feature", "MeasuredBoardTemplate")
     template.Shape = doc.Pad.Shape.copy()
@@ -712,8 +1280,9 @@ def build():
     construction.Visibility = False
     doc.recompute()
 
-    solids = [base_left, base_right, lid_left, lid_right, panel, *feet, strap,
-              coupon, sample_left, sample_right, *lid_samples, template, skeleton, *inserts.Group]
+    solids = [base_left, base_right, lid_left, lid_right, panel, dc_cradle, *feet, strap,
+              coupon, sample_left, sample_right, *lid_samples, *extra_fit_samples,
+              dc_frame_sample, ssd_retention_sample, bench_guide, bench_lid, template, skeleton, *inserts.Group]
     errors = [(obj.Name, obj.getStatusString()) for obj in doc.Objects if "Invalid" in obj.State]
     if errors:
         raise RuntimeError(f"Recompute errors: {errors}")
@@ -731,6 +1300,19 @@ def build():
     corrected_overlap = measured_board.common(corrected_pipe).Volume
     if corrected_overlap > 1e-5:
         raise RuntimeError(f"Heat pipe still penetrates board: {corrected_overlap} mm^3")
+    fan_clearances = {
+        "impeller_to_housing": impeller.Shape.distToShape(fan.Shape)[0],
+        "impeller_to_cover": impeller.Shape.distToShape(fan_cover.Shape)[0],
+        "hub_to_cover": hub.Shape.distToShape(fan_cover.Shape)[0],
+    }
+    if min(fan_clearances.values()) <= 0.1:
+        raise RuntimeError(f"Fan rotor must clear the stationary casing: {fan_clearances}")
+    for obj in fan_objects:
+        if not obj.Shape.isValid() or len(obj.Shape.Solids) != 1:
+            raise RuntimeError(f"Invalid OEM fan reference solid: {obj.Name}")
+        for original in (measured_board, corrected_pipe):
+            if obj.Shape.common(original).Volume > 1e-5:
+                raise RuntimeError(f"OEM fan reference intersects measured hardware: {obj.Name}")
     clamp_clearances = {}
     for obj in clamp_bosses:
         bounds = obj.Shape.BoundBox
@@ -757,7 +1339,58 @@ def build():
             collisions[obj.Name] = volume
     if collisions:
         raise RuntimeError(f"Hardware/plastic interference: {collisions}")
+    for shape, name in ((base_shape, "base"), (lid_shape, "lid"), (ssd_standoff.Shape, ssd_standoff.Name)):
+        if shape.distToShape(underbody.Shape)[0] <= 0.1:
+            raise RuntimeError(f"SSD underside component allowance obstructed: {underbody.Name}, {name}")
+    for obj in (ssd, ssd_socket, card_screws[0]):
+        for neighbour in (ram, *ports):
+            if obj.Shape.distToShape(neighbour.Shape)[0] < 0.1:
+                raise RuntimeError(f"SSD or socket lacks clearance from adjacent hardware: {obj.Name}, {neighbour.Name}")
     parts = list(printed.Group)
+    for obj in [*parts, *hardware_objects, *inserts.Group, ssd_retention_sample]:
+        if "LidComponent" in obj.PropertiesList and obj.LidComponent:
+            continue
+        if ssd_driver.Shape.common(global_shape(obj)).Volume > 1e-5:
+            raise RuntimeError(f"Lid-off SSD driver access obstructed: {obj.Name}")
+    for obj in (cable, plug, header, cable_keepout, *ports):
+        if not obj.Shape.isValid() or len(obj.Shape.Solids) != 1:
+            raise RuntimeError(f"Invalid cable or mid-mount port reference solid: {obj.Name}")
+    for access in port_access:
+        for obj in parts:
+            if access.Shape.common(obj.Shape).Volume > 1e-5:
+                raise RuntimeError(f"Mid-mount port approach obstructed: {access.Name}, {obj.Name}")
+    for obj in ports:
+        if obj.Shape.common(measured_board).Volume > 1e-5:
+            raise RuntimeError(f"Mid-mount port intersects measured PCB: {obj.Name}")
+        if obj.Shape.distToShape(measured_board)[0] < config["PortPcbClearance"] - 1e-5:
+            raise RuntimeError(f"Mid-mount port lacks positive PCB clearance: {obj.Name}")
+        if obj.Shape.BoundBox.ZMin >= -doc.Pad.Length.Value or obj.Shape.BoundBox.ZMax <= 0:
+            raise RuntimeError(f"Mid-mount port must project on BOTH sides of the PCB: {obj.Name}")
+    for obj in (wifi, wifi_socket, wifi_post, *card_screws):
+        if not obj.Shape.isValid() or len(obj.Shape.Solids) != 1:
+            raise RuntimeError(f"Invalid Wi-Fi mounting reference: {obj.Name}")
+        if obj.Shape.common(measured_board).Volume > 1e-5:
+            raise RuntimeError(f"Wi-Fi mounting reference penetrates measured board: {obj.Name}")
+    wifi_clearances = {}
+    for obj in (doc.WifiMount, wifi_post, wifi, card_screws[1]):
+        for neighbour in (board, pipe, *fan_objects, cable, plug, header, ram, ssd, ssd_socket):
+            distance = obj.Shape.distToShape(global_shape(neighbour))[0]
+            if distance <= 0.1:
+                raise RuntimeError(f"Wi-Fi support lacks positive clearance: {obj.Name}, {neighbour.Name}")
+            wifi_clearances[f"{obj.Name}/{neighbour.Name}"] = distance
+    if wifi.Shape.common(wifi_socket.Shape).Volume > 1e-5:
+        raise RuntimeError("Wi-Fi card penetrates its socket housing")
+    route_clearances = {}
+    for obj in hardware_objects + parts + list(inserts.Group):
+        if obj in (cable, plug):
+            continue
+        shape = global_shape(obj)
+        distance = cable_keepout.Shape.distToShape(shape)[0]
+        if distance <= 1e-5:
+            raise RuntimeError(f"Fan lead routing allowance obstructed: {obj.Name}")
+        route_clearances[obj.Name] = distance
+        if cable.Shape.distToShape(shape)[0] <= 0.1:
+            raise RuntimeError(f"Physical fan lead obstructed, including its casing exit: {obj.Name}")
     for i, a in enumerate(parts):
         for b in parts[i+1:]:
             if a.Shape.common(b.Shape).Volume > 1e-5:
@@ -836,6 +1469,21 @@ def build():
     for name, thickness in (("Fan", 2), ("SSD", config["SsdThickness"]), ("Daughterboard", 1.6)):
         screw_check(name, config["TabScrewLength"], thickness, 2, config["InsertM2ReliefDepth"])
     screw_check("DC strap", config["DcStrapScrewLength"], 2, 2, config["InsertM2ReliefDepth"])
+    screw_check("DC panel mount", config["DcPanelScrewLength"],
+                config["Wall"] + config["IoPanelThickness"], 2, config["InsertM2ReliefDepth"])
+    screw_check("RJ45 OFF-BOARD lid", config["Rj45BenchScrewLength"],
+                config["Rj45BenchLidThickness"], 2, config["InsertM2ReliefDepth"])
+    screw_check("RJ45 OFF-BOARD catch plate", config["Rj45BenchScrewLength"],
+                config["Rj45BenchCatchPlateThickness"], 2, config["InsertM2ReliefDepth"])
+    wifi_engagement = config["WifiScrewLength"] - config["WifiThickness"]
+    wifi_blind_depth = config["SsdStandoffThreadDepth"]
+    if wifi_engagement < 2 or wifi_engagement > wifi_blind_depth - 0.5 + 1e-5:
+        raise ValueError("Purchased Wi-Fi riser screw needs 2 mm engagement and 0.5 mm blind-tip clearance")
+    screw_checks["Wi-Fi case-supported riser"] = {
+        "screw_length_mm": config["WifiScrewLength"], "grip_before_insert_mm": config["WifiThickness"],
+        "nominal_thread_engagement_mm": wifi_engagement,
+        "blind_tip_clearance_mm": wifi_blind_depth - wifi_engagement,
+        "status": "Purchased riser on case-floor anchor, stock and physical fit unverified"}
     screw_check("IO panel", config["IoPanelScrewLength"],
                 config["Wall"] + config["IoPanelBossDepth"] - config["InsertM2Length"], 2)
 
@@ -876,9 +1524,18 @@ def build():
     export_mesh(feet[0], "08-foot-print-four.stl", ((1, 0, 0), 180))
     export_mesh(template, "09-measured-board-fit-template.stl")
     export_mesh(strap, "10-dc-jack-strap-ESTIMATED.stl")
+    export_mesh(dc_cradle, "15-dc-internal-cradle-ESTIMATED.stl")
+    export_mesh(dc_frame_sample, "16-dc-frame-fit-coupon.stl")
+    export_mesh(bench_guide, "17-rj45-OFF-BOARD-guide-PROTOTYPE.stl")
+    export_mesh(bench_lid, "18-rj45-OFF-BOARD-lid-PROTOTYPE.stl")
+    export_mesh(bench_plate, "20-rj45-OFF-BOARD-catch-plate-PROTOTYPE.stl")
+    export_mesh(ssd_retention_sample, "19-ssd-retention-fit-coupon.stl")
+    export_mesh(wifi_retention_sample, "21-wifi-retention-fit-coupon.stl")
     export_mesh(skeleton, "11-motherboard-alignment-skeleton.stl")
     for side, obj in zip(("left", "right"), lid_samples):
         export_mesh(obj, f"12-lid-seam-coupon-{side}.stl", ((1, 0, 0), 180))
+    for number, name, obj in zip((13, 14), ("dc-jack-fit-coupon", "ssd-guide-fit-coupon"), extra_fit_samples):
+        export_mesh(obj, f"{number:02d}-{name}.stl", ((0, 1, 0), 90) if number == 13 else None)
     printer_limits = [config["PrinterSizeX"], config["PrinterSizeY"], config["PrinterSizeZ"]]
     for record in export_records:
         if any(size > limit + 1e-5 for size, limit in zip(record["size_mm"], printer_limits)):
@@ -920,6 +1577,24 @@ def build():
                   "nearDistance 1 farDistance 600 focalDistance 300 height 230 }")
         write_gui_state(OUTPUT / "motherboard-alignment-skeleton.FCStd", fixture_doc, gui_state, camera=camera)
     App.closeDocument(fixture_doc.Name)
+    prototype = App.newDocument("Rj45MechanicalPrototype")
+    prototype.Label = "RJ45 OFF-BOARD mechanical prototype, NO electrical contacts"
+    prototype_parts = prototype.copyObject([bench_guide, bench_lid, bench_plate], True)
+    prototype.recompute()
+    for obj in prototype.Objects:
+        obj.Visibility = obj in prototype_parts
+    prototype.saveAs(str(OUTPUT / "rj45-mechanical-prototype.FCStd"))
+    if not App.GuiUp:
+        position = App.Vector(-85, 10, 48)
+        back = position - App.Vector(-31, 53, 7)
+        right = App.Vector(0, 0, 1).cross(back)
+        rotation = App.Rotation(right, back.cross(right), back, "ZXY")
+        axis = rotation.Axis
+        camera = (f"OrthographicCamera {{ position {position.x} {position.y} {position.z} "
+                  f"orientation {axis.x} {axis.y} {axis.z} {rotation.Angle} "
+                  f"nearDistance 0.1 farDistance 1000 focalDistance {back.Length} height 55 }}")
+        write_gui_state(OUTPUT / "rj45-mechanical-prototype.FCStd", prototype, gui_state, camera=camera)
+    App.closeDocument(prototype.Name)
     App.setActiveDocument(doc.Name)
 
     report = {
@@ -933,10 +1608,107 @@ def build():
         "corrected_pipe_board_overlap_mm3": corrected_overlap,
         "pipe_cpu_contact_distance_mm": measured_board.distToShape(corrected_pipe)[0],
         "measured_board_mounts_mm": [{"x": x, "y": y, "hole_diameter": d} for x, y, d in board_mounts],
-        "case_outer_mm_excluding_panel_and_feet": [config["CaseLength"], config["CaseWidth"],
+        "nominal_shell_mm_excluding_panel_and_feet": [config["CaseLength"], config["CaseWidth"],
                                                    config["WallTop"] + config["LidThickness"] - config["FloorZ"]],
         "height_with_feet_mm": config["WallTop"] + config["LidThickness"] - config["FloorZ"] + config["FootHeight"],
         "hardware_plastic_intersections_mm3": collisions,
+        "card_retention": {
+            "ssd": "Fixed OEM socket, 2230/2242/2260/2280 anchors, ONE movable purchased M2 standoff; photo-informed 2242 default",
+            "supported_lengths_mm": list(SSD_LENGTHS),
+            "mount_offsets_from_2242_mm": [length - 42 for length in SSD_LENGTHS],
+            "anchor_z_mm": config["SsdAnchorZ"],
+            "movable_standoff": {"body_height_mm": config["SsdStandoffHeight"],
+                                "male_stud_mm": config["SsdStandoffStudLength"],
+                                "female_depth_mm": config["SsdStandoffThreadDepth"],
+                                "count_installed": 1, "status": "PURCHASED, verify actual stock"},
+            "unsupported_22110": "110 mm card exceeds current rear wall, not provided or claimed compatible",
+            "ssd_slot_scope": "MAIN OEM SSD SLOT ONLY. No second SSD slot or adapter bay. Fixture 21 now names a detached Wi-Fi tail fastener coupon, not the removed NVMe fixture.",
+            "ssd_socket_mouth_y_mm": config["SsdSocketMouthY"],
+            "ssd_socket_inset_mm": config["SsdSocketInset"],
+            "ssd_mount_end_inset_mm": config["SsdMountEndInset"],
+            "ssd_photo_evidence": "ssd-photo-registration.jpg and photo-placement.json; approximate component placement on unchanged measured PCB",
+            "ssd_edge_seat_names": [obj.Name for obj in ssd_rails],
+            "ssd_edge_seat_width_mm": config["SsdRailEdgeSeat"],
+            "ssd_edge_guide_gap_mm": config["CardGuideClearance"],
+            "ssd_retention_fixture": {
+                "file": "19-ssd-retention-fit-coupon.3mf",
+                "native": ssd_retention_sample.Name,
+                "volume_mm3": ssd_retention_sample.Shape.Volume,
+                "parent_base_volume_fraction": ssd_retention_sample.Shape.Volume / base_left.Shape.Volume,
+                "scope": ssd_retention_sample.TestScope,
+                "lid_off_driver_diameter_mm": config["SsdDriverDiameter"],
+                "lid_off_driver_length_mm": config["SsdDriverLength"]
+            },
+            "wifi": "Retain OEM socket; photo-registered estimate, open tail notch and case-floor anchor with purchased riser",
+            "wifi_orientation": "Toward heat pipe, negative Y; estimated absolute pose corrected against registered photo",
+            "wifi_card_y_bounds_mm": [config["WifiCardY"], config["WifiY"] + config["WifiInsertionDepth"]],
+            "wifi_retaining_centre_xy_mm": [config["WifiX"] + config["WifiWidth"] / 2,
+                                          config["WifiMountY"]],
+            "wifi_seat_z_mm": config["WifiSeatZ"],
+            "wifi_mounting_note": wifi_post.MountingNote,
+            "wifi_support_clearances_mm": wifi_clearances,
+            "wifi_fit_fixture": {"file": "21-wifi-retention-fit-coupon.3mf", "scope": wifi_retention_sample.TestScope},
+            "physical_gate": "Confirm actual cards, underside structures, socket height, antenna routing and riser stack before populated cold-fit"
+        },
+        "charging_port": {
+            "status": "PROVISIONAL wired OEM jack beside Ethernet, internal panel-mounted cradle above measured PCB",
+            "dc_y_bounds_mm": [config["DcBodyY"], config["DcBodyY"] + config["DcBodyWidth"]],
+            "ethernet_y_bounds_mm": [config["EthernetY"], config["EthernetY"] + config["EthernetWidth"]],
+            "plastic_minimum_x_mm": base_left.Shape.BoundBox.XMin,
+            "hardware_minimum_x_mm": dc_jack.Shape.BoundBox.XMin,
+            "old_front_hole": "removed",
+            "retention": "U-notched front/rear stops, bottom seat and two-M2 top strap; stock and original lead reach unverified",
+            "side_panel_hole": "Original insulated OEM jack barrel passage; not a printed electrical connector",
+            "complete_dc_fixture": ["13-dc-jack-fit-coupon", "16-dc-frame-fit-coupon",
+                                    "15-dc-internal-cradle-ESTIMATED", "10-dc-jack-strap-ESTIMATED"]
+        },
+        "rj45_repair": {
+            "status": "BLOCKED on physical evidence of surviving contact carrier, pin alignment and housing",
+            "existing_solid": "MainPort0 is a clearance envelope only, NOT a working replacement connector",
+            "next_action": "Front/side close-ups with ruler; distinguish missing latch/jaw from missing electrical contact carrier",
+            "off_board_prototype": ["17-rj45-OFF-BOARD-guide-PROTOTYPE", "18-rj45-OFF-BOARD-lid-PROTOTYPE",
+                                    "20-rj45-OFF-BOARD-catch-plate-PROTOTYPE"],
+            "prototype_scope": "Separate spare-plug mechanical guide/catch bench trial only, hidden in FitTests, absent from installed assembly and STEP; no electrical contacts or mainboard mounting alignment",
+            "body_entry_flare_mm": [config["Rj45BenchEntryLength"], config["Rj45BenchEntryFlare"]],
+            "clip_entry": "Replaceable 45-degree nominal ramp and vertical retaining face; actual plug clip fit/return still unmeasured, no automatic locking claim",
+            "fasteners": "Four measured M2 inserts and four M2x5 screws: two lid, two underside catch plate. Blind pockets do not meet.",
+            "release_probe": "Hidden construction clearance-only editable 4 mm tool path from below, not exported; removable lid and catch plate for recovery",
+            "safety_boundary": "No printed contact carrier or test insertion over exposed pins has been designed; retain or replace the correct OEM electrical connector"
+        },
+        "fan_lead": {
+            "status": "PROVISIONAL OEM bundled cable, plug and motherboard-header references; NOT printable",
+            "route_tube_radius_mm": config["FanCableRadius"],
+            "radial_routing_allowance_mm": config["FanCableClearance"],
+            "centreline_bend_radius_mm": config["FanCableBendRadius"],
+            "clearance_volume_status": "Hidden RoutingKeepouts, omitted from STEP/print; first 4 mm casing connection excluded",
+            "free_route_keepout_distances_mm": route_clearances,
+            "connection_exceptions": "Physical lead and mating plug excluded from free-route keep-out checks",
+            "physical_gate": "Verify OEM lead length, actual header position/pinout, slack and strain relief before powered use",
+        },
+        "mainboard_ports": {
+            "status": "MID-MOUNT references, above and below PCB; vertical offsets and internals provisional",
+            "pcb_z_mm": [-doc.Pad.Length.Value, 0],
+            "connector_pcb_relief_clearance_mm": config["PortPcbClearance"],
+            "panel_padding_mm": config["PortPanelClearance"],
+            "z_bounds_mm": {obj.Name: [obj.Shape.BoundBox.ZMin, obj.Shape.BoundBox.ZMax] for obj in ports},
+            "minimum_floor_gap_mm": min(obj.Shape.BoundBox.ZMin for obj in ports)
+                                    - config["FloorZ"] - config["FloorThickness"],
+            "approach_clear_of_plastic": True,
+            "scope": "Preserve measured board; only estimated connector bodies relieved for its passage",
+        },
+        "fan_reference": {
+            "status": "Photo-informed OEM hardware reference, NOT printable or dimensionally verified",
+            "photo_sources": fan.PhotoSources.split("; "),
+            "objects": [obj.Name for obj in fan_objects],
+            "representative_blade_count": len(blades),
+            "mount_centres_mm": [[doc.getObject(f"FanTab{i}").Placement.Base.x,
+                                 doc.getObject(f"FanTab{i}").Placement.Base.y] for i in range(2)],
+            "rotor_stationary_clearances_mm": fan_clearances,
+            "outlet_front_y_mm": config["RadiatorY"] + config["RadiatorDepth"] + config["FanOutletGap"],
+            "radiator_gap_mm": config["FanOutletGap"],
+            "seal_status": "OEM seal required across the provisional outlet gap; not modelled or verified",
+            "physical_gate": "Measure two mounting ears, outlet/height and intake; unpowered cold-fit first",
+        },
         "printed_material": "Black ABS; CAD accent colours are identification only",
         "insert_dimensions_status": "PROVISIONAL: match supplier thread size, knurled OD, length and recommended bore",
         "metal_heat_set_inserts": {
@@ -987,7 +1759,7 @@ def write_preview(doc, board_shape, pipe_shape, estimates, printed_parts):
     lines = [
         '<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="1320" viewBox="-25 -35 330 286">',
         '<rect x="-25" y="-35" width="330" height="286" fill="#ffffff"/>',
-        '<text x="-15" y="-24" font-family="sans-serif" font-size="5" fill="#111111">Acer homelab v10: base and lid joint fit tests, CPU side up</text>',
+        '<text x="-15" y="-24" font-family="sans-serif" font-size="5" fill="#111111">Acer homelab v20: photo-registered Wi-Fi, main SSD multi-length mounts</text>',
         '<text x="-15" y="-16" font-family="sans-serif" font-size="3.5" fill="#333333">Measured motherboard + corrected heat pipe. Other hardware and ports are estimated.</text>',
     ]
     for shape, color in shapes:
@@ -996,7 +1768,7 @@ def write_preview(doc, board_shape, pipe_shape, estimates, printed_parts):
             coords = " ".join(f"{p.x:.3f},{230-p.y:.3f}" for p in points)
             lines.append(f'<polyline points="{coords}" fill="none" stroke="{color}" stroke-width="0.35"/>')
     for x, y, text in ((30, 78, "CPU / heat pipe"), (199, 31, "BLOWER"),
-                        (190, 5, "EXHAUST"), (6, 175, "SSD 2280"),
+                        (190, 5, "EXHAUST"), (12, 156, "SSD (short card)"),
                         (185, 185, "EXPANSION / CABLE BAY")):
         lines.append(f'<text x="{x}" y="{230-y}" font-family="sans-serif" font-size="3.5" fill="#111111">{text}</text>')
     lines.append("</svg>")

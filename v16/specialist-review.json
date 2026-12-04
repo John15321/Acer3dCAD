@@ -1,0 +1,49 @@
+{
+  "revision": "v16",
+  "iteration": 1,
+  "candidate_sha256": "cbee69baa609fc2b16bef690522c77dd464bea5b5769a052412f23d539cf4354",
+  "native_sha256": "51baf727da362d9d3c3dcbc5e05beb379ae56d50466281306ca44e33322b6f41",
+  "generator_sha256": "54f9af063bb16cbc408f9670d1ea1c415b4de85ecc2d98f5cbeb886b379a4a49",
+  "milestone": "Photo-corrected digital placement and detached unpowered nonconductive-dummy fixture preparation only",
+  "verdict": "no-blocking-findings",
+  "reviews": [
+    {
+      "persona": "3D-printing",
+      "agent_id": "88291085-dea0-4586-b0ca-78c43f075702",
+      "verdict": "no-blocking-findings",
+      "report": "v16-r1-printing-report.json",
+      "independent_evidence": "Actual native crop, all 21 matching connected watertight STL/3MF pairs, supported fixture growth, insert walls and metal exclusion verified"
+    },
+    {
+      "persona": "CAD",
+      "agent_id": "27e2311f-0c23-41ea-9035-1034d88660b9",
+      "verdict": "no-blocking-findings",
+      "report": "v16-r1-cad-review.json",
+      "independent_evidence": "Original photo interpretation, 13 targeted tests, saved parameter edit/reopen/revert/reopen, 70-solid STEP scope, all 21 STL/3MF pairs and historical preservation verified"
+    },
+    {
+      "persona": "mechanical/thermal",
+      "agent_id": "d242edbf-16be-4bb3-b8a4-5209dbb30400",
+      "verdict": "no-blocking-findings",
+      "report": "v16-r1-mechanical-report.md",
+      "independent_evidence": "Complete fixture supports, nominal notch/head bearing, 3 mm insert engagement, 1.6 mm tip relief, driver access, clearances and cooling preservation verified"
+    }
+  ],
+  "evidence_archive": "review-evidence.zip",
+  "historical_artifact_hashes_preserved": 494,
+  "physical_gates": [
+    "Measure actual card, notch, socket position/height/insertion and component-free support lands",
+    "Determine whether the longer OEM metal carrier must be retained",
+    "Measure insert and screw stock and test detached ABS coupons using a nonconductive dummy",
+    "Check actual slicer toolpaths, shrinkage, adhesion and brim/exclusion space",
+    "Perform unpowered cold-fit before any real hardware or powered testing"
+  ],
+  "not_approved": [
+    "Real-card installation or electrical mating",
+    "Full-case fit or strength",
+    "Powered or thermal operation",
+    "Unattended service",
+    "Functional repair of exposed RJ45 contacts"
+  ],
+  "publication": "Local artifacts only; no commit or push performed"
+}

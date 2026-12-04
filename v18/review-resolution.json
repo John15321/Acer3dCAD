@@ -1,0 +1,18 @@
+{
+  "revision": "v18",
+  "iteration": 2,
+  "previous_candidate_sha256": "26bc54fa98f43df8bcec730f873999602957702d55b3de055e2e82b9859f605e",
+  "geometry_or_source_changes": false,
+  "FDM-01": {
+    "disposition": "Corrected the ambiguous rail-length wording, not the geometry.",
+    "evidence": "All three independent native/mesh reviews measured 61 mm seating runs in an 80 mm bay with 10/9 mm connector/tail exclusions.",
+    "requirement": "The user requested mounting multiple standard card lengths in both bays, not continuous 80 mm edge contact. The implementing agent's abbreviated review prompt incorrectly called the rails Full80mm.",
+    "resolution": "Contract and README now explicitly state 61 mm support rails, the end exclusions and the actual four-length mounting requirement. No socket or tail contact geometry is changed."
+  },
+  "rear_driver_margin": {
+    "nominal_clearance_mm": 0.4,
+    "disposition": "Explicit later empty-base cold-fit gate added to the contract. The bay coupon cannot validate the seam boss or actual driver barrel."
+  },
+  "test_evidence": "Generator, parameters, all CAD/STEP/meshes and preview files are unchanged from iteration 1. The passing 57 headless and three actual GUI tests still apply to the exact same sources and geometry.",
+  "milestone": "Digital multi-length mounting and detached unpowered nonconductive-dummy fixture preparation only"
+}

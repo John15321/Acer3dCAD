@@ -1,0 +1,56 @@
+{
+  "revision": "v19",
+  "iteration": 1,
+  "candidate_sha256": "bfb9d44d9c4abb107254f1e2f453d0f4c32f151ee9338512b76ca8a21af72d5c",
+  "native_sha256": "0bdb925f154c08fe51e926dd5b0572f2ae7c3dee5c93f92f035e13ee4449c90a",
+  "generator_sha256": "0a47bf27284aaa68b19b7de4ccda540848573b7853c81d3d4bbd696182719d2b",
+  "milestone": "Digital second-bay removal and Wi-Fi orientation correction; detached unpowered main-bay nonconductive-dummy fixture preparation only",
+  "status": "All three independent specialists have no blocking findings for this limited milestone.",
+  "reviews": [
+    {
+      "persona": "3D-printing specialist",
+      "agent_id": "e8a444f1-bf3e-4763-b103-e3443e4a78c2",
+      "verdict": "no-blocking-findings",
+      "report": "v19-r1-printing-report.md",
+      "evidence": "v19-r1-printing-evidence.json",
+      "probe": "v19-r1-printing-probe.py",
+      "result": "Verified restored supported 3 mm floor, removal confined to former bay, unchanged main fixture geometry, and 22 connected/watertight matching STL/3MF pairs."
+    },
+    {
+      "persona": "CAD specialist",
+      "agent_id": "aac167e2-ebb5-42c0-b468-2da6a640c88e",
+      "verdict": "no-blocking-findings",
+      "report": "v19-r1-cad-report.md",
+      "evidence": "v19-r1-cad-results.json",
+      "probe": "v19-r1-cad-probe.py",
+      "result": "All 14 independent targeted checks passed: native removal, exact Wi-Fi reversal, positive external clearances, meaningful edit/save/reopen/revert, measured-source preservation and 74-solid installed STEP inventory."
+    },
+    {
+      "persona": "Mechanical and thermal specialist",
+      "agent_id": "d2b31c88-f094-49ed-9319-24aeca179060",
+      "verdict": "no-blocking-findings",
+      "report": "v19-r1-mechanical-report.md",
+      "evidence": "v19-r1-mechanical-results.json",
+      "probe": "v19-r1-mechanical-probe.py",
+      "result": "Verified nominal Wi-Fi and main SSD fastener stacks, rotation and neighbour clearances, complete bay removal and cooler preservation. Actual OEM Wi-Fi support remains a physical gate, not a validated load path."
+    }
+  ],
+  "verified_changes": {
+    "second_ssd_bay": "Removed, not hidden. No secondary anchors, rails, insert references, parameters, planning card/riser or fixture 21 remain.",
+    "wifi_orientation": "Card, estimated housing, retaining screw and OEM metal standoff rotated 180 degrees about (157,102), toward the heat pipe. Main SSD socket and its four lengths remain unchanged.",
+    "remaining_plastic": "Only BaseLeft native plastic geometry changes. Fixture 19 native geometry is unchanged despite reordered STL triangles; twenty retained STL files are byte-identical to v18.",
+    "history": "All 710 frozen v4-v18 artifact fingerprints preserved."
+  },
+  "physical_gates": [
+    "The estimated Wi-Fi tail standoff is 13.4 mm from the measured PCB. Actual OEM support/carrier and socket pose are not established. Do not invent a bridging floor post or drill the motherboard.",
+    "Measure actual Wi-Fi card/socket height, insertion, retaining point, antenna leads, strain relief and real hot-pipe relationships before populated fit.",
+    "Use fixture 19 only detached, unpowered and with a nonconductive dummy. It has no socket and must never be stacked on the motherboard.",
+    "Match real ABS process, inserts, movable riser and screws using sacrificial coupons. Main bay uses one selected riser only, with unused anchors free of tall hardware or proud insert rims.",
+    "Check actual P2S brim/exclusion limits, 0.20 mm maximum layers, flatness, main card edge/underside allowances, socket seating and tool access.",
+    "Preserve OEM cooler preload and seals. Supervised baseline/comparison thermal testing is required only after successful unpowered integration."
+  ],
+  "populated_wifi_support_validated": false,
+  "electrical_or_thermal_approval": false,
+  "unattended_operation_approval": false,
+  "evidence_archive": "review-evidence.zip"
+}

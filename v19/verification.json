@@ -1,0 +1,72 @@
+{
+  "revision": "v19",
+  "milestone": "Digital second-bay removal and Wi-Fi orientation correction; detached unpowered main-bay nonconductive-dummy fixture preparation only",
+  "headless_tests": {
+    "tests": 58,
+    "failures": 0,
+    "errors": 0,
+    "duration_seconds": 328.805
+  },
+  "actual_private_gui_tests": {
+    "tests": 3,
+    "failures": 0,
+    "errors": 0
+  },
+  "print_exports": {
+    "stl": 22,
+    "geometry_only_3mf": 22,
+    "watertight_and_matching": true
+  },
+  "changed_stl_from_v18": [
+    "01-base-left.stl",
+    "19-ssd-retention-fit-coupon.stl"
+  ],
+  "removed_stl_from_v18": [
+    "21-wifi-nvme-fit-coupon.stl"
+  ],
+  "other_stl_byte_identical_to_v18": 20,
+  "main_fixture_19": "Native geometry unchanged. STL face ordering/tessellation changed; vertex set, facet count and volume agree with v18.",
+  "removed_bay": "Four anchors, two edge seats/guides, insert references, planning card/riser, parameters and fixture 21 removed, not hidden. Former bay region equals plain case floor.",
+  "base_change_scope": "Symmetric native difference confined to former secondary bay region; retained main bay, measured board/cooler and unrelated hardware/coupons unchanged.",
+  "wifi_orientation": {
+    "direction": "Toward heat pipe, negative Y",
+    "transformation": "180 degrees in-plane about (157,102), preserving estimated mating-edge datum",
+    "card_y_bounds_mm": [
+      72,
+      102
+    ],
+    "retaining_centre_xy_mm": [
+      157,
+      75.5
+    ],
+    "scope": "Card, estimated socket housing, OEM metal standoff and retaining screw reversed together; actual dimensions and antenna routing remain unmeasured"
+  },
+  "ssd_slot_scope": "MAIN OEM SSD SLOT ONLY. No Wi-Fi-fed NVMe or second-slot adapter compatibility claimed.",
+  "main_supported_lengths_mm": [
+    30,
+    42,
+    60,
+    80
+  ],
+  "successive_anchor_spacing_mm": [
+    12,
+    18,
+    20
+  ],
+  "anchors_present_simultaneously": 4,
+  "purchased_movable_standoffs": 1,
+  "rail_seating_length_mm": 61,
+  "rail_connector_and_tail_exclusions_mm": [
+    10,
+    9
+  ],
+  "previews": {
+    "fresh_installed_mesh_records": 75,
+    "fresh_blender_scene_and_renders": true,
+    "native_views": "Captured with owned private Xvfb; canonical documents not saved by captures"
+  },
+  "historical_artifact_hashes_checked": 710,
+  "physical_fit_or_fastener_testing_performed": false,
+  "electrical_or_powered_validation_performed": false,
+  "unattended_operation_approved": false
+}

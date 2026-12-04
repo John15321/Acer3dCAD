@@ -36,7 +36,7 @@ class GuiColourTests(unittest.TestCase):
         self.assertGreater(styled, 0)
 
     def check_document(self, filename, assembly=False):
-        path = ROOT / "v10" / filename
+        path = ROOT / "v20" / filename
         state = read_gui_state(path)
         visibility = {
             node.get("name"): node.find("./Properties/Property[@name='Visibility']/Bool").get("value") == "true"
@@ -49,9 +49,32 @@ class GuiColourTests(unittest.TestCase):
                 doc.recompute()
                 self.assert_saved_appearance(doc, visibility)
                 if assembly:
+                    for name, rgb in (("FanCover", (0.70, 0.73, 0.77)),
+                                      ("BlowerFan", (0.08, 0.09, 0.11)),
+                                      ("FanHub", (0.08, 0.09, 0.11)),
+                                      ("FanImpeller", (0.16, 0.17, 0.19)),
+                                      ("FanCable", (0.08, 0.09, 0.11)),
+                                      ("FanCablePlug", (0.88, 0.86, 0.78)),
+                                      ("FanBoardHeader", (0.88, 0.86, 0.78)),
+                                      ("MainPort0", (0.70, 0.73, 0.77))):
+                        obj = doc.getObject(name)
+                        self.assertTrue(obj.ViewObject.Visibility)
+                        for shown, reference in zip(obj.ViewObject.ShapeAppearance[0].DiffuseColor, rgb):
+                            self.assertAlmostEqual(shown, reference, delta=1 / 255)
+                    for name in ("WifiEnvelope", "WifiSocket", "WifiStandoff",
+                                 "WifiRetainingScrew", "SsdRetainingScrew", "DcJack", "DcJackStrap",
+                                 "DcInternalCradle", "SsdSocket", "SsdStandoff"):
+                        self.assertTrue(doc.getObject(name).ViewObject.Visibility, name)
                     self.assertTrue(doc.Body001.ViewObject.Visibility)
                     self.assertFalse(doc.LidLeft.ViewObject.Visibility)
                     self.assertFalse(doc.LidRight.ViewObject.Visibility)
+                    self.assertFalse(doc.RoutingKeepouts.ViewObject.Visibility)
+                    self.assertFalse(doc.FanCableKeepout.ViewObject.Visibility)
+                    self.assertFalse(doc.Rj45BenchGuide.ViewObject.Visibility)
+                    self.assertFalse(doc.Rj45BenchLid.ViewObject.Visibility)
+                    self.assertFalse(doc.SsdRetentionFitCoupon.ViewObject.Visibility)
+                    self.assertFalse(doc.WifiRetentionFitCoupon.ViewObject.Visibility)
+                    self.assertFalse(doc.SsdDriverAccess.ViewObject.Visibility)
                     Gui.updateGui()
                     QtWidgets.QApplication.processEvents()
                     view = Gui.activeDocument().activeView()
@@ -79,6 +102,9 @@ class GuiColourTests(unittest.TestCase):
 
     def test_skeleton_colours_survive_recompute_save_and_reopen(self):
         self.check_document("motherboard-alignment-skeleton.FCStd")
+
+    def test_rj45_prototype_colours_survive_recompute_save_and_reopen(self):
+        self.check_document("rj45-mechanical-prototype.FCStd")
 
 
 def run(artifact_directory):

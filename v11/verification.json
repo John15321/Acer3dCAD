@@ -1,0 +1,24 @@
+{
+  "revision": "v11",
+  "headless_geometry_export_tests": {
+    "tests": 35,
+    "failures": 0,
+    "errors": 0
+  },
+  "additional_support_difference_boundary_test": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0
+  },
+  "actual_native_gui_tests": {
+    "tests": 2,
+    "failures": 0,
+    "errors": 0
+  },
+  "frozen_v4_v10_artifacts_checked": 214,
+  "source_whitespace_and_python_macro_syntax": "passed",
+  "physical_fit": "not performed; fan dimensions and ears are provisional",
+  "powered_thermal_tests": "not performed",
+  "prints": "fourteen geometry-only STL/3MF pairs; OEM fan and metal excluded",
+  "blender_colour_management": "pre-existing OCIO mismatch; fallback rendering, native FreeCAD colours independently verified"
+}

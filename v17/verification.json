@@ -1,0 +1,19 @@
+{
+  "revision": "v17",
+  "milestone": "Detached disconnected spare-plug mechanical guide/latch preparation only",
+  "headless_tests": {"tests": 54, "failures": 0, "errors": 0, "duration_seconds": 202.915},
+  "targeted_rj45_tests": {"tests": 5, "failures": 0, "errors": 0},
+  "actual_private_gui_tests": {"tests": 3, "failures": 0, "errors": 0},
+  "print_exports": {"stl": 22, "geometry_only_3mf": 22, "watertight_and_matching": true},
+  "changed_stl_from_v16": ["17-rj45-OFF-BOARD-guide-PROTOTYPE.stl", "18-rj45-OFF-BOARD-lid-PROTOTYPE.stl"],
+  "new_stl": ["20-rj45-OFF-BOARD-catch-plate-PROTOTYPE.stl"],
+  "other_stl_byte_identical_to_v16": 19,
+  "installed_preview_records_verified_identical_to_v16": 71,
+  "previews": "Fresh native RJ45 GUI views. Installed Blender scene and renders reused only after all preview mesh/material/label records matched v16.",
+  "final_camera_only_rebuild": "All 22 STL hashes unchanged; repeated actual GUI checks passed. The full geometry suite applies to the identical printed geometry.",
+  "standalone": "Native recursive CSG copy with parameter edit/recompute/save/reopen/revert/reopen tests, no dependency on the mainboard document",
+  "historical_artifact_hashes_checked": 561,
+  "physical_plug_fit_or_pull_testing_performed": false,
+  "electrical_or_powered_validation_performed": false,
+  "motherboard_installation_allowed": false
+}

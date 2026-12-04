@@ -9,7 +9,7 @@ from PySide import QtCore
 
 def prepare():
     root = Path(__file__).resolve().parents[1]
-    doc = App.openDocument(str(root / "v10/acer-homelab.FCStd"))
+    doc = App.openDocument(str(root / "v20/acer-homelab.FCStd"))
     doc.Construction.Visibility = False
     doc.FitTests.Visibility = False
     doc.PrintedParts.Visibility = True
@@ -18,6 +18,7 @@ def prepare():
     for obj in [*doc.PrintedParts.Group, *doc.Hardware.Group, *doc.MetalInserts.Group,
                 doc.Body, doc.Body001, doc.Pad002, doc.AdditivePipe]:
         obj.Visibility = True
+    doc.RoutingKeepouts.Visibility = False
     for obj in doc.Objects:
         if obj.ViewObject and "NativeAppearance" in obj.PropertiesList:
             obj.ViewObject.ShapeAppearance = obj.NativeAppearance
@@ -29,13 +30,13 @@ def prepare():
     view.fitAll()
     Gui.updateGui()
     view.redraw()
-    view.saveImage(str(root / "v10/closed-case.png"), 1600, 1200, "White")
+    view.saveImage(str(root / "v20/closed-case.png"), 1600, 1200, "White")
     for obj in [*doc.PrintedParts.Group, *doc.MetalInserts.Group]:
         if obj.LidComponent:
             obj.Visibility = False
     view.fitAll()
     Gui.updateGui()
-    view.saveImage(str(root / "v10/open-case.png"), 1600, 1200, "White")
+    view.saveImage(str(root / "v20/open-case.png"), 1600, 1200, "White")
     doc.recompute()
     view.fitAll()
     Gui.updateGui()

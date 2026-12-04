@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "v10"
+OUTPUT = ROOT / "v20"
 
 
 def export_meshes(path):
@@ -41,13 +41,14 @@ def export_meshes(path):
         else:
             vertices, triangles = shape.tessellate(0.12)
         records.append({
+            "id": obj.Name,
             "name": obj.Label,
             "color": list(obj.PreviewColor),
             "palette": palette,
             "triangle_materials": triangle_materials,
             "lid": bool(obj.LidComponent) if "LidComponent" in obj.PropertiesList else False,
             "fixture": obj.Name == "AlignmentSkeleton",
-            "metal": (obj in doc.MetalInserts.Group or obj.Name in ("Body001", "Radiator", "DaughterUsbSocket")
+            "metal": (obj in doc.MetalInserts.Group or obj.Name in ("Body001", "Radiator", "DaughterUsbSocket", "FanCover")
                       or obj.Name.startswith("MainPort")),
             "vertices": [[round(v.x * 0.001, 7), round(v.y * 0.001, 7), round(v.z * 0.001, 7)]
                          for v in vertices],
@@ -82,6 +83,7 @@ def render_meshes(path):
     lids = []
     fixtures = []
     hardware_objects = []
+    fan_objects = []
     for record in json.loads(path.read_text()):
         mesh = bpy.data.meshes.new(record["name"])
         mesh.from_pydata(record["vertices"], [], record["triangles"])
@@ -101,6 +103,9 @@ def render_meshes(path):
         for polygon, index in zip(mesh.polygons, record.get("triangle_materials", [])):
             polygon.material_index = index
         obj.color = obj.data.materials[0].diffuse_color
+        if record.get("id") in ("BlowerFan", "FanCover", "FanImpeller", "FanHub",
+                                "FanCable", "FanCablePlug", "FanBoardHeader"):
+            fan_objects.append(obj)
         if record.get("fixture"):
             fixtures.append(obj)
             obj.hide_render = True
@@ -151,11 +156,20 @@ def render_meshes(path):
             area.spaces.active.shading.color_type = "MATERIAL"
     bpy.ops.wm.save_as_mainfile(filepath=str(OUTPUT / "acer-homelab.blend"))
     for obj in hardware_objects:
+        obj.hide_render = obj not in fan_objects
+    centre = Vector((0.221, 0.059, 0.006))
+    camera.location = (0.30, 0.16, 0.20)
+    camera.rotation_euler = (centre - camera.location).to_track_quat("-Z", "Y").to_euler()
+    camera.data.ortho_scale = 0.11
+    scene.render.filepath = str(OUTPUT / "fan-detail.png")
+    bpy.ops.render.render(write_still=True)
+    for obj in hardware_objects:
         obj.hide_render = True
     for obj in fixtures:
         obj.hide_render = False
         obj.hide_set(False)
     centre = Vector((0.105, 0.067, 0.004))
+    camera.location = (-0.40, -0.44, 0.60)
     camera.rotation_euler = (centre - camera.location).to_track_quat("-Z", "Y").to_euler()
     camera.data.ortho_scale = 0.28
     ground.location.z = -0.0002

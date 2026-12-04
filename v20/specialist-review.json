@@ -1,0 +1,27 @@
+{
+  "revision": "v20",
+  "iteration": 1,
+  "candidate_sha256": "036e60c2bf7ca545a7b64a5f774dcaebe7f5065bb73d350de43f071cb36350e0",
+  "status": "in-progress: backup checkpoint, CAD review pending",
+  "milestone": "Detached unpowered Wi-Fi tail fastener coupon preparation with a loose nonconductive dummy only",
+  "reviews": [
+    {
+      "persona": "printing",
+      "agent_id": "3fb05764-bcff-4e7c-98a0-194d3c0c58db",
+      "verdict": "no-blocking-findings",
+      "report": "v20-r1-printing-review.md"
+    },
+    {
+      "persona": "cad",
+      "agent_id": "d7bf0b46-423d-4d43-8f9d-1b2543279a61",
+      "verdict": "pending"
+    },
+    {
+      "persona": "mechanical",
+      "agent_id": "3932a095-7cc8-4c45-8e3d-97db43b2a7a2",
+      "verdict": "no-blocking-findings",
+      "report": "v20-r1-mechanical-review.md"
+    }
+  ],
+  "physical_fit_or_powered_validation_performed": false
+}
