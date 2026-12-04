@@ -2,26 +2,38 @@
   "revision": "v20",
   "iteration": 1,
   "candidate_sha256": "036e60c2bf7ca545a7b64a5f774dcaebe7f5065bb73d350de43f071cb36350e0",
-  "status": "in-progress: backup checkpoint, CAD review pending",
   "milestone": "Detached unpowered Wi-Fi tail fastener coupon preparation with a loose nonconductive dummy only",
   "reviews": [
     {
       "persona": "printing",
       "agent_id": "3fb05764-bcff-4e7c-98a0-194d3c0c58db",
       "verdict": "no-blocking-findings",
-      "report": "v20-r1-printing-review.md"
+      "candidate_sha256": "036e60c2bf7ca545a7b64a5f774dcaebe7f5065bb73d350de43f071cb36350e0",
+      "report": "v20-r1-printing-review.md",
+      "report_sha256": "98045a23653002a03e698651de385232e850dd4fe8ee64b95dc79ffe97bd88a2"
     },
     {
       "persona": "cad",
       "agent_id": "d7bf0b46-423d-4d43-8f9d-1b2543279a61",
-      "verdict": "pending"
+      "verdict": "no-blocking-findings",
+      "candidate_sha256": "036e60c2bf7ca545a7b64a5f774dcaebe7f5065bb73d350de43f071cb36350e0",
+      "report": "v20-r1-cad-review.md",
+      "report_sha256": "2745ab238d59d2670511c5a635fe6bb8716485192a89c3bd680271e8dad15af0"
     },
     {
       "persona": "mechanical",
       "agent_id": "3932a095-7cc8-4c45-8e3d-97db43b2a7a2",
       "verdict": "no-blocking-findings",
-      "report": "v20-r1-mechanical-review.md"
+      "candidate_sha256": "036e60c2bf7ca545a7b64a5f774dcaebe7f5065bb73d350de43f071cb36350e0",
+      "report": "v20-r1-mechanical-review.md",
+      "report_sha256": "5c08d3268c33a433ad7ab5553be1dfe2b8e0a9335ac8a667379af5312adfe129"
     }
   ],
-  "physical_fit_or_powered_validation_performed": false
+  "physical_gates": [
+    "Measure actual insert/riser/screw stock and test detached coupon before installation",
+    "Verify real socket height, insertion angle, antenna connectors/leads and omitted OEM structures",
+    "Unpowered populated cold fit before supervised powered thermal comparison with original cooler preload/seals",
+    "No functional RJ45 repair, second SSD bay or unattended-operation approval"
+  ],
+  "git_publication": "User-authorized backup to origin/main; initial checkpoint e5f2316459a617e1f85a070c3027c42f4bacc83d"
 }
