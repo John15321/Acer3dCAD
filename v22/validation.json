@@ -1,0 +1,1079 @@
+{
+  "implementation_status": "First-fit prototype; measured source board, estimated remaining hardware",
+  "freecad_version": "1.1.4",
+  "source": "v4/v4.FCStd",
+  "source_board_bounds_mm": [
+    210.09999999999994,
+    135.0,
+    3.0
+  ],
+  "heat_pipe_source_z_offset_mm": -3.0000000000025375,
+  "original_pipe_board_overlap_mm3": 1065.5319665369868,
+  "corrected_pipe_board_overlap_mm3": 0.0,
+  "pipe_cpu_contact_distance_mm": 2.580380353833789e-12,
+  "measured_board_mounts_mm": [
+    {
+      "x": 2.9999999999999982,
+      "y": 39.80000000000001,
+      "hole_diameter": 3.0
+    },
+    {
+      "x": 9.999999999999996,
+      "y": 39.80000000000001,
+      "hole_diameter": 2.5
+    },
+    {
+      "x": 92.46000000000046,
+      "y": 3.3099999999999454,
+      "hole_diameter": 3.0
+    },
+    {
+      "x": 99.46000000000039,
+      "y": 3.3099999999999454,
+      "hole_diameter": 2.5
+    },
+    {
+      "x": 182.72999999999996,
+      "y": 119.71835030889156,
+      "hole_diameter": 4.0
+    }
+  ],
+  "nominal_shell_mm_excluding_panel_and_feet": [
+    292,
+    242,
+    32
+  ],
+  "height_with_feet_mm": 40,
+  "hardware_plastic_intersections_mm3": {},
+  "card_retention": {
+    "ssd": "Fixed OEM socket, 2230/2242/2260/2280 anchors, ONE movable purchased M2 standoff; photo-informed 2242 default",
+    "supported_lengths_mm": [
+      30,
+      42,
+      60,
+      80
+    ],
+    "mount_offsets_from_2242_mm": [
+      -12,
+      0,
+      18,
+      38
+    ],
+    "anchor_z_mm": -3.5,
+    "movable_standoff": {
+      "body_height_mm": 6,
+      "male_stud_mm": 3,
+      "female_depth_mm": 4,
+      "count_installed": 1,
+      "status": "PURCHASED, verify actual stock"
+    },
+    "unsupported_22110": "110 mm card exceeds current rear wall, not provided or claimed compatible",
+    "ssd_slot_scope": "MAIN OEM SSD SLOT ONLY. No second SSD slot or adapter bay. Fixture 21 now names a detached Wi-Fi tail fastener coupon, not the removed NVMe fixture.",
+    "ssd_socket_mouth_y_mm": 132.0,
+    "ssd_socket_inset_mm": 3,
+    "ssd_mount_end_inset_mm": 0,
+    "ssd_photo_evidence": "ssd-photo-registration.jpg and photo-placement.json; approximate component placement on unchanged measured PCB",
+    "ssd_edge_seat_names": [
+      "SsdEdgeSeat0",
+      "SsdEdgeSeat1"
+    ],
+    "ssd_edge_seat_width_mm": 1,
+    "ssd_edge_guide_gap_mm": 0.35,
+    "ssd_retention_fixture": {
+      "file": "19-ssd-retention-fit-coupon.3mf",
+      "native": "SsdRetentionFitCoupon",
+      "volume_mm3": 14074.51416810286,
+      "parent_base_volume_fraction": 0.09431117286107328,
+      "scope": "Exact case crop, not an installed part. Four measured M2 inserts, ONE movable purchased standoff and a compatible retaining screw. Loose nonconductive card dummy only; no socket, electrical mating or insertion-angle validation. Do not attach this duplicate fixture to the motherboard or stack it inside the case.",
+      "lid_off_driver_diameter_mm": 6,
+      "lid_off_driver_length_mm": 30
+    },
+    "wifi": "Retain OEM socket; photo-registered estimate, open tail notch and case-floor anchor with purchased riser",
+    "wifi_orientation": "Toward heat pipe, negative Y; estimated absolute pose corrected against registered photo",
+    "wifi_card_y_bounds_mm": [
+      85.5,
+      115.5
+    ],
+    "wifi_retaining_centre_xy_mm": [
+      160.5,
+      85.5
+    ],
+    "wifi_seat_z_mm": 4,
+    "wifi_mounting_note": "Match actual 6 mm body, 3 mm male stud and >=4 mm female depth; threads are schematic. Case-floor anchor carries the load. Do not drill the PCB; check actual OEM underside structures. PROVISIONAL replacement support, not an asserted OEM standoff. Retain the original socket. Card points toward the heat pipe. Verify tail notch, antenna leads, insertion angle and stock before installation.",
+    "wifi_support_clearances_mm": {
+      "WifiMount/Body": 2.692582403567267,
+      "WifiMount/Body001": 51.74618656503083,
+      "WifiMount/BlowerFan": 22.52706869852643,
+      "WifiMount/FanCover": 30.09685494986881,
+      "WifiMount/FanImpeller": 35.56764663330132,
+      "WifiMount/FanHub": 48.08417711403881,
+      "WifiMount/FanCable": 23.873335941136435,
+      "WifiMount/FanCablePlug": 20.201926074426044,
+      "WifiMount/FanBoardHeader": 16.93085030171884,
+      "WifiMount/RamEnvelope": 56.09457517762497,
+      "WifiMount/SsdEnvelope": 132.65611718163905,
+      "WifiMount/SsdSocket": 130.2167102485291,
+      "WifiStandoff/Body": 3.6000000000000085,
+      "WifiStandoff/Body001": 52.32964961334609,
+      "WifiStandoff/BlowerFan": 23.231942086538407,
+      "WifiStandoff/FanCover": 28.90389508181143,
+      "WifiStandoff/FanImpeller": 36.44056461312768,
+      "WifiStandoff/FanHub": 48.94056461312769,
+      "WifiStandoff/FanCable": 24.285061703847433,
+      "WifiStandoff/FanCablePlug": 20.81128091716849,
+      "WifiStandoff/FanBoardHeader": 17.905444566227683,
+      "WifiStandoff/RamEnvelope": 56.829863692891166,
+      "WifiStandoff/SsdEnvelope": 133.50328332173393,
+      "WifiStandoff/SsdSocket": 131.1029956173263,
+      "WifiEnvelope/Body": 3.9999999999999947,
+      "WifiEnvelope/Body001": 47.90735963232946,
+      "WifiEnvelope/BlowerFan": 14.637281168304447,
+      "WifiEnvelope/FanCover": 21.13922356366522,
+      "WifiEnvelope/FanImpeller": 28.747486003152435,
+      "WifiEnvelope/FanHub": 41.14712815451917,
+      "WifiEnvelope/FanCable": 8.902486587271412,
+      "WifiEnvelope/FanCablePlug": 7.5,
+      "WifiEnvelope/FanBoardHeader": 6.5,
+      "WifiEnvelope/RamEnvelope": 47.5,
+      "WifiEnvelope/SsdEnvelope": 117.957619508025,
+      "WifiEnvelope/SsdSocket": 116.47424608041041,
+      "WifiRetainingScrew/Body": 4.707440918375935,
+      "WifiRetainingScrew/Body001": 52.44984998229478,
+      "WifiRetainingScrew/BlowerFan": 23.530138629085904,
+      "WifiRetainingScrew/FanCover": 28.277009764047705,
+      "WifiRetainingScrew/FanImpeller": 36.50789079574438,
+      "WifiRetainingScrew/FanHub": 48.84922406811452,
+      "WifiRetainingScrew/FanCable": 24.34212887647267,
+      "WifiRetainingScrew/FanCablePlug": 20.72610320544436,
+      "WifiRetainingScrew/FanBoardHeader": 17.740514251067935,
+      "WifiRetainingScrew/RamEnvelope": 56.91429607125505,
+      "WifiRetainingScrew/SsdEnvelope": 133.4828041801389,
+      "WifiRetainingScrew/SsdSocket": 131.10135033074496
+    },
+    "wifi_fit_fixture": {
+      "file": "21-wifi-retention-fit-coupon.3mf",
+      "scope": "DETACHED tail fastener coupon only: one measured M2 insert, purchased 6 mm riser and M2x4 screw. Use a loose 1 mm nonconductive notched dummy. No motherboard, socket registration or insertion-angle test. Do not stack the duplicate coupon inside the case or insert it beneath real hardware."
+    },
+    "physical_gate": "Confirm actual cards, underside structures, socket height, antenna routing and riser stack before populated cold-fit"
+  },
+  "support_stability": {
+    "fan": {
+      "bearing_mm2": {
+        "EstimatedFanMount0": 26.38937829015372,
+        "EstimatedFanMount1": 26.389378290153708,
+        "FanCasingRest": 19.634954084935796
+      },
+      "component_centroid_hull_margin_mm": {
+        "BlowerFan": 5.367040051730023,
+        "FanCover": 9.626792883523013,
+        "FanImpeller": 5.598643763069081,
+        "FanHub": 5.598643763069463
+      },
+      "new_seat_clearances_mm": {
+        "Body": 59.24048023784729,
+        "Body001": 5.2395602035139515,
+        "FanCover": 11.4,
+        "FanImpeller": 8.99382836738318,
+        "FanHub": 21.508278717960405,
+        "FanCable": 58.01979491281485,
+        "FanCablePlug": 67.5653126545133,
+        "FanBoardHeader": 63.424198895398035,
+        "Radiator": 5.5901699437494745,
+        "RamEnvelope": 110.3982845119621,
+        "WifiEnvelope": 57.90853888584926,
+        "WifiSocket": 84.7252830319283,
+        "WifiStandoff": 60.54093111768866,
+        "SsdEnvelope": 188.58331391899938,
+        "SsdSocket": 185.37828506775338,
+        "SsdStandoff": 219.8581620865664,
+        "UsbDaughterboard": 74.57788269017253,
+        "AudioDaughterboard": 137.4428454762872,
+        "DaughterUsbSocket": 103.27155561044499,
+        "DaughterAudioJack": 155.853761881362,
+        "MainPort0": 176.1309043810729,
+        "MainPort1": 184.20297265978388,
+        "MainPort2": 189.17159413955946,
+        "MainPort3": 196.03966858036205,
+        "MainAudioJack": 206.38883422024307,
+        "DcJack": 181.52479169523926,
+        "SsdRetainingScrew": 219.85660620031,
+        "WifiRetainingScrew": 60.85481747828734
+      },
+      "scope": "Geometric centroid indicators, not measured mass or connector-load ratings"
+    },
+    "usb": {
+      "bearing_mm2": {
+        "EstimatedUsbMount0": 26.38937829015369,
+        "EstimatedUsbMount1": 26.389378290153708,
+        "UsbFarEdgeSeat": 101.99999999999783
+      },
+      "component_centroid_hull_margin_mm": {
+        "UsbDaughterboard": 8.63602468117017,
+        "DaughterUsbSocket": 2.5
+      },
+      "new_seat_clearances_mm": {
+        "Body": 72.93185398476348,
+        "Body001": 50.40924831325335,
+        "BlowerFan": 25.791989772137928,
+        "FanCover": 28.199055594222788,
+        "FanImpeller": 34.30379807736182,
+        "FanHub": 46.81933689017671,
+        "FanCable": 78.90658363705671,
+        "FanCablePlug": 99.52009847262009,
+        "FanBoardHeader": 98.5,
+        "Radiator": 48.085860707696604,
+        "RamEnvelope": 180.50277006184697,
+        "WifiEnvelope": 111.07204868912791,
+        "WifiSocket": 111.0,
+        "WifiStandoff": 119.69059892324151,
+        "SsdEnvelope": 250.43262567005922,
+        "SsdSocket": 249.20072231034965,
+        "SsdStandoff": 264.7887383769661,
+        "AudioDaughterboard": 34.0,
+        "DaughterUsbSocket": 1.6,
+        "DaughterAudioJack": 48.95361924162119,
+        "MainPort0": 265.53013011709237,
+        "MainPort1": 270.5,
+        "MainPort2": 270.5,
+        "MainPort3": 270.5,
+        "MainAudioJack": 273.65039341046287,
+        "DcJack": 272.95649836558204,
+        "SsdRetainingScrew": 264.8771417171654,
+        "WifiRetainingScrew": 119.90429516910561
+      },
+      "scope": "Geometric centroid indicators, not measured mass or connector-load ratings"
+    },
+    "audio": {
+      "bearing_mm2": {
+        "EstimatedAudioMount0": 26.389378290153697,
+        "EstimatedAudioMount1": 26.389378290153697,
+        "AudioFarEdgeSeat": 53.99999999999885
+      },
+      "component_centroid_hull_margin_mm": {
+        "AudioDaughterboard": 7.657951561468906,
+        "DaughterAudioJack": 0.5
+      },
+      "new_seat_clearances_mm": {
+        "Body": 75.21479508697455,
+        "Body001": 133.94452965575246,
+        "BlowerFan": 76.628815140709,
+        "FanCover": 77.47215828843903,
+        "FanImpeller": 85.13357250380726,
+        "FanHub": 97.64192514375539,
+        "FanCable": 90.21837516519793,
+        "FanCablePlug": 110.93804577330538,
+        "FanBoardHeader": 111.94306588619055,
+        "Radiator": 133.58611454788254,
+        "RamEnvelope": 182.33280012109725,
+        "WifiEnvelope": 116.61153459242358,
+        "WifiSocket": 115.7410903698423,
+        "WifiStandoff": 137.0390757147675,
+        "SsdEnvelope": 249.01254988453894,
+        "SsdSocket": 248.9738942138312,
+        "SsdStandoff": 257.6905989232415,
+        "UsbDaughterboard": 33.0,
+        "DaughterUsbSocket": 40.03198721022977,
+        "DaughterAudioJack": 0.8000000000000006,
+        "MainPort0": 280.3734117208691,
+        "MainPort1": 279.21183714162265,
+        "MainPort2": 274.28315661009884,
+        "MainPort3": 271.5128910383446,
+        "MainAudioJack": 273.4749223963427,
+        "DcJack": 294.73420229080983,
+        "SsdRetainingScrew": 257.83260073156,
+        "WifiRetainingScrew": 136.93537214989468
+      },
+      "scope": "Geometric centroid indicators, not measured mass or connector-load ratings"
+    }
+  },
+  "component_skeletons": [
+    {
+      "name": "FanAlignmentSkeleton",
+      "volume_mm3": 5007.592937338896,
+      "solid_abs_mass_g": 5.207896654832451,
+      "scope": "DETACHED open skeleton, floor down. Shared case seats and mounting centres, through clearance bores instead of inserts or forced locating pins. Nonconductive dummy preparation only until real holes and component-free underside land are measured. No fan operation, populated clamp approval or stacking inside the case."
+    },
+    {
+      "name": "UsbAlignmentSkeleton",
+      "volume_mm3": 3516.3921166282325,
+      "solid_abs_mass_g": 3.6570478012933614,
+      "scope": "DETACHED open skeleton, floor down. Shared case seats and mounting centres, through clearance bores instead of inserts or forced locating pins. Nonconductive dummy preparation only until real holes and component-free underside land are measured. No fan operation, populated clamp approval or stacking inside the case."
+    },
+    {
+      "name": "AudioAlignmentSkeleton",
+      "volume_mm3": 2448.392116628231,
+      "solid_abs_mass_g": 2.5463278012933603,
+      "scope": "DETACHED open skeleton, floor down. Shared case seats and mounting centres, through clearance bores instead of inserts or forced locating pins. Nonconductive dummy preparation only until real holes and component-free underside land are measured. No fan operation, populated clamp approval or stacking inside the case."
+    }
+  ],
+  "corner_notch_support": {
+    "source": "Measured semicircular edge in v4 Pad outer wire; not counted among the five closed holes",
+    "centre_xy_mm": [
+      3.14,
+      135.0
+    ],
+    "notch_radius_mm": 1.6,
+    "boss_radius_mm": 3.1,
+    "seat_z_mm": -1,
+    "bearing_area_mm2_from_0p01_mm_probe": 11.074114103903776,
+    "hardware_clearances_mm": {
+      "Body001": 78.79701493570691,
+      "BlowerFan": 185.829255965478,
+      "FanCover": 192.03649416223863,
+      "FanImpeller": 200.14475409630543,
+      "FanHub": 212.65163055518988,
+      "FanCable": 176.28651574679077,
+      "FanCablePlug": 175.6733157635633,
+      "FanBoardHeader": 175.43021388826006,
+      "Radiator": 211.01706696183547,
+      "RamEnvelope": 28.622757632329886,
+      "WifiEnvelope": 144.63975624091515,
+      "WifiSocket": 144.24745023618846,
+      "WifiStandoff": 159.6603705649993,
+      "SsdEnvelope": 5.513401853665303,
+      "SsdSocket": 4.057209148642058,
+      "SsdStandoff": 36.34961760985836,
+      "UsbDaughterboard": 260.13448010653383,
+      "AudioDaughterboard": 261.1879328855027,
+      "DaughterUsbSocket": 270.57940560152144,
+      "DaughterAudioJack": 273.41198995891847,
+      "MainPort0": 70.9,
+      "MainPort1": 50.900000000000006,
+      "MainPort2": 28.900000000000006,
+      "MainPort3": 10.900000000000006,
+      "MainAudioJack": 0.971263070878507,
+      "DcJack": 94.9842618542672,
+      "SsdRetainingScrew": 36.80834721406901,
+      "WifiRetainingScrew": 159.77457164514675
+    },
+    "load_path": "PCB edge annulus to low boss to existing case floor; blind M2 insert, no through-board pin",
+    "retention": "Optional existing M2 board screw and measured insulating washer; stock and bare-land clearance unverified",
+    "fixture": {
+      "file": "22-corner-support-fit-coupon.3mf",
+      "scope": "Exact 8 x 10 mm crop of the left-base support. DETACHED, unpowered 1 mm nonconductive edge-notch dummy only; notch radius 1.6 mm at its edge. Measure insert, insulating washer and M2 screw before assembly. Not an installed part, socket test or full motherboard fit approval. Do not stack under real hardware."
+    }
+  },
+  "charging_port": {
+    "status": "PROVISIONAL wired OEM jack beside Ethernet, internal panel-mounted cradle above measured PCB",
+    "dc_y_bounds_mm": [
+      27,
+      37
+    ],
+    "ethernet_y_bounds_mm": [
+      45,
+      61
+    ],
+    "plastic_minimum_x_mm": -4.0,
+    "hardware_minimum_x_mm": -6.000000000000001,
+    "old_front_hole": "removed",
+    "retention": "U-notched front/rear stops, bottom seat and two-M2 top strap; stock and original lead reach unverified",
+    "side_panel_hole": "Original insulated OEM jack barrel passage; not a printed electrical connector",
+    "complete_dc_fixture": [
+      "13-dc-jack-fit-coupon",
+      "16-dc-frame-fit-coupon",
+      "15-dc-internal-cradle-ESTIMATED",
+      "10-dc-jack-strap-ESTIMATED"
+    ]
+  },
+  "rj45_repair": {
+    "status": "BLOCKED on physical evidence of surviving contact carrier, pin alignment and housing",
+    "existing_solid": "MainPort0 is a clearance envelope only, NOT a working replacement connector",
+    "next_action": "Front/side close-ups with ruler; distinguish missing latch/jaw from missing electrical contact carrier",
+    "off_board_prototype": [
+      "17-rj45-OFF-BOARD-guide-PROTOTYPE",
+      "18-rj45-OFF-BOARD-lid-PROTOTYPE",
+      "20-rj45-OFF-BOARD-catch-plate-PROTOTYPE"
+    ],
+    "prototype_scope": "Separate spare-plug mechanical guide/catch bench trial only, hidden in FitTests, absent from installed assembly and STEP; no electrical contacts or mainboard mounting alignment",
+    "body_entry_flare_mm": [
+      1.2,
+      0.8
+    ],
+    "clip_entry": "Replaceable 45-degree nominal ramp and vertical retaining face; actual plug clip fit/return still unmeasured, no automatic locking claim",
+    "fasteners": "Four measured M2 inserts and four M2x5 screws: two lid, two underside catch plate. Blind pockets do not meet.",
+    "release_probe": "Hidden construction clearance-only editable 4 mm tool path from below, not exported; removable lid and catch plate for recovery",
+    "safety_boundary": "No printed contact carrier or test insertion over exposed pins has been designed; retain or replace the correct OEM electrical connector"
+  },
+  "fan_lead": {
+    "status": "PROVISIONAL OEM bundled cable, plug and motherboard-header references; NOT printable",
+    "route_tube_radius_mm": 0.65,
+    "radial_routing_allowance_mm": 1,
+    "centreline_bend_radius_mm": 5,
+    "clearance_volume_status": "Hidden RoutingKeepouts, omitted from STEP/print; first 4 mm casing connection excluded",
+    "free_route_keepout_distances_mm": {
+      "Body": 1.349999999999995,
+      "Body001": 71.11878625535465,
+      "BlowerFan": 2.6305902103501357,
+      "FanCover": 7.503398680466962,
+      "FanImpeller": 11.195836633982982,
+      "FanHub": 23.630590210350135,
+      "FanBoardHeader": 4.0,
+      "Radiator": 72.0,
+      "RamEnvelope": 77.35,
+      "WifiEnvelope": 7.9024865872713885,
+      "WifiSocket": 9.45124218810461,
+      "WifiStandoff": 23.523894725075515,
+      "SsdEnvelope": 148.63844129554525,
+      "SsdSocket": 147.02904866962186,
+      "SsdStandoff": 168.26797430677738,
+      "UsbDaughterboard": 61.36555363559064,
+      "AudioDaughterboard": 74.66474913169068,
+      "DaughterUsbSocket": 71.35,
+      "DaughterAudioJack": 92.05073617961484,
+      "MainPort0": 167.69473009012538,
+      "MainPort1": 168.78987676990585,
+      "MainPort2": 167.35,
+      "MainPort3": 167.35,
+      "MainAudioJack": 171.29360875233266,
+      "DcJack": 180.82511578870896,
+      "SsdRetainingScrew": 168.21428575108172,
+      "WifiRetainingScrew": 23.598546768109635,
+      "BaseLeft": 36.97641583165591,
+      "BaseRight": 4.778140457036024,
+      "LidLeft": 38.59922359499621,
+      "LidRight": 13.35,
+      "IoPanel": 183.35,
+      "DcInternalCradle": 178.64978309530633,
+      "DetachableFoot0": 200.27816770526607,
+      "DetachableFoot1": 203.49621427377173,
+      "DetachableFoot2": 118.8304536695474,
+      "DetachableFoot3": 129.73393508102873,
+      "DcJackStrap": 181.90211904009493,
+      "CaseTop0MetalInsert": 204.78581964368698,
+      "CaseFoot0MetalInsert": 204.73501998681215,
+      "CaseTop1MetalInsert": 208.00671453300353,
+      "CaseFoot1MetalInsert": 207.95662668144186,
+      "CaseTop2MetalInsert": 123.20276506822292,
+      "CaseFoot2MetalInsert": 123.11933031721061,
+      "CaseTop3MetalInsert": 134.13220007940555,
+      "CaseFoot3MetalInsert": 134.05484832313002,
+      "MeasuredBoardMount0MetalInsert": 185.77542386141306,
+      "MeasuredBoardMount1MetalInsert": 179.2027882869116,
+      "MeasuredBoardMount2MetalInsert": 130.70214972421655,
+      "MeasuredBoardMount3MetalInsert": 126.21384642740972,
+      "MeasuredBoardMount4MetalInsert": 6.009437284903157,
+      "CornerNotchSupportMetalInsert": 176.7861356134141,
+      "EstimatedFanMount0MetalInsert": 76.02096828546928,
+      "EstimatedFanMount1MetalInsert": 12.060469444165447,
+      "SsdMount2230MetalInsert": 164.858131904553,
+      "SsdMount2242MetalInsert": 168.93460787123024,
+      "SsdMount2260MetalInsert": 176.34771698410583,
+      "SsdMount2280MetalInsert": 186.2139677760197,
+      "WifiMountMetalInsert": 24.591163936318825,
+      "EstimatedUsbMount0MetalInsert": 69.95834527225402,
+      "EstimatedUsbMount1MetalInsert": 64.37850732450441,
+      "EstimatedAudioMount0MetalInsert": 78.62773126492412,
+      "EstimatedAudioMount1MetalInsert": 95.74331729898881,
+      "DcJackCradle0MetalInsert": 191.68105811899514,
+      "DcJackCradle1MetalInsert": 186.25463223369476,
+      "DcPanelLug0MetalInsert": 194.3225876336363,
+      "BaseClamp0MetalInsert": 106.21582689432842,
+      "BaseClamp1MetalInsert": 108.36940686912259,
+      "LidClamp0MetalInsert": 106.53184067765899,
+      "LidClamp1MetalInsert": 108.68903826901193,
+      "IoPanelMount0MetalInsert": 201.36729908213266,
+      "IoPanelMount1MetalInsert": 201.49030499948827,
+      "IoPanelMount2MetalInsert": 188.53037756772574,
+      "IoPanelMount3MetalInsert": 188.65848485474888
+    },
+    "connection_exceptions": "Physical lead and mating plug excluded from free-route keep-out checks",
+    "physical_gate": "Verify OEM lead length, actual header position/pinout, slack and strain relief before powered use"
+  },
+  "mainboard_ports": {
+    "status": "MID-MOUNT references, above and below PCB; vertical offsets and internals provisional",
+    "pcb_z_mm": [
+      -1.0,
+      0
+    ],
+    "connector_pcb_relief_clearance_mm": 0.15,
+    "panel_padding_mm": 0.75,
+    "z_bounds_mm": {
+      "MainPort0": [
+        -4.0,
+        10.0
+      ],
+      "MainPort1": [
+        -3.5,
+        3.5
+      ],
+      "MainPort2": [
+        -2.5,
+        3.5
+      ],
+      "MainPort3": [
+        -3.5,
+        3.5
+      ],
+      "MainAudioJack": [
+        -3.5,
+        2.5000000000000027
+      ]
+    },
+    "minimum_floor_gap_mm": 4.0,
+    "approach_clear_of_plastic": true,
+    "scope": "Preserve measured board; only estimated connector bodies relieved for its passage"
+  },
+  "fan_reference": {
+    "status": "Photo-informed OEM hardware reference, NOT printable or dimensionally verified",
+    "photo_sources": [
+      "IMGS_OG/measurments.jpg",
+      "IMGS_OG/open.jpg",
+      "IMGS_Meas/open.jpg"
+    ],
+    "objects": [
+      "BlowerFan",
+      "FanCover",
+      "FanImpeller",
+      "FanHub"
+    ],
+    "representative_blade_count": 48,
+    "mount_centres_mm": [
+      [
+        255.0,
+        35.0
+      ],
+      [
+        190.0,
+        87.0
+      ]
+    ],
+    "rotor_stationary_clearances_mm": {
+      "impeller_to_housing": 0.29999999999999993,
+      "impeller_to_cover": 1.1999999999999993,
+      "hub_to_cover": 10.03194896318754
+    },
+    "outlet_front_y_mm": 24,
+    "radiator_gap_mm": 2,
+    "seal_status": "OEM seal required across the provisional outlet gap; not modelled or verified",
+    "physical_gate": "Measure two mounting ears, outlet/height and intake; unpowered cold-fit first"
+  },
+  "printed_material": "Black ABS; CAD accent colours are identification only",
+  "insert_dimensions_status": "PROVISIONAL: match supplier thread size, knurled OD, length and recommended bore",
+  "metal_heat_set_inserts": {
+    "M2_count": 24,
+    "M3_count": 12,
+    "intended_knurl_interference_mm3": {
+      "CaseTop0MetalInsert": 11.058406140636045,
+      "CaseFoot0MetalInsert": 11.058406140636038,
+      "CaseTop1MetalInsert": 11.05840614063603,
+      "CaseFoot1MetalInsert": 11.058406140636045,
+      "CaseTop2MetalInsert": 11.05840614063623,
+      "CaseFoot2MetalInsert": 11.05840614063623,
+      "CaseTop3MetalInsert": 11.058406140636215,
+      "CaseFoot3MetalInsert": 11.058406140636215,
+      "MeasuredBoardMount0MetalInsert": 2.9216811678385,
+      "MeasuredBoardMount1MetalInsert": 2.9216811678385035,
+      "MeasuredBoardMount2MetalInsert": 2.9216811678385035,
+      "MeasuredBoardMount3MetalInsert": 2.9216811678385035,
+      "MeasuredBoardMount4MetalInsert": 2.921681167838548,
+      "CornerNotchSupportMetalInsert": 2.921681167838468,
+      "EstimatedFanMount0MetalInsert": 2.9216811678385533,
+      "EstimatedFanMount1MetalInsert": 2.921681167838548,
+      "SsdMount2230MetalInsert": 2.9216811678384715,
+      "SsdMount2242MetalInsert": 2.9216811678384715,
+      "SsdMount2260MetalInsert": 2.9216811678384715,
+      "SsdMount2280MetalInsert": 2.9216811678384715,
+      "WifiMountMetalInsert": 2.9216811678385444,
+      "EstimatedUsbMount0MetalInsert": 2.9216811678384715,
+      "EstimatedUsbMount1MetalInsert": 2.9216811678384786,
+      "EstimatedAudioMount0MetalInsert": 2.921681167838436,
+      "EstimatedAudioMount1MetalInsert": 2.921681167838436,
+      "DcJackCradle0MetalInsert": 2.921681167838507,
+      "DcJackCradle1MetalInsert": 2.921681167838507,
+      "DcPanelLug0MetalInsert": 2.921681167838509,
+      "BaseClamp0MetalInsert": 11.058406140636038,
+      "BaseClamp1MetalInsert": 11.058406140636038,
+      "LidClamp0MetalInsert": 11.058406140636059,
+      "LidClamp1MetalInsert": 11.058406140636045,
+      "IoPanelMount0MetalInsert": 2.9216811678385106,
+      "IoPanelMount1MetalInsert": 2.9216811678385106,
+      "IoPanelMount2MetalInsert": 2.921681167838468,
+      "IoPanelMount3MetalInsert": 2.921681167838466
+    },
+    "nominal_screw_checks": {
+      "Horizontal seam clamps": {
+        "screw_length_mm": 12,
+        "grip_before_insert_mm": 6.25,
+        "nominal_insert_engagement_mm": 4,
+        "blind_tip_clearance_mm": 1.25
+      },
+      "LidScrewLength": {
+        "screw_length_mm": 8,
+        "grip_before_insert_mm": 3,
+        "nominal_insert_engagement_mm": 4,
+        "blind_tip_clearance_mm": 2
+      },
+      "FootScrewLength": {
+        "screw_length_mm": 10,
+        "grip_before_insert_mm": 4.5,
+        "nominal_insert_engagement_mm": 4,
+        "blind_tip_clearance_mm": 1.5
+      },
+      "BoardScrewLength": {
+        "screw_length_mm": 5,
+        "grip_before_insert_mm": 1.5,
+        "nominal_insert_engagement_mm": 3,
+        "blind_tip_clearance_mm": 1.5
+      },
+      "Fan": {
+        "screw_length_mm": 5,
+        "grip_before_insert_mm": 2,
+        "nominal_insert_engagement_mm": 3,
+        "blind_tip_clearance_mm": 2
+      },
+      "SSD": {
+        "screw_length_mm": 5,
+        "grip_before_insert_mm": 1.6,
+        "nominal_insert_engagement_mm": 3,
+        "blind_tip_clearance_mm": 1.6
+      },
+      "Daughterboard": {
+        "screw_length_mm": 5,
+        "grip_before_insert_mm": 1.6,
+        "nominal_insert_engagement_mm": 3,
+        "blind_tip_clearance_mm": 1.6
+      },
+      "DC strap": {
+        "screw_length_mm": 5,
+        "grip_before_insert_mm": 2,
+        "nominal_insert_engagement_mm": 3,
+        "blind_tip_clearance_mm": 2
+      },
+      "DC panel mount": {
+        "screw_length_mm": 8,
+        "grip_before_insert_mm": 5,
+        "nominal_insert_engagement_mm": 3,
+        "blind_tip_clearance_mm": 2
+      },
+      "RJ45 OFF-BOARD lid": {
+        "screw_length_mm": 5,
+        "grip_before_insert_mm": 2,
+        "nominal_insert_engagement_mm": 3,
+        "blind_tip_clearance_mm": 2
+      },
+      "RJ45 OFF-BOARD catch plate": {
+        "screw_length_mm": 5,
+        "grip_before_insert_mm": 2,
+        "nominal_insert_engagement_mm": 3,
+        "blind_tip_clearance_mm": 2
+      },
+      "Wi-Fi case-supported riser": {
+        "screw_length_mm": 4,
+        "grip_before_insert_mm": 1,
+        "nominal_thread_engagement_mm": 3,
+        "blind_tip_clearance_mm": 1,
+        "status": "Purchased riser on case-floor anchor, stock and physical fit unverified"
+      },
+      "IO panel": {
+        "screw_length_mm": 8,
+        "grip_before_insert_mm": 5,
+        "nominal_insert_engagement_mm": 3
+      }
+    }
+  },
+  "heat_pipe_to_printed_parts_clearances_mm": {
+    "01 Base left": 9.00000000000254,
+    "02 Base right": 4.2712886934745775,
+    "03 Lid left (hidden to show interior)": 12.999999999995813,
+    "04 Lid right (hidden to show interior)": 11.997145093484283,
+    "05 Replaceable I-O panel - ESTIMATED openings": 38.35534128022123,
+    "15 INTERNAL charging cradle, panel screw + locating key; NOT RJ45": 25.141272870898245,
+    "Foot 1 (print four identical)": 58.4406154231632,
+    "Foot 2 (print four identical)": 160.20663377290376,
+    "Foot 3 (print four identical)": 28.119576786033107,
+    "Foot 4 (print four identical)": 195.45949128685356,
+    "DC jack retaining strap - ESTIMATED": 29.44528060363909
+  },
+  "minimum_heat_pipe_to_plastic_clearance_mm": 4.2712886934745775,
+  "foot_screw_head_to_desk_clearance_mm": 0.5,
+  "printer": {
+    "model": "Bambu Lab P2S",
+    "build_volume_xyz_mm": [
+      256,
+      256,
+      256
+    ]
+  },
+  "seam_clamp_to_heat_pipe_xy_clearances_mm": {
+    "BaseClamp0HeadBoss": 12.773104240484134,
+    "BaseClamp0InsertBoss": 10.121059737559055,
+    "BaseClamp1HeadBoss": 157.38989663362958,
+    "BaseClamp1InsertBoss": 158.97875251662964,
+    "LidClamp0HeadBoss": 12.773104240484134,
+    "LidClamp0InsertBoss": 10.121059737559055,
+    "LidClamp1HeadBoss": 157.38989663362958,
+    "LidClamp1InsertBoss": 158.97875251662964
+  },
+  "seam_fastener_to_electronics_clearances_mm": {
+    "BaseClamp0ScrewEnvelope": 15.541815501424702,
+    "BaseClamp0HeadEnvelope": 17.3549462867496,
+    "BaseClamp0DriverAccess": 9.880984919163893e-15,
+    "BaseClamp1ScrewEnvelope": 84.80180685486187,
+    "BaseClamp1HeadEnvelope": 83.29044317427463,
+    "BaseClamp1DriverAccess": 81.66284614261795,
+    "LidClamp0ScrewEnvelope": 17.34381384784444,
+    "LidClamp0HeadEnvelope": 19.79291691194867,
+    "LidClamp0DriverAccess": 10.999999999999991,
+    "LidClamp1ScrewEnvelope": 85.87849760371807,
+    "LidClamp1HeadEnvelope": 84.36727383491537,
+    "LidClamp1DriverAccess": 82.36493415279631
+  },
+  "seam": {
+    "floor_lid": "45-degree scarf lap",
+    "walls_lip": "half-thickness lap",
+    "horizontal_screws": 4,
+    "coupon": [
+      "06-seam-coupon-left.3mf",
+      "06-seam-coupon-right.3mf"
+    ],
+    "lid_coupon": [
+      "12-lid-seam-coupon-left.3mf",
+      "12-lid-seam-coupon-right.3mf"
+    ],
+    "lid_coupon_solid_volume_mm3": 3309.429257061857,
+    "maximum_print_layer_height_mm": 0.2,
+    "independent_layer_step_relief_x_mm": 0.4,
+    "nominal_sloped_gap_x_mm": 0.65,
+    "remaining_gap_after_layer_envelopes_x_mm": 0.25,
+    "physical_fit_status": "UNVERIFIED: print and assemble ABS base and lid seam coupons first"
+  },
+  "alignment_skeleton": {
+    "pins": [
+      {
+        "x": 2.9999999999999982,
+        "y": 39.80000000000001,
+        "hole_diameter": 3.0,
+        "pin_diameter": 2.6
+      },
+      {
+        "x": 9.999999999999996,
+        "y": 39.80000000000001,
+        "hole_diameter": 2.5,
+        "pin_diameter": 2.1
+      },
+      {
+        "x": 92.46000000000046,
+        "y": 3.3099999999999454,
+        "hole_diameter": 3.0,
+        "pin_diameter": 2.6
+      },
+      {
+        "x": 99.46000000000039,
+        "y": 3.3099999999999454,
+        "hole_diameter": 2.5,
+        "pin_diameter": 2.1
+      },
+      {
+        "x": 182.72999999999996,
+        "y": 119.71835030889156,
+        "hole_diameter": 4.0,
+        "pin_diameter": 3.6
+      }
+    ],
+    "pin_diametral_clearance_mm": 0.4,
+    "volume_mm3": 3365.433168887242,
+    "estimated_solid_pla_mass_g": 4.17313712942018,
+    "material_reduction_vs_solid_template_percent": 81.83708103081725,
+    "motherboard_interference_mm3": 0.0
+  },
+  "printable_solids_valid": true,
+  "exports": [
+    {
+      "file": "01-base-left.stl",
+      "3mf_file": "01-base-left.3mf",
+      "triangles": 11286,
+      "size_mm": [
+        152.0,
+        242.0,
+        29.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "02-base-right.stl",
+      "3mf_file": "02-base-right.3mf",
+      "triangles": 11268,
+      "size_mm": [
+        145.75,
+        242.0,
+        29.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "03-lid-left.stl",
+      "3mf_file": "03-lid-left.3mf",
+      "triangles": 1392,
+      "size_mm": [
+        149.0,
+        242.0,
+        11.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "04-lid-right.stl",
+      "3mf_file": "04-lid-right.3mf",
+      "triangles": 2472,
+      "size_mm": [
+        145.75,
+        242.0,
+        11.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "05-io-panel-ESTIMATED.stl",
+      "3mf_file": "05-io-panel-ESTIMATED.3mf",
+      "triangles": 3900,
+      "size_mm": [
+        26.0,
+        127.0,
+        5.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "06-seam-coupon-left.stl",
+      "3mf_file": "06-seam-coupon-left.3mf",
+      "triangles": 316,
+      "size_mm": [
+        20.0,
+        24.0,
+        19.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "06-seam-coupon-right.stl",
+      "3mf_file": "06-seam-coupon-right.3mf",
+      "triangles": 574,
+      "size_mm": [
+        15.75,
+        24.0,
+        19.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "07-fastener-test.stl",
+      "3mf_file": "07-fastener-test.3mf",
+      "triangles": 7636,
+      "size_mm": [
+        66.0,
+        36.0,
+        10.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "08-foot-print-four.stl",
+      "3mf_file": "08-foot-print-four.3mf",
+      "triangles": 756,
+      "size_mm": [
+        13.99129867553711,
+        13.995649337768555,
+        8.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "09-measured-board-fit-template.stl",
+      "3mf_file": "09-measured-board-fit-template.3mf",
+      "triangles": 3004,
+      "size_mm": [
+        210.10000610351562,
+        135.0,
+        1.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "10-dc-jack-strap-ESTIMATED.stl",
+      "3mf_file": "10-dc-jack-strap-ESTIMATED.3mf",
+      "triangles": 532,
+      "size_mm": [
+        12.0,
+        18.450000762939453,
+        2.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "15-dc-internal-cradle-ESTIMATED.stl",
+      "3mf_file": "15-dc-internal-cradle-ESTIMATED.3mf",
+      "triangles": 2096,
+      "size_mm": [
+        17.200000762939453,
+        18.450000762939453,
+        12.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "16-dc-frame-fit-coupon.stl",
+      "3mf_file": "16-dc-frame-fit-coupon.3mf",
+      "triangles": 936,
+      "size_mm": [
+        17.0,
+        18.450000762939453,
+        29.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "17-rj45-OFF-BOARD-guide-PROTOTYPE.stl",
+      "3mf_file": "17-rj45-OFF-BOARD-guide-PROTOTYPE.3mf",
+      "triangles": 2100,
+      "size_mm": [
+        18.0,
+        29.5,
+        13.300000190734863
+      ],
+      "watertight": true
+    },
+    {
+      "file": "18-rj45-OFF-BOARD-lid-PROTOTYPE.stl",
+      "3mf_file": "18-rj45-OFF-BOARD-lid-PROTOTYPE.3mf",
+      "triangles": 544,
+      "size_mm": [
+        18.0,
+        29.5,
+        2.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "20-rj45-OFF-BOARD-catch-plate-PROTOTYPE.stl",
+      "3mf_file": "20-rj45-OFF-BOARD-catch-plate-PROTOTYPE.3mf",
+      "triangles": 560,
+      "size_mm": [
+        8.0,
+        29.5,
+        5.199999809265137
+      ],
+      "watertight": true
+    },
+    {
+      "file": "19-ssd-retention-fit-coupon.stl",
+      "3mf_file": "19-ssd-retention-fit-coupon.3mf",
+      "triangles": 3092,
+      "size_mm": [
+        28.700000762939453,
+        85.5999984741211,
+        15.5
+      ],
+      "watertight": true
+    },
+    {
+      "file": "21-wifi-retention-fit-coupon.stl",
+      "3mf_file": "21-wifi-retention-fit-coupon.3mf",
+      "triangles": 768,
+      "size_mm": [
+        16.0,
+        16.0,
+        9.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "22-corner-support-fit-coupon.stl",
+      "3mf_file": "22-corner-support-fit-coupon.3mf",
+      "triangles": 768,
+      "size_mm": [
+        8.0,
+        10.0,
+        10.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "23-fan-alignment-skeleton.stl",
+      "3mf_file": "23-fan-alignment-skeleton.3mf",
+      "triangles": 1656,
+      "size_mm": [
+        79.19999694824219,
+        78.15306854248047,
+        11.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "24-usb-daughterboard-alignment-skeleton.stl",
+      "3mf_file": "24-usb-daughterboard-alignment-skeleton.3mf",
+      "triangles": 1156,
+      "size_mm": [
+        26.200000762939453,
+        68.19999694824219,
+        11.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "25-audio-daughterboard-alignment-skeleton.stl",
+      "3mf_file": "25-audio-daughterboard-alignment-skeleton.3mf",
+      "triangles": 1156,
+      "size_mm": [
+        24.200000762939453,
+        42.20000076293945,
+        11.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "11-motherboard-alignment-skeleton.stl",
+      "3mf_file": "11-motherboard-alignment-skeleton.3mf",
+      "triangles": 7324,
+      "size_mm": [
+        216.10000610351562,
+        141.0,
+        8.600000381469727
+      ],
+      "watertight": true
+    },
+    {
+      "file": "12-lid-seam-coupon-left.stl",
+      "3mf_file": "12-lid-seam-coupon-left.3mf",
+      "triangles": 318,
+      "size_mm": [
+        17.0,
+        24.0,
+        11.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "12-lid-seam-coupon-right.stl",
+      "3mf_file": "12-lid-seam-coupon-right.3mf",
+      "triangles": 574,
+      "size_mm": [
+        15.75,
+        24.0,
+        11.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "13-dc-jack-fit-coupon.stl",
+      "3mf_file": "13-dc-jack-fit-coupon.3mf",
+      "triangles": 2044,
+      "size_mm": [
+        26.0,
+        17.850000381469727,
+        5.0
+      ],
+      "watertight": true
+    },
+    {
+      "file": "14-ssd-guide-fit-coupon.stl",
+      "3mf_file": "14-ssd-guide-fit-coupon.3mf",
+      "triangles": 44,
+      "size_mm": [
+        28.700000762939453,
+        12.0,
+        15.5
+      ],
+      "watertight": true
+    }
+  ]
+}

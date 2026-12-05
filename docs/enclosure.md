@@ -1,6 +1,15 @@
 # Acer homelab enclosure
 
-**Current revision: v20.** See [photo-registered Wi-Fi and case-supported retention](wifi-retention-v20.md). Wi-Fi still points toward the heat pipe, but its estimated absolute position now follows the registered photo. A low floor anchor and purchased M2 riser replace the floating OEM support assumption. Coupon 21 is now a detached Wi-Fi tail fastener test, not the removed secondary SSD fixture. Real socket/seat, antenna routing and omitted OEM structures remain unmeasured. Only the main OEM SSD socket has 2230/2242/2260/2280 mounting; no second SSD bay, adapter compatibility or 22110 support is claimed.
+**Current revision: v22.** The [support and skeleton contract](supports-and-fixtures-v22.md)
+adds a stationary fan-casing rest, far-edge daughterboard rails and separate
+fan/USB/audio skeletons 23-25. They check estimated patterns with clearance
+bores, not forced pins. The [SSD-side corner support](corner-support-v21.md)
+retains the half-hole standoff and detached coupon 22. Its seat matches
+the five existing board mounts; the measured PCB and all hardware remain unchanged.
+The [v20 Wi-Fi placement and support](wifi-retention-v20.md) remain applicable.
+Coupon 21 is a Wi-Fi tail test, not a second SSD bay. Real socket/seat, antenna
+routing, component-free washer land and omitted OEM structures still need
+measurement. Only the main OEM SSD socket supports 2230/2242/2260/2280 mounting.
 
 The [serviceable off-board RJ45 prototype](rj45-serviceable-v17.md), [photo-corrected SSD datum](ssd-placement-v16.md), and [internal charging cradle](three-rounds-v14.md) remain applicable. V15's assumed 80 mm photo card, v13's external charging pod and v18's secondary SSD bay are superseded. The detailed v12 geometry and hardware quantities below are historical baseline guidance where not superseded; use v20's Wi-Fi stack and v19's main SSD mounting. Black ABS and purchased metal inserts/risers are intended; estimates are not exact replicas.
 

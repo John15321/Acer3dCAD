@@ -1,0 +1,70 @@
+{
+  "source": "IMGS_OG/open.jpg",
+  "source_sha256": "fc0bc2960b3ab57faf10977767d9d81d77e9736a023e528154db48049c581996",
+  "image_transform": "Rotate original 90 degrees clockwise, then thumbnail to 2000 x 1500 pixels",
+  "landmarks": [
+    {
+      "world_xy_mm": [
+        3,
+        39.8
+      ],
+      "oriented_photo_xy_px": [
+        207,
+        963
+      ]
+    },
+    {
+      "world_xy_mm": [
+        92.46,
+        3.31
+      ],
+      "oriented_photo_xy_px": [
+        615,
+        1127
+      ]
+    },
+    {
+      "world_xy_mm": [
+        182.73,
+        119.71835030889156
+      ],
+      "oriented_photo_xy_px": [
+        1024,
+        610
+      ]
+    }
+  ],
+  "observed_oriented_photo_px": {
+    "socket_mouth_centre": [
+      924,
+      634
+    ],
+    "card_tail_screw_centre": [
+      923,
+      762
+    ]
+  },
+  "observed_world_xy_mm": {
+    "socket_mouth_centre": [
+      160.74787519963166,
+      114.24872902890908
+    ],
+    "card_tail_screw_centre": [
+      160.4172935700617,
+      85.5094666733913
+    ]
+  },
+  "selected_nominal_xy_mm": {
+    "socket_mouth_centre": [
+      160.5,
+      114
+    ],
+    "card_tail_screw_centre": [
+      160.5,
+      85.5
+    ]
+  },
+  "method": "Manual photo observations and three-hole affine registration; measured PCB unchanged",
+  "limitations": "Perspective and manual landmarks are approximate. 2.5 mm regression bound is NOT a fabrication tolerance. Card dimensions, 1.5 mm insertion and seat height remain provisional.",
+  "privacy": "Entire card label area masked before publishing cropped comparison"
+}

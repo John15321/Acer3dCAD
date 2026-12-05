@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "cad"))
 from gui_state import read_gui_state, set_appearance, write_gui_state
 
-OUTPUT = ROOT / "v20"
+OUTPUT = ROOT / "v22"
 SSD_LENGTHS = (30, 42, 60, 80)
 MAIN_PORTS = (("Ethernet", "Ethernet"), ("Usb1", "USB A"),
               ("Hdmi", "HDMI"), ("Usb2", "USB A second"))
@@ -42,10 +42,36 @@ def heat_set_melt_band(metal):
     return outer.cut(inner)
 
 
+def support_hull_margin(points, point):
+    def cross(a, b, c):
+        return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+
+    points = sorted(set(points))
+    lower, upper = [], []
+    for sequence, chain in ((points, lower), (reversed(points), upper)):
+        for candidate in sequence:
+            while len(chain) > 1 and cross(chain[-2], chain[-1], candidate) <= 0:
+                chain.pop()
+            chain.append(candidate)
+    hull = lower[:-1] + upper[:-1]
+    if len(hull) < 3:
+        raise ValueError("Support contact must span an area")
+    return min(cross(a, b, (point.x, point.y)) / math.hypot(b[0] - a[0], b[1] - a[1])
+               for a, b in zip(hull, hull[1:] + hull[:1]))
+
+
 def build():
     OUTPUT.mkdir(exist_ok=True)
     (OUTPUT / "print").mkdir(exist_ok=True)
     config = json.loads((ROOT / "cad/parameters.json").read_text())
+    if not (0 < config["FanRestRadius"] <= config["BoardBossRadius"]
+            and config["DaughterSeatWidth"] >= 1.5
+            and config["DaughterSeatInset"] > 0
+            and config["DaughterSeatWidth"] + config["DaughterSeatInset"] < 6
+            and config["ComponentSkeletonRailWidth"] >= 2.4
+            and config["ComponentSkeletonThickness"] >= 1.6
+            and config["ComponentSkeletonClearance"] > 0):
+        raise ValueError("Component seats and skeletons need positive clearance and printable bearing walls")
     if not (0 < config["FanCableRadius"] + config["FanCableClearance"] < config["FanCableBendRadius"]
             and config["FanCableZ"] > config["FanCableRadius"] + config["FanCableClearance"]):
         raise ValueError("Fan lead needs positive routing clearance and a larger bend radius")
@@ -105,15 +131,17 @@ def build():
             raise ValueError(f"M{size} insert needs thread diameter < bore < outside diameter")
         if radius * 2 < outer + 2 * config["InsertMinimumWall"] - 1e-5:
             raise ValueError(f"M{size} insert boss has insufficient radial wall")
+    if config["CornerSupportRadius"] * 2 < config["InsertM2OuterDiameter"] + 2 * config["InsertMinimumWall"] - 1e-5:
+        raise ValueError("Corner support must retain the M2 insert's minimum radial wall")
     for thickness, size in (("SeamReceiverLength", 3), ("IoPanelBossDepth", 2)):
         if config[thickness] < (config[f"InsertM{size}Length"] + config["InsertDepthAllowance"]
                                 + config["InsertMinimumWall"] - 1e-5):
             raise ValueError(f"{thickness} needs more material behind the insert pocket")
     previous = OUTPUT / "acer-homelab.FCStd"
-    gui_reference = previous if previous.exists() else ROOT / "v19/acer-homelab.FCStd"
+    gui_reference = previous if previous.exists() else ROOT / "v21/acer-homelab.FCStd"
     gui_state = read_gui_state(gui_reference if gui_reference.exists() else ROOT / "v4/v4.FCStd")
     doc = App.openDocument(str(ROOT / "v4/v4.FCStd"))
-    doc.Label = "Acer homelab v20 - photo-registered Wi-Fi and case-supported retention"
+    doc.Label = "Acer homelab v22 - stable component seats and alignment skeletons"
     original_roots = list(doc.RootObjects)
     board = doc.getObject("Body")
     pipe = doc.getObject("Body001")
@@ -128,6 +156,19 @@ def build():
     config["WifiAnchorZ"] = wifi_anchor_z
     config["WifiCardY"] = config["WifiY"] + config["WifiInsertionDepth"] - config["WifiLength"]
     config["WifiMountY"] = config["WifiCardY"] + config["WifiMountEndInset"]
+    source_face = max((f for f in doc.Pad.Shape.Faces if f.BoundBox.ZLength < 1e-5), key=lambda f: f.Area)
+    corner_notches = [
+        edge.Curve for edge in source_face.OuterWire.Edges
+        if isinstance(edge.Curve, Part.Circle)
+        and abs(edge.LastParameter - edge.FirstParameter - math.pi) < 1e-6
+        and abs(edge.Curve.Center.y) < 1e-6
+        and edge.Curve.Center.x < config["SsdX"]
+    ]
+    if len(corner_notches) != 1:
+        raise RuntimeError("Expected one measured SSD-side corner semicircle, not an inferred photo hole")
+    corner_notch = corner_notches[0]
+    config.update(CornerNotchX=corner_notch.Center.x, CornerNotchY=board_height - corner_notch.Center.y,
+                  CornerNotchRadius=corner_notch.Radius)
     if (config["SsdY"] + config["SsdBayLength"] - config["SsdMountEndInset"]
             + config["BoardBossRadius"] >= config["CaseY"] + config["CaseWidth"] - config["Wall"]):
         raise ValueError("The longest SSD anchor must fit inside the unchanged rear wall")
@@ -342,11 +383,25 @@ def build():
 
     for i, (x, y, diameter) in enumerate(board_mounts):
         support(f"MeasuredBoardMount{i}", x, y, p("BoardSupportZ"), p("BoardBossRadius"))
+    support("CornerNotchSupport", p("CornerNotchX"), p("CornerNotchY"),
+            p("BoardSupportZ"), p("CornerSupportRadius"))
+    doc.CornerNotchSupport.addProperty("App::PropertyLink", "MeasuredSource", "Documentation")
+    doc.CornerNotchSupport.MeasuredSource = doc.Pad
+    doc.CornerNotchSupport.addProperty("App::PropertyString", "MountingNote", "Documentation")
+    doc.CornerNotchSupport.MountingNote = (
+        "Support below the measured open semicircle, not a new PCB hole. Same seat height as the five "
+        "closed-hole supports. Use only a measured insulating washer spanning the notch and compatible M2 screw "
+        "after detached dummy testing; no PCB drilling, no lateral pin or claimed positive lateral capture.")
 
     fan_tabs = [(p("FanX") + f" + {p(f'FanMount{i}OffsetX')}",
                  p("FanY") + f" + {p(f'FanMount{i}OffsetY')}") for i in range(2)]
     for i, (x, y) in enumerate(fan_tabs):
         support(f"EstimatedFanMount{i}", x, y, 0, p("BoardBossRadius"))
+    fan_rest_x = p("FanX") + " + " + p("FanRestOffsetX")
+    fan_rest_y = p("FanY") + " + " + p("FanRestOffsetY")
+    fan_rest = cylinder("FanCasingRest", fan_rest_x, fan_rest_y, floor_top + " - 0.1 mm",
+                        p("FanRestRadius"), "-(" + floor_top + ") + 0.1 mm")
+    additions.append(fan_rest)
     def ssd_mounting_bay(prefix):
         x, y, seat, anchor = (p(prefix + suffix) for suffix in ("X", "Y", "SeatZ", "AnchorZ"))
         for length in SSD_LENGTHS:
@@ -378,6 +433,16 @@ def build():
     for i, dy in enumerate((4, 31)):
         support(f"EstimatedAudioMount{i}", p("AudioBoardX") + " + 4 mm",
                 p("AudioBoardY") + f" + {dy} mm", 0, p("BoardBossRadius"))
+    daughter_seats = {}
+    for prefix, width, length, inset in (("Usb", 19, 61, 5), ("Audio", 17, 35, 4)):
+        rail = box(prefix + "FarEdgeSeat",
+                   p(prefix + "BoardX") + f" + {width} mm - " + p("DaughterSeatInset")
+                   + " - " + p("DaughterSeatWidth"),
+                   p(prefix + "BoardY") + f" + {inset} mm", floor_top + " - 0.1 mm",
+                   p("DaughterSeatWidth"), length - 2 * inset,
+                   "-(" + floor_top + ") + 0.1 mm")
+        additions.append(rail)
+        daughter_seats[prefix] = rail
     for i, x in enumerate((p("RadiatorX") + " + 1 mm",
                             p("RadiatorX") + " + " + p("RadiatorLength") + " - 4 mm")):
         additions.append(box(f"RadiatorSupport{i}", x,
@@ -706,9 +771,9 @@ def build():
     fan_front = p("RadiatorY") + " + " + p("RadiatorDepth") + " + " + p("FanOutletGap")
     cover_z = p("FanHeight") + " - " + p("FanCoverThickness")
 
-    def fan_outline(name, z, height, inset=0, open_outlet=False):
+    def fan_outline(name, z, height, inset=0, open_outlet=False, front_offset=0):
         radius = p("FanRadius") + f" - ({expression(inset)})"
-        front = fan_front + (" - 0.1 mm" if open_outlet else "")
+        front = fan_front + f" - ({expression(front_offset)})" + (" - 0.1 mm" if open_outlet else "")
         rounded_back = cylinder(name + "Round", p("FanX"), p("FanY"), z, radius, height)
         rounded_back.Angle = 180
         return fuse(name, [
@@ -1103,6 +1168,92 @@ def build():
         "Use a loose 1 mm nonconductive notched dummy. No motherboard, socket registration or insertion-angle test. "
         "Do not stack the duplicate coupon inside the case or insert it beneath real hardware.")
     wifi_retention_sample.Visibility = False
+    corner_region = box("CornerSupportCouponRegion", p("CornerNotchX") + " - 4 mm",
+                        p("CornerNotchY") + " - 5 mm", p("FloorZ"),
+                        8, 10, p("BoardSupportZ") + " - " + p("FloorZ"))
+    corner_sample = finish(boolean("Common", "CornerSupportFitCoupon", base_left, corner_region),
+                           coupons, "22 SSD-side CORNER support coupon: detached dummy only", BLUE)
+    corner_sample.addProperty("App::PropertyLink", "InstalledParent", "Documentation")
+    corner_sample.InstalledParent = base_left
+    corner_sample.addProperty("App::PropertyString", "TestScope", "Documentation")
+    corner_sample.TestScope = (
+        "Exact 8 x 10 mm crop of the left-base support. DETACHED, unpowered 1 mm nonconductive edge-notch dummy "
+        "only; notch radius 1.6 mm at its edge. Measure insert, insulating washer and M2 screw before assembly. "
+        "Not an installed part, socket test or full motherboard fit approval. Do not stack under real hardware.")
+    corner_sample.Visibility = False
+    component_skeletons = []
+    component_rail = p("ComponentSkeletonRailWidth")
+    component_gap = p("ComponentSkeletonClearance")
+    component_height = p("ComponentSkeletonThickness")
+    component_offset = component_gap + " + " + component_rail
+
+    def component_skeleton(name, label, frame, seats, crossbars, centres):
+        bed_seats = []
+        for i, seat in enumerate(seats):
+            x, y = seat.Name + ".Placement.Base.x", seat.Name + ".Placement.Base.y"
+            if seat.TypeId == "Part::Cylinder":
+                foot = cylinder(f"{name}BedSeat{i}", x, y, p("FloorZ"),
+                                seat.Name + ".Radius", p("FloorThickness"))
+            else:
+                foot = box(f"{name}BedSeat{i}", x, y, p("FloorZ"),
+                           seat.Name + ".Length", seat.Name + ".Width", p("FloorThickness"))
+            bed_seats.append(foot)
+        holes = [cylinder(f"{name}Clearance{i}", x, y, p("FloorZ") + " - 0.1 mm",
+                          p("M2Clearance") + " / 2", "1 mm - " + p("FloorZ"))
+                 for i, (x, y) in enumerate(centres)]
+        fixture = finish(cut(name, fuse(name + "Blank", [frame, *seats, *bed_seats, *crossbars]), holes),
+                         coupons, label, GREEN)
+        fixture.ModelStatus = "PROVISIONAL estimated component pattern; detached unpowered dummy test only"
+        fixture.addProperty("App::PropertyString", "TestScope", "Documentation")
+        fixture.TestScope = (
+            "DETACHED open skeleton, floor down. Shared case seats and mounting centres, "
+            "through clearance bores instead of inserts or forced locating pins. "
+            "Nonconductive dummy preparation only until real holes and component-free underside land "
+            "are measured. No fan operation, populated clamp approval or stacking inside the case.")
+        fixture.Visibility = False
+        component_skeletons.append(fixture)
+        return fixture
+
+    fan_frame = cut("FanSkeletonPerimeter",
+                    fan_outline("FanSkeletonOuter", p("FloorZ"), component_height,
+                                "-(" + component_offset + ")", front_offset=component_offset),
+                    [fan_outline("FanSkeletonInner", p("FloorZ") + " - 0.1 mm",
+                                 component_height + " + 0.2 mm",
+                                 "-(" + component_gap + ")", front_offset=component_gap)])
+    fan_seats = [doc.EstimatedFanMount0, doc.EstimatedFanMount1, fan_rest]
+    fan_crossbars = [
+        box(f"FanSkeletonCrossbar{i}", p("FanX") + " - " + p("FanRadius") + " - (" + component_offset + ")",
+            y + " - " + component_rail + " / 2", p("FloorZ"),
+            "2 * (" + p("FanRadius") + " + " + component_offset + ")", component_rail, component_height)
+        for i, y in enumerate([fan_tabs[0][1], fan_tabs[1][1], fan_rest_y])
+    ]
+    component_skeleton("FanAlignmentSkeleton", "23 FAN alignment skeleton: two ears and stationary casing rest",
+                       fan_frame, fan_seats, fan_crossbars, fan_tabs)
+    for number, prefix, width, length, inset in ((24, "Usb", 19, 61, 5), (25, "Audio", 17, 35, 4)):
+        x, y = p(prefix + "BoardX"), p(prefix + "BoardY")
+        frame = cut(prefix + "SkeletonPerimeter",
+                    box(prefix + "SkeletonOuter", x + " - (" + component_offset + ")",
+                        y + " - (" + component_offset + ")", p("FloorZ"),
+                        f"{width} mm + 2 * ({component_offset})",
+                        f"{length} mm + 2 * ({component_offset})", component_height),
+                    [box(prefix + "SkeletonInner", x + " - " + component_gap, y + " - " + component_gap,
+                         p("FloorZ") + " - 0.1 mm", f"{width} mm + 2 * {component_gap}",
+                         f"{length} mm + 2 * {component_gap}", component_height + " + 0.2 mm")])
+        centres = [(x + " + 4 mm", y + f" + {dy} mm") for dy in (inset, length - inset)]
+        crossbars = [
+            box(f"{prefix}SkeletonCrossbar{i}", x + " - (" + component_offset + ")",
+                cy + " - " + component_rail + " / 2", p("FloorZ"),
+                f"{width} mm + 2 * ({component_offset})", component_rail, component_height)
+            for i, (_, cy) in enumerate(centres)
+        ]
+        component_skeleton(prefix + "AlignmentSkeleton", f"{number} {prefix.upper()} daughterboard alignment skeleton",
+                           frame, [doc.getObject(f"Estimated{prefix}Mount{i}") for i in range(2)]
+                           + [daughter_seats[prefix]], crossbars, centres)
+    for seat in (fan_rest, *daughter_seats.values()):
+        seat.addProperty("App::PropertyString", "BearingNote", "Documentation")
+        seat.BearingNote = (
+            "PROVISIONAL screwless underside seat. Verify stationary, component-free land and flat seating "
+            "before OEM cold fit; never set cooler preload or force electronics onto this support.")
     ssd_driver = cylinder(
         "SsdDriverAccess",
         p("SsdX") + " + " + p("SsdWidth") + " / 2",
@@ -1282,7 +1433,8 @@ def build():
 
     solids = [base_left, base_right, lid_left, lid_right, panel, dc_cradle, *feet, strap,
               coupon, sample_left, sample_right, *lid_samples, *extra_fit_samples,
-              dc_frame_sample, ssd_retention_sample, bench_guide, bench_lid, template, skeleton, *inserts.Group]
+              dc_frame_sample, ssd_retention_sample, corner_sample, *component_skeletons,
+              bench_guide, bench_lid, template, skeleton, *inserts.Group]
     errors = [(obj.Name, obj.getStatusString()) for obj in doc.Objects if "Invalid" in obj.State]
     if errors:
         raise RuntimeError(f"Recompute errors: {errors}")
@@ -1297,9 +1449,60 @@ def build():
 
     measured_board = global_shape(board)
     corrected_pipe = global_shape(pipe)
+    corner_probe = doc.CornerNotchSupport.Shape.copy()
+    corner_probe.translate(App.Vector(0, 0, 0.01))
+    corner_bearing = corner_probe.common(measured_board).Volume / 0.01
+    if corner_bearing <= 1:
+        raise RuntimeError("Corner support needs finite bearing below the measured board, not only notch clearance")
+    corner_clearances = {}
+    for obj in hardware_objects:
+        if obj is board:
+            continue
+        distance = doc.CornerNotchSupport.Shape.distToShape(global_shape(obj))[0]
+        if distance <= 0.1:
+            raise RuntimeError(f"Corner support lacks hardware clearance: {obj.Name}")
+        corner_clearances[obj.Name] = distance
     corrected_overlap = measured_board.common(corrected_pipe).Volume
     if corrected_overlap > 1e-5:
         raise RuntimeError(f"Heat pipe still penetrates board: {corrected_overlap} mm^3")
+    support_stability = {}
+    for key, seats, targets in (
+            ("fan", fan_seats, [fan, fan_cover, impeller, hub]),
+            ("usb", [doc.EstimatedUsbMount0, doc.EstimatedUsbMount1, daughter_seats["Usb"]],
+             [doc.UsbDaughterboard, doc.DaughterUsbSocket]),
+            ("audio", [doc.EstimatedAudioMount0, doc.EstimatedAudioMount1, daughter_seats["Audio"]],
+             [doc.AudioDaughterboard, doc.DaughterAudioJack])):
+        contact_points, bearings = [], {}
+        for seat in seats:
+            probe = seat.Shape.copy()
+            probe.translate(App.Vector(0, 0, 0.01))
+            contact = probe.common(targets[0].Shape)
+            bearings[seat.Name] = contact.Volume / 0.01
+            if bearings[seat.Name] < 5:
+                raise RuntimeError(f"Insufficient component bearing: {seat.Name}")
+            contact_points.extend((v.x, v.y) for v in contact.tessellate(0.01)[0])
+        margins = {}
+        for target in targets:
+            centre = sum((s.CenterOfMass * s.Volume for s in target.Shape.Solids), App.Vector()) / target.Shape.Volume
+            margins[target.Name] = support_hull_margin(contact_points, centre)
+            if margins[target.Name] <= 0.1:
+                raise RuntimeError(f"Component centroid outside useful bearing hull: {target.Name}")
+        new_seat = seats[-1]
+        clearances = {}
+        for target in hardware_objects:
+            target_shape = global_shape(target)
+            if new_seat.Shape.common(target_shape).Volume > 1e-5:
+                raise RuntimeError(f"New support penetrates hardware: {new_seat.Name}, {target.Name}")
+            if target is targets[0]:
+                continue
+            distance = new_seat.Shape.distToShape(target_shape)[0]
+            required = config["PipePlasticClearance"] if target is pipe else 0.1
+            if distance <= required:
+                raise RuntimeError(f"New support lacks clearance: {new_seat.Name}, {target.Name}: {distance}")
+            clearances[target.Name] = distance
+        support_stability[key] = {"bearing_mm2": bearings, "component_centroid_hull_margin_mm": margins,
+                                  "new_seat_clearances_mm": clearances,
+                                  "scope": "Geometric centroid indicators, not measured mass or connector-load ratings"}
     fan_clearances = {
         "impeller_to_housing": impeller.Shape.distToShape(fan.Shape)[0],
         "impeller_to_cover": impeller.Shape.distToShape(fan_cover.Shape)[0],
@@ -1531,6 +1734,10 @@ def build():
     export_mesh(bench_plate, "20-rj45-OFF-BOARD-catch-plate-PROTOTYPE.stl")
     export_mesh(ssd_retention_sample, "19-ssd-retention-fit-coupon.stl")
     export_mesh(wifi_retention_sample, "21-wifi-retention-fit-coupon.stl")
+    export_mesh(corner_sample, "22-corner-support-fit-coupon.stl")
+    for number, name, obj in zip((23, 24, 25), ("fan", "usb-daughterboard", "audio-daughterboard"),
+                               component_skeletons):
+        export_mesh(obj, f"{number}-{name}-alignment-skeleton.stl")
     export_mesh(skeleton, "11-motherboard-alignment-skeleton.stl")
     for side, obj in zip(("left", "right"), lid_samples):
         export_mesh(obj, f"12-lid-seam-coupon-{side}.stl", ((1, 0, 0), 180))
@@ -1577,6 +1784,23 @@ def build():
                   "nearDistance 1 farDistance 600 focalDistance 300 height 230 }")
         write_gui_state(OUTPUT / "motherboard-alignment-skeleton.FCStd", fixture_doc, gui_state, camera=camera)
     App.closeDocument(fixture_doc.Name)
+    for name, obj in zip(("fan", "usb-daughterboard", "audio-daughterboard"), component_skeletons):
+        fixture_doc = App.newDocument(name.replace("-", "_") + "_skeleton")
+        fixture_doc.Label = obj.Label
+        fixture = fixture_doc.copyObject(obj, True)
+        fixture_doc.recompute()
+        for child in fixture_doc.Objects:
+            child.Visibility = child is fixture
+        set_appearance(fixture, GREEN)
+        path = OUTPUT / f"{name}-alignment-skeleton.FCStd"
+        fixture_doc.saveAs(str(path))
+        if not App.GuiUp:
+            bounds = fixture.Shape.BoundBox
+            camera = (f"OrthographicCamera {{ position {bounds.Center.x} {bounds.Center.y} 200 "
+                      f"orientation 0 0 1 0 nearDistance 1 farDistance 600 focalDistance 200 "
+                      f"height {max(bounds.XLength, bounds.YLength) * 1.3} }}")
+            write_gui_state(path, fixture_doc, gui_state, camera=camera)
+        App.closeDocument(fixture_doc.Name)
     prototype = App.newDocument("Rj45MechanicalPrototype")
     prototype.Label = "RJ45 OFF-BOARD mechanical prototype, NO electrical contacts"
     prototype_parts = prototype.copyObject([bench_guide, bench_lid, bench_plate], True)
@@ -1649,6 +1873,24 @@ def build():
             "wifi_support_clearances_mm": wifi_clearances,
             "wifi_fit_fixture": {"file": "21-wifi-retention-fit-coupon.3mf", "scope": wifi_retention_sample.TestScope},
             "physical_gate": "Confirm actual cards, underside structures, socket height, antenna routing and riser stack before populated cold-fit"
+        },
+        "support_stability": support_stability,
+        "component_skeletons": [
+            {"name": obj.Name, "volume_mm3": obj.Shape.Volume,
+             "solid_abs_mass_g": obj.Shape.Volume * 0.00104, "scope": obj.TestScope}
+            for obj in component_skeletons
+        ],
+        "corner_notch_support": {
+            "source": "Measured semicircular edge in v4 Pad outer wire; not counted among the five closed holes",
+            "centre_xy_mm": [config["CornerNotchX"], config["CornerNotchY"]],
+            "notch_radius_mm": config["CornerNotchRadius"],
+            "boss_radius_mm": config["CornerSupportRadius"],
+            "seat_z_mm": config["BoardSupportZ"],
+            "bearing_area_mm2_from_0p01_mm_probe": corner_bearing,
+            "hardware_clearances_mm": corner_clearances,
+            "load_path": "PCB edge annulus to low boss to existing case floor; blind M2 insert, no through-board pin",
+            "retention": "Optional existing M2 board screw and measured insulating washer; stock and bare-land clearance unverified",
+            "fixture": {"file": "22-corner-support-fit-coupon.3mf", "scope": corner_sample.TestScope}
         },
         "charging_port": {
             "status": "PROVISIONAL wired OEM jack beside Ethernet, internal panel-mounted cradle above measured PCB",
@@ -1759,7 +2001,7 @@ def write_preview(doc, board_shape, pipe_shape, estimates, printed_parts):
     lines = [
         '<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="1320" viewBox="-25 -35 330 286">',
         '<rect x="-25" y="-35" width="330" height="286" fill="#ffffff"/>',
-        '<text x="-15" y="-24" font-family="sans-serif" font-size="5" fill="#111111">Acer homelab v20: photo-registered Wi-Fi, main SSD multi-length mounts</text>',
+        '<text x="-15" y="-24" font-family="sans-serif" font-size="5" fill="#111111">Acer homelab v22: component supports and skeletons</text>',
         '<text x="-15" y="-16" font-family="sans-serif" font-size="3.5" fill="#333333">Measured motherboard + corrected heat pipe. Other hardware and ports are estimated.</text>',
     ]
     for shape, color in shapes:

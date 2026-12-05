@@ -1,0 +1,40 @@
+{
+  "revision": "v21",
+  "iteration": 1,
+  "candidate_sha256": "2c903498eb991c96a6f36b3eb85d7949883df4b089ca5f786292387164ea34bf",
+  "milestone": "Detached unpowered corner-support coupon preparation with a loose nonconductive edge-notch dummy",
+  "reviews": [
+    {
+      "persona": "printing",
+      "agent_id": "c5967021-594d-4ccb-aef1-520cd0f592f2",
+      "verdict": "no-blocking-findings",
+      "candidate_sha256": "2c903498eb991c96a6f36b3eb85d7949883df4b089ca5f786292387164ea34bf",
+      "report": "v21-r1-printing-review.md",
+      "report_sha256": "0cd680880fc42fbe1baea437cedff3c93675599cc62b4d4edf56cad041233769"
+    },
+    {
+      "persona": "cad",
+      "agent_id": "588b3b53-e486-47b3-8cb2-b45b02893de8",
+      "verdict": "no-blocking-findings",
+      "candidate_sha256": "2c903498eb991c96a6f36b3eb85d7949883df4b089ca5f786292387164ea34bf",
+      "report": "v21-r1-cad-review.md",
+      "report_sha256": "284609d305687a7d9cf2b9a5c3840f858ffbf36cba4ee9ccdad83e3706bd7cb2"
+    },
+    {
+      "persona": "mechanical",
+      "agent_id": "de41268d-2f94-4d43-aabf-8c471eb0df70",
+      "verdict": "no-blocking-findings",
+      "candidate_sha256": "2c903498eb991c96a6f36b3eb85d7949883df4b089ca5f786292387164ea34bf",
+      "report": "v21-r1-mechanical-review.md",
+      "report_sha256": "8b08b4a94a406e58b59d96ad333eafa3228c68d8fe9668d2be515484414ffdc5"
+    }
+  ],
+  "physical_gates": [
+    "Measure insert stock, M2 screw and insulating washer dimensions before detached dummy testing",
+    "Measure component-free washer land and underside structures, verify all board seats before populated cold fit",
+    "Open notch does not provide positive lateral capture; do not drill or force the PCB",
+    "Preserve OEM cooler preload and seals; unpowered populated fit precedes supervised thermal comparison",
+    "No functional RJ45, second SSD bay or unattended-operation approval"
+  ],
+  "git_publication": "Not requested for this revision; no commit or push performed"
+}

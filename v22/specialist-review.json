@@ -1,0 +1,44 @@
+{
+  "revision": "v22",
+  "iteration": 1,
+  "candidate_sha256": "04961b6ec1806db8400f1ed2d6b52a79e4deb44603fbb33d097bee3bbd536d14",
+  "milestone": "Detached unpowered fan, USB and audio skeleton preparation with nonconductive dummies",
+  "reviews": [
+    {
+      "persona": "printing",
+      "agent_id": "04bbd5f9-71b0-4716-83c6-93bb9b96d2c4",
+      "verdict": "no-blocking-findings",
+      "candidate_sha256": "04961b6ec1806db8400f1ed2d6b52a79e4deb44603fbb33d097bee3bbd536d14",
+      "report": "reviews/iteration-1-printing-review.md",
+      "report_sha256": "2365c4fe43d7b854d48e0d64ff0304a65c4c0bc1ce8fa9e7a16c5ecf945fb0b9"
+    },
+    {
+      "persona": "cad",
+      "agent_id": "bd9a2816-7a5a-4ff4-a010-035d8ce1feaf",
+      "verdict": "no-blocking-findings",
+      "candidate_sha256": "04961b6ec1806db8400f1ed2d6b52a79e4deb44603fbb33d097bee3bbd536d14",
+      "report": "reviews/iteration-1-cad-review.md",
+      "report_sha256": "6ea4bb7621b595357cc8223a3a8261ab828679703c650ed3422cd63be98e1bc1"
+    },
+    {
+      "persona": "mechanical",
+      "agent_id": "201b85e9-ad30-401d-a7f7-418fde378fc4",
+      "verdict": "no-blocking-findings",
+      "candidate_sha256": "04961b6ec1806db8400f1ed2d6b52a79e4deb44603fbb33d097bee3bbd536d14",
+      "report": "reviews/iteration-1-mechanical-review.md",
+      "report_sha256": "c9e14c32bddeaa79de213e056cb81407cf4e1a336ffe5539a75850423ee9ca78"
+    }
+  ],
+  "physical_gates": [
+    "Real underside bare land and flatness, provisional fan/daughterboard hole centres",
+    "Nominal USB board edge is tangent to the right wall, not established insertion clearance",
+    "Actual fastener stock, cable/ribbon reach, OEM cooler mounting and seals",
+    "Unpowered populated cold fit before supervised baseline/comparison thermal testing"
+  ],
+  "review_clarifications": {
+    "usb_rail_nominal_bearing_mm2": 102,
+    "usb_rail_installed_net_bearing_mm2": 92.5,
+    "meaning": "Final case cuts reduce nominal seat bearing. The detached skeleton retains the full nominal rail and does not validate full-case ports or insertion."
+  },
+  "git_publication": "Not requested for this revision; no commit or push performed"
+}

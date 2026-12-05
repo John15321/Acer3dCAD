@@ -1,27 +1,65 @@
 # Agent handoff
 
-**Status:** v20 is implemented, digitally verified and backed up. Its approval is
-limited to detached, unpowered fastener-coupon preparation with a nonconductive
-dummy. No populated fit, functional RJ45 repair, powered thermal testing or
-unattended operation has been validated. This handoff changes no CAD.
+**Status:** v22 adds a third stationary fan-casing rest, far-edge USB/audio
+daughterboard seats and three separate low-filament skeletons. V21's measured
+SSD-side corner support is retained. Read the exact candidate's verification
+and specialist records. The physical milestone remains detached, unpowered
+nonconductive-dummy preparation, not populated installation or powered/thermal
+approval. V4-v21 artifacts are unchanged. Publication of v21/v22 is authorized
+for the current task; check Git and remote hashes for backup status.
+
+V22 passed 62 headless tests in 535.118 seconds and four actual private-GUI
+tests. The retargeted view macro also passed against a private copy without
+changing the canonical model. All 27 STL/3MF pairs are connected, watertight
+and oriented; only old base-right STL changed, 23 earlier STLs are byte-identical.
+The exact 96-file review candidate and all 943 historical hashes are recorded.
+Read `specialist-review.json` for the final candidate-bound verdicts.
 
 ## Start here
 
-Read `README.md`, [the v20 fit contract](wifi-retention-v20.md),
-[`v20/verification.json`](../v20/verification.json) and
-[`v20/specialist-review.json`](../v20/specialist-review.json).
+Read `README.md`, [the v22 fit contract](supports-and-fixtures-v22.md),
+[`v22/verification.json`](../v22/verification.json) and
+[`v22/specialist-review.json`](../v22/specialist-review.json).
 Inspect the working tree before changing anything. Open
-[`v20/acer-homelab.FCStd`](../v20/acer-homelab.FCStd) for the latest editable
-assembly; native Wi-Fi detail/support/coupon images are alongside it.
+[`v22/acer-homelab.FCStd`](../v22/acer-homelab.FCStd) for the latest editable
+assembly. `freecad-fan-seats.png` and `freecad-daughterboard-seats.png` show
+the case supports with hardware hidden; `freecad-*-skeleton.png` shows the
+three new fixtures. Each also has a small standalone parametric FCStd.
 
-All three independent specialists found no blockers for the limited milestone.
-V20 passed 58 geometry/export tests and three actual private-GUI tests. It has
+Prints 23/24/25 are the fan/USB/audio skeletons, about 5.2/3.7/2.5 g solid
+ABS before brim. All are 11 mm high with 2.4 mm through bores, not insert
+pockets or forced locating pins. They share native case-seat expressions.
+Full-height feet under posts/rails ensure bed-supported growth. Both board
+rails assume 2 mm of bare underside land, with 0.5 mm edge inset. The fan
+rest is at nominal `(195,30)`, radius 2.5, below stationary casing only.
+Measure those lands, guessed holes and actual hardware before populated fit.
+The estimated USB board still touches the nominal right-wall plane, so no
+positive board-to-wall insertion clearance is established.
+Use `support-audit.json` for net installed bearing. Raw construction-seat
+probes include material later removed by insert bores and port cuts: the USB
+rail has 102 mm2 nominal bearing, 92.5 mm2 after case cuts. Its detached
+skeleton retains the nominal rail, not the complete case's port geometry.
+
+The corner's measured open semicircle is centred at `(3.14,135)`, radius 1.6 mm.
+Its new blind-M2 support ends at the existing Z-1 board seat. `CornerSupportRadius`
+is editable; the default is 3.1 mm. Coupon 22 is an exact 8 x 10 mm left-base crop.
+It is not a sixth closed board hole or a change to the five-pin skeleton. Verify
+insulating washer land and real underside components before populated fit.
+Start v23 for future geometry changes; active `cad/` output paths target v22.
+
+V21 passed 60 headless tests and three real GUI tests. Its three independent
+specialists found no blockers for detached edge-notch dummy-coupon preparation.
+All 943 v4-v21 deliverable fingerprints were frozen before v22 changes.
+
+Historical v20 review: all three independent specialists found no blockers for
+its limited milestone. V20 passed 58 geometry/export tests and three actual
+private-GUI tests. It has
 23 matching plastic STL/geometry-only 3MF pairs. Compared with v19, only existing
 `02-base-right.stl` changed, coupon 21 was added and 21 other STLs are byte-identical.
 782 earlier artifact fingerprints were preserved.
 
-The last backup at this handoff is `a86aeba` on `origin/main`, following bulk
-backup `e5f2316`. Check Git rather than assuming this remains HEAD. Review archives
+The last backup before v21 is `2c9d0fd` on `origin/main`, following design/evidence
+backup `a86aeba` and bulk backup `e5f2316`. Check Git rather than assuming HEAD. Review archives
 use Git LFS through `.gitattributes`; the public repository contains large files.
 A pointer file is not the actual review ZIP. Do not publish device identifiers,
 credentials or unredacted label close-ups in new evidence.
@@ -36,12 +74,12 @@ credentials or unredacted label close-ups in new evidence.
 | `cad/build_homelab.py` | Native CSG, spreadsheet expressions, checks and exports |
 | `cad/gui_state.py` | Tested native appearance/visibility serialization |
 | `cad/test_homelab.py` | Headless geometry, persistence and export regression suite |
-| `cad/test_gui_colours.py` | Three actual GUI tests, called through its `run()` function |
+| `cad/test_gui_colours.py` | Four actual GUI tests, called through its `run()` function |
 | `cad/render_previews.py` | FreeCAD preview-mesh export and Blender rendering |
 | `cad/BuildHomelab.FCMacro`, `cad/PrepareViews.FCMacro` | GUI build/view macros; the latter saves the document |
-| `v20/build-sources.zip`, `review-candidate.json` | Frozen source snapshot and candidate fingerprints |
-| `v20/reviews/` | Candidate/check archives and all three readable specialist reports |
-| `v20/review-evidence.zip` | LFS archive of probes, logs, GUI harness and historical fingerprints |
+| `v22/build-sources.zip`, `v22/review-candidate.json` | Frozen source snapshot and candidate fingerprints |
+| `v22/reviews/` | Candidate/check archives and readable specialist reports |
+| `v22/review-evidence.zip` | Probes, logs, GUI harness and historical fingerprints; archive rule uses LFS |
 | `docs/` | Revision contracts and physical gates; older conclusions can be superseded |
 
 Use the frozen source archive to reproduce an old revision. Do not overwrite
@@ -110,7 +148,7 @@ For focused checks, append unittest selectors to the Python invocation, such as
 `HomelabGeometryTests.test_wifi_has_a_floor_supported_riser_not_a_floating_oem_post`.
 No pytest environment or host FreeCAD package is needed.
 
-**Do not run a build or render against frozen v20.** First retarget the output
+**Do not run a build or render against frozen v22.** First retarget the output
 paths in `build_homelab.py`, `test_homelab.py`, `test_gui_colours.py`,
 `render_previews.py` and `PrepareViews.FCMacro` to the new revision. Update labels,
 evidence paths and the GUI capture macro consistently. Then these are the
@@ -144,17 +182,17 @@ handoff; the prior session used a privately extracted Xvfb executable. `xauth`
 was installed. Neither that binary runtime nor the old session directory is a
 portable repository dependency.
 
-Recover the tested harness from the LFS `v20/review-evidence.zip` members
-`session/run-private-freecad-gui.py` and `session/CaptureV20.FCMacro`, after
+Recover the tested harness from `v22/review-evidence.zip` members
+`session/run-private-freecad-gui.py` and `session/CaptureV22.FCMacro`, after
 checking the ZIP is materialized. Adapt their hardcoded repository, private
 workspace, Xvfb binary and revision paths into a new ignored workspace. Supply
 a working Xvfb runtime and xauth. The runner's non-native branch refers to an
 unarchived `freecad-gui-entry.py`; use/adapt its native `.FCMacro` branch instead.
-Do not run the archived scripts unchanged against old absolute paths or v20.
+Do not run the archived scripts unchanged against old absolute paths or a frozen revision.
 
 The native macro calls `cad/test_gui_colours.py`'s `run(private_result_directory)`
 and captures actual viewports without saving canonical documents. Inspect
-`results.json` for three tests/zero failures/errors and any exception file.
+`results.json` for four tests/zero failures/errors and any exception file.
 Exit code zero alone is insufficient. Verify the owned display is ready before
 launch and clean up its process. Qt offscreen alone did not provide the required
 OpenGL viewport. Do not invoke GUI macros on the user's display.
@@ -188,8 +226,8 @@ The personal `autonomous-cad-loop` skill is useful if available, but this
 repository must remain understandable without it.
 
 Persist source snapshots, candidate manifests, tests, reports and a final
-evidence archive in the new revision. Historical freeze/package scripts are in
-v20's evidence ZIP as examples, with session-specific paths that need adapting.
+evidence archive in the new revision. Freeze/package scripts are in the revision's
+evidence ZIP as examples, with workspace paths that need adapting.
 The original chat/session database is not required to resume work.
 
 ## Known CAD/tooling traps
@@ -238,7 +276,7 @@ archive rule and do not silently omit large evidence files.
 | Decision | Consequence |
 |---|---|
 | Shared handoff, thin Claude/Copilot entry points | Update this file once, avoid divergent project histories. |
-| Freeze v20 and iterate forward | Physical feedback always names an identifiable artifact. |
+| Freeze reviewed revisions and iterate forward | Physical feedback always names an identifiable artifact. |
 | Preserve user-corrected hardware facts | No second SSD bay, relocated OEM SSD socket or invented charging pod. |
 | Keep approvals milestone-specific | Digital review never becomes a powered/unattended claim. |
 

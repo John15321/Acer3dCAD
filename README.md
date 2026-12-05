@@ -3,7 +3,18 @@
 **New assistant session:** start with [the CAD/tooling handoff](docs/agent-handoff.md).
 Repository instructions are in `CLAUDE.md` and `.github/copilot-instructions.md`.
 
-**Implementation status: v20 corrects the photo-informed Wi-Fi position and adds case-supported retention.** Its card still points toward the heat pipe. The measured motherboard, cooler and main SSD bay are unchanged. See [the fit contract and physical gates](docs/wifi-retention-v20.md).
+**Current revision: v22 adds stable fan/daughterboard seats and three open fit
+skeletons.** Open [the editable model](v22/acer-homelab.FCStd).
+The new prints are [fan 23](v22/print/23-fan-alignment-skeleton.3mf),
+[USB board 24](v22/print/24-usb-daughterboard-alignment-skeleton.3mf) and
+[audio board 25](v22/print/25-audio-daughterboard-alignment-skeleton.3mf).
+See [the support/fixture contract](docs/supports-and-fixtures-v22.md),
+[verification](v22/verification.json) and [specialist verdicts](v22/specialist-review.json).
+V21's measured SSD-side corner support is retained. V4-v21 artifacts are frozen.
+Start with detached, unpowered dummies, not populated or powered use.
+
+The following v20 layout details remain applicable; v22 preserves its Wi-Fi,
+main SSD and RJ45 geometry. The complete latest deliverables are in `v22/`.
 
 Open **[v20/acer-homelab.FCStd](v20/acer-homelab.FCStd)**. The [registered Wi-Fi comparison](v20/wifi-photo-registration.png) shows the placement correction. A low right-base anchor and purchased M2 riser replace the floating OEM standoff assumption. Try [Wi-Fi coupon 21](v20/print/21-wifi-retention-fit-coupon.3mf) only detached, with a nonconductive dummy. Real socket height, antenna routing and omitted OEM structures still need measurement.
 
@@ -13,7 +24,7 @@ Open **[the standalone editable RJ45 model](v17/rj45-mechanical-prototype.FCStd)
 
 The previous model mistook the longer silver OEM carrier for an 80 mm card. The [registered photo comparison](v16/ssd-photo-registration.jpg) shows the corrected, provisional 22 x 42 mm card. The measured motherboard and original heat pipe are unchanged. See [placement evidence and physical gates](docs/ssd-placement-v16.md).
 
-Current results and candidate-bound independent reviews are recorded in [v20 verification](v20/verification.json) and [specialist verdicts](v20/specialist-review.json). The milestone is detached unpowered dummy-coupon preparation, not populated fit or thermal approval.
+Historical Wi-Fi results are recorded in [v20 verification](v20/verification.json) and [specialist verdicts](v20/specialist-review.json). Those approvals do not transfer to later geometry.
 
 The [Wi-Fi detail](v20/freecad-wifi-detail.png), [support with card hidden](v20/freecad-wifi-support.png) and [small coupon](v20/freecad-wifi-fit-coupon.png) are genuine FreeCAD views. The new boss clears the measured PCB by 2.69 mm and supports the purchased riser from below, without PCB drilling. This nominal clearance does not account for unmeasured OEM brackets. The [main SSD detail](v20/freecad-ssd-detail.png) retains its 61 mm rails within an 80 mm allowance. The three RJ45 pieces remain hidden under **FitTests** and deliberately off-board.
 
@@ -33,24 +44,28 @@ Match your inserts using [the ABS insert-fit coupon](v12/print/07-fastener-test.
 
 | Deliverable | Location |
 |---|---|
-| Editable FreeCAD assembly | `v20/acer-homelab.FCStd` |
-| Standalone parametric RJ45 prototype | `v20/rj45-mechanical-prototype.FCStd` |
-| Exchange assembly, excluding bench/clearance references | `v20/acer-homelab-assembly.step` |
-| Fresh Blender inspection scene | `v20/acer-homelab.blend` |
-| Twenty-three plastic 3MF/STL pairs | `v20/print/` |
-| Standalone alignment skeleton CAD | `v20/motherboard-alignment-skeleton.FCStd` |
-| Alignment skeleton preview | `v20/alignment-skeleton.png` |
-| Open-case plan | `v20/open-case-plan.svg` |
-| Fresh installed-case renders | `v20/open-case.png`, `v20/closed-case.png`, `v20/fan-detail.png` |
-| Native component and support views | `v20/freecad-wifi-detail.png`, `v20/freecad-wifi-support.png`, `v20/freecad-wifi-fit-coupon.png`, `v20/freecad-ssd-detail.png` |
+| Editable FreeCAD assembly | `v22/acer-homelab.FCStd` |
+| Standalone parametric RJ45 prototype | `v22/rj45-mechanical-prototype.FCStd` |
+| Exchange assembly, excluding bench/clearance references | `v22/acer-homelab-assembly.step` |
+| Fresh Blender inspection scene | `v22/acer-homelab.blend` |
+| Twenty-seven plastic 3MF/STL pairs | `v22/print/` |
+| Unchanged motherboard skeleton CAD | `v22/motherboard-alignment-skeleton.FCStd` |
+| Parametric fan and small-board skeleton CAD | `v22/fan-alignment-skeleton.FCStd`, `v22/usb-daughterboard-alignment-skeleton.FCStd`, `v22/audio-daughterboard-alignment-skeleton.FCStd` |
+| Skeleton native previews | `v22/freecad-fan-skeleton.png`, `v22/freecad-usb-skeleton.png`, `v22/freecad-audio-skeleton.png` |
+| Open-case plan | `v22/open-case-plan.svg` |
+| Fresh installed-case renders | `v22/open-case.png`, `v22/closed-case.png`, `v22/fan-detail.png` |
+| Native support views, hardware hidden | `v22/freecad-fan-seats.png`, `v22/freecad-daughterboard-seats.png`, `v22/freecad-corner-support.png` |
 | Unchanged joint-detail views | `v10/seam-detail.png`, `v10/lid-seam-detail.png` |
-| Geometry and mesh validation results | `v20/validation.json` |
-| Dimensions used for this revision | `v20/parameters.json` |
+| Geometry and mesh validation results | `v22/validation.json` |
+| Dimensions used for this revision | `v22/parameters.json` |
 | Rebuild macro | `cad/BuildHomelab.FCMacro` |
 | Default dimensions for rebuilding | `cad/parameters.json` |
 
 The original `v4/` and photo directories are unchanged.
 
-The 3MF files contain plastic only and are not preconfigured Bambu Studio projects. Relative to v19, only base-right's existing print changes and the small Wi-Fi coupon is added; the other 21 STLs are byte-identical. Verify real socket, card, antenna leads, OEM structures and fastener stock before full-case printing. See [assembly instructions](docs/enclosure.md).
+The 3MF files contain plastic only and are not preconfigured Bambu Studio projects.
+Relative to v21, only base-right changes and three skeletons are added. Verify
+real underside bearing land, socket/card geometry, cable reach and fastener
+stock before full-case printing. See [assembly instructions](docs/enclosure.md).
 
-![Photo-corrected Wi-Fi card and case-supported retention, actual FreeCAD viewport](v20/freecad-wifi-detail.png)
+![Fan skeleton, actual FreeCAD viewport](v22/freecad-fan-skeleton.png)

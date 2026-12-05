@@ -36,7 +36,7 @@ class GuiColourTests(unittest.TestCase):
         self.assertGreater(styled, 0)
 
     def check_document(self, filename, assembly=False):
-        path = ROOT / "v20" / filename
+        path = ROOT / "v22" / filename
         state = read_gui_state(path)
         visibility = {
             node.get("name"): node.find("./Properties/Property[@name='Visibility']/Bool").get("value") == "true"
@@ -74,6 +74,9 @@ class GuiColourTests(unittest.TestCase):
                     self.assertFalse(doc.Rj45BenchLid.ViewObject.Visibility)
                     self.assertFalse(doc.SsdRetentionFitCoupon.ViewObject.Visibility)
                     self.assertFalse(doc.WifiRetentionFitCoupon.ViewObject.Visibility)
+                    self.assertFalse(doc.CornerSupportFitCoupon.ViewObject.Visibility)
+                    for name in ("FanAlignmentSkeleton", "UsbAlignmentSkeleton", "AudioAlignmentSkeleton"):
+                        self.assertFalse(doc.getObject(name).ViewObject.Visibility)
                     self.assertFalse(doc.SsdDriverAccess.ViewObject.Visibility)
                     Gui.updateGui()
                     QtWidgets.QApplication.processEvents()
@@ -105,6 +108,10 @@ class GuiColourTests(unittest.TestCase):
 
     def test_rj45_prototype_colours_survive_recompute_save_and_reopen(self):
         self.check_document("rj45-mechanical-prototype.FCStd")
+
+    def test_component_skeleton_colours_survive_recompute_save_and_reopen(self):
+        for name in ("fan", "usb-daughterboard", "audio-daughterboard"):
+            self.check_document(f"{name}-alignment-skeleton.FCStd")
 
 
 def run(artifact_directory):

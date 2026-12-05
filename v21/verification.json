@@ -1,0 +1,84 @@
+{
+  "revision": "v21",
+  "milestone": "Detached unpowered corner-support coupon preparation with a loose nonconductive edge-notch dummy",
+  "headless_tests": {
+    "tests": 60,
+    "failures": 0,
+    "errors": 0,
+    "duration_seconds": 453.643
+  },
+  "actual_private_gui_tests": {
+    "tests": 3,
+    "failures": 0,
+    "errors": 0
+  },
+  "print_exports": {
+    "stl": 24,
+    "geometry_only_3mf": 24,
+    "watertight_and_matching": true
+  },
+  "changed_stl_from_v20": [
+    "01-base-left.stl"
+  ],
+  "added_stl": [
+    "22-corner-support-fit-coupon.stl"
+  ],
+  "other_stl_byte_identical_to_v20": 22,
+  "preservation": "Measured PCB, cooler, five original mounts, SSD, Wi-Fi and other hardware unchanged. Left-base symmetric difference confined to corner support.",
+  "corner_support": {
+    "source": "Measured semicircular edge in v4 Pad outer wire; not counted among the five closed holes",
+    "centre_xy_mm": [
+      3.14,
+      135.0
+    ],
+    "notch_radius_mm": 1.6,
+    "boss_radius_mm": 3.1,
+    "seat_z_mm": -1,
+    "bearing_area_mm2_from_0p01_mm_probe": 11.074114103903776,
+    "hardware_clearances_mm": {
+      "Body001": 78.79701493570691,
+      "BlowerFan": 185.829255965478,
+      "FanCover": 192.03649416223863,
+      "FanImpeller": 200.14475409630543,
+      "FanHub": 212.65163055518988,
+      "FanCable": 176.28651574679077,
+      "FanCablePlug": 175.6733157635633,
+      "FanBoardHeader": 175.43021388826006,
+      "Radiator": 211.01706696183547,
+      "RamEnvelope": 28.622757632329886,
+      "WifiEnvelope": 144.63975624091515,
+      "WifiSocket": 144.24745023618846,
+      "WifiStandoff": 159.6603705649993,
+      "SsdEnvelope": 5.513401853665303,
+      "SsdSocket": 4.057209148642058,
+      "SsdStandoff": 36.34961760985836,
+      "UsbDaughterboard": 260.13448010653383,
+      "AudioDaughterboard": 261.1879328855027,
+      "DaughterUsbSocket": 270.57940560152144,
+      "DaughterAudioJack": 273.41198995891847,
+      "MainPort0": 70.9,
+      "MainPort1": 50.900000000000006,
+      "MainPort2": 28.900000000000006,
+      "MainPort3": 10.900000000000006,
+      "MainAudioJack": 0.971263070878507,
+      "DcJack": 94.9842618542672,
+      "SsdRetainingScrew": 36.80834721406901,
+      "WifiRetainingScrew": 159.77457164514675
+    },
+    "load_path": "PCB edge annulus to low boss to existing case floor; blind M2 insert, no through-board pin",
+    "retention": "Optional existing M2 board screw and measured insulating washer; stock and bare-land clearance unverified",
+    "fixture": {
+      "file": "22-corner-support-fit-coupon.3mf",
+      "scope": "Exact 8 x 10 mm crop of the left-base support. DETACHED, unpowered 1 mm nonconductive edge-notch dummy only; notch radius 1.6 mm at its edge. Measure insert, insulating washer and M2 screw before assembly. Not an installed part, socket test or full motherboard fit approval. Do not stack under real hardware."
+    }
+  },
+  "previews": {
+    "fresh_installed_mesh_records": 77,
+    "native_gui_captures": 4,
+    "canonical_native_not_saved_by_capture": true
+  },
+  "historical_artifact_hashes_checked": 863,
+  "physical_fit_or_fastener_testing_performed": false,
+  "electrical_or_powered_validation_performed": false,
+  "unattended_operation_approved": false
+}
