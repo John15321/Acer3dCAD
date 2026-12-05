@@ -1,27 +1,29 @@
 # Agent handoff
 
-**Status:** v22 adds a third stationary fan-casing rest, far-edge USB/audio
-daughterboard seats and three separate low-filament skeletons. V21's measured
+**Status:** v23 adds 0.6 mm nominal USB-board wall clearance through a top-open
+local relief, keeping all hardware positions unchanged. USB skeleton 24 now
+matches the finished case's clipped far-edge rail. V22's fan/daughterboard
+seats and three separate low-filament skeletons are retained. V21's measured
 SSD-side corner support is retained. Read the exact candidate's verification
 and specialist records. The physical milestone remains detached, unpowered
 nonconductive-dummy preparation, not populated installation or powered/thermal
-approval. V4-v21 artifacts are unchanged. Publication of v21/v22 is authorized
-for the current task; check Git and remote hashes for backup status.
+approval. V4-v22 artifacts are unchanged. V21/v22 were backed up on `main`
+in commit `7cd5f79`. Publication is authorized for the current task.
 
-V22 passed 62 headless tests in 535.118 seconds and four actual private-GUI
-tests. The retargeted view macro also passed against a private copy without
-changing the canonical model. All 27 STL/3MF pairs are connected, watertight
-and oriented; only old base-right STL changed, 23 earlier STLs are byte-identical.
-The exact 96-file review candidate and all 943 historical hashes are recorded.
-Read `specialist-review.json` for the final candidate-bound verdicts.
+V23 passed 64 headless tests in 549.724 seconds, four actual private-GUI tests
+and the view macro on an isolated copy. Three independent specialists found
+no blockers for detached, unpowered nonconductive-dummy skeleton preparation.
+Exact candidate-bound verdicts are in its specialist records.
+V22 passed 62 headless tests and four private-GUI tests.
+All 1038 v4-v22 artifact fingerprints were frozen before v23 edits.
 
 ## Start here
 
-Read `README.md`, [the v22 fit contract](supports-and-fixtures-v22.md),
-[`v22/verification.json`](../v22/verification.json) and
-[`v22/specialist-review.json`](../v22/specialist-review.json).
+Read `README.md`, [the v23 fit contract](usb-clearance-v23.md),
+[`v23/verification.json`](../v23/verification.json) and
+[`v23/specialist-review.json`](../v23/specialist-review.json).
 Inspect the working tree before changing anything. Open
-[`v22/acer-homelab.FCStd`](../v22/acer-homelab.FCStd) for the latest editable
+[`v23/acer-homelab.FCStd`](../v23/acer-homelab.FCStd) for the latest editable
 assembly. `freecad-fan-seats.png` and `freecad-daughterboard-seats.png` show
 the case supports with hardware hidden; `freecad-*-skeleton.png` shows the
 three new fixtures. Each also has a small standalone parametric FCStd.
@@ -33,19 +35,24 @@ Full-height feet under posts/rails ensure bed-supported growth. Both board
 rails assume 2 mm of bare underside land, with 0.5 mm edge inset. The fan
 rest is at nominal `(195,30)`, radius 2.5, below stationary casing only.
 Measure those lands, guessed holes and actual hardware before populated fit.
-The estimated USB board still touches the nominal right-wall plane, so no
-positive board-to-wall insertion clearance is established.
+`UsbBoardWallClearance` now controls top-open local inner-wall relief, not
+board movement. Default clearance is 0.6 mm, leaving 2.4 mm outer wall.
+Actual hardware edge/connector dimensions and populated insertion need measurement.
+The attached USB socket hits the port-window roof during a straight vertical
+insertion. Verify a measured offset/tilt route with a nonconductive assembly
+dummy before populated installation; the wall relief clears only the bare board.
 Use `support-audit.json` for net installed bearing. Raw construction-seat
 probes include material later removed by insert bores and port cuts: the USB
-rail has 102 mm2 nominal bearing, 92.5 mm2 after case cuts. Its detached
-skeleton retains the nominal rail, not the complete case's port geometry.
+rail has 102 mm2 nominal bearing, 92.5 mm2 after case cuts. V23's detached
+USB skeleton now shares that cut rail, but its through bores intentionally
+do not replicate insert pockets. It is not a full port or case-insertion test.
 
 The corner's measured open semicircle is centred at `(3.14,135)`, radius 1.6 mm.
 Its new blind-M2 support ends at the existing Z-1 board seat. `CornerSupportRadius`
 is editable; the default is 3.1 mm. Coupon 22 is an exact 8 x 10 mm left-base crop.
 It is not a sixth closed board hole or a change to the five-pin skeleton. Verify
 insulating washer land and real underside components before populated fit.
-Start v23 for future geometry changes; active `cad/` output paths target v22.
+Start v24 for future geometry changes; active `cad/` output paths target v23.
 
 V21 passed 60 headless tests and three real GUI tests. Its three independent
 specialists found no blockers for detached edge-notch dummy-coupon preparation.
@@ -58,8 +65,9 @@ private-GUI tests. It has
 `02-base-right.stl` changed, coupon 21 was added and 21 other STLs are byte-identical.
 782 earlier artifact fingerprints were preserved.
 
-The last backup before v21 is `2c9d0fd` on `origin/main`, following design/evidence
-backup `a86aeba` and bulk backup `e5f2316`. Check Git rather than assuming HEAD. Review archives
+The v21/v22 backup is `7cd5f79`, following startup docs `2c9d0fd`,
+design/evidence backup `a86aeba` and bulk backup `e5f2316`.
+Check Git rather than assuming HEAD. Review archives
 use Git LFS through `.gitattributes`; the public repository contains large files.
 A pointer file is not the actual review ZIP. Do not publish device identifiers,
 credentials or unredacted label close-ups in new evidence.
@@ -77,9 +85,9 @@ credentials or unredacted label close-ups in new evidence.
 | `cad/test_gui_colours.py` | Four actual GUI tests, called through its `run()` function |
 | `cad/render_previews.py` | FreeCAD preview-mesh export and Blender rendering |
 | `cad/BuildHomelab.FCMacro`, `cad/PrepareViews.FCMacro` | GUI build/view macros; the latter saves the document |
-| `v22/build-sources.zip`, `v22/review-candidate.json` | Frozen source snapshot and candidate fingerprints |
-| `v22/reviews/` | Candidate/check archives and readable specialist reports |
-| `v22/review-evidence.zip` | Probes, logs, GUI harness and historical fingerprints; archive rule uses LFS |
+| `v23/build-sources.zip`, `v23/review-candidate.json` | Frozen source snapshot and candidate fingerprints |
+| `v23/reviews/` | Candidate/check archives and readable specialist reports |
+| `v23/review-evidence.zip` | Probes, logs, GUI harness and historical fingerprints; archive rule uses LFS |
 | `docs/` | Revision contracts and physical gates; older conclusions can be superseded |
 
 Use the frozen source archive to reproduce an old revision. Do not overwrite
@@ -148,7 +156,7 @@ For focused checks, append unittest selectors to the Python invocation, such as
 `HomelabGeometryTests.test_wifi_has_a_floor_supported_riser_not_a_floating_oem_post`.
 No pytest environment or host FreeCAD package is needed.
 
-**Do not run a build or render against frozen v22.** First retarget the output
+**Do not run a build or render against frozen v23.** First retarget the output
 paths in `build_homelab.py`, `test_homelab.py`, `test_gui_colours.py`,
 `render_previews.py` and `PrepareViews.FCMacro` to the new revision. Update labels,
 evidence paths and the GUI capture macro consistently. Then these are the
@@ -182,8 +190,8 @@ handoff; the prior session used a privately extracted Xvfb executable. `xauth`
 was installed. Neither that binary runtime nor the old session directory is a
 portable repository dependency.
 
-Recover the tested harness from `v22/review-evidence.zip` members
-`session/run-private-freecad-gui.py` and `session/CaptureV22.FCMacro`, after
+Recover the tested harness from `v23/review-evidence.zip` members
+`session/run-private-freecad-gui.py` and `session/CaptureV23.FCMacro`, after
 checking the ZIP is materialized. Adapt their hardcoded repository, private
 workspace, Xvfb binary and revision paths into a new ignored workspace. Supply
 a working Xvfb runtime and xauth. The runner's non-native branch refers to an

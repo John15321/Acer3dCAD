@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "v22"
+OUTPUT = ROOT / "v23"
 
 
 def export_meshes(path):

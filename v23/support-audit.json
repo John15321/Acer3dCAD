@@ -1,0 +1,151 @@
+{
+  "revision": "v23",
+  "scope": "Native gravity-bearing audit, not a physical mass or plug-load rating",
+  "assemblies": [
+    {
+      "hardware": "Body",
+      "contacts": [
+        {
+          "support": "BaseLeft",
+          "distance_mm": 0.0,
+          "downward_bearing_probe_mm2": 103.45812452670539,
+          "nominal_overlap_mm3": 0.0
+        },
+        {
+          "support": "BaseRight",
+          "distance_mm": 1.887379141862766e-15,
+          "downward_bearing_probe_mm2": 17.624334786635277,
+          "nominal_overlap_mm3": 0.0
+        }
+      ],
+      "scope": "Measured mounts and corner seat, no added PCB holes",
+      "uniform_volume_centroid_hull_margin_mm": 49.63349282500308
+    },
+    {
+      "hardware": "BlowerFan",
+      "contacts": [
+        {
+          "support": "BaseRight",
+          "distance_mm": 0.0,
+          "downward_bearing_probe_mm2": 65.87919794577643,
+          "nominal_overlap_mm3": 0.0
+        }
+      ],
+      "scope": "Stationary casing only, two ear fasteners plus third screwless foot",
+      "uniform_volume_centroid_hull_margin_mm": 5.367040051729897
+    },
+    {
+      "hardware": "UsbDaughterboard",
+      "contacts": [
+        {
+          "support": "BaseRight",
+          "distance_mm": 0.0,
+          "downward_bearing_probe_mm2": 138.7442438608394,
+          "nominal_overlap_mm3": 0.0
+        }
+      ],
+      "scope": "Two fasteners plus provisional bare-land far-edge rail",
+      "uniform_volume_centroid_hull_margin_mm": 8.63602468117017
+    },
+    {
+      "hardware": "AudioDaughterboard",
+      "contacts": [
+        {
+          "support": "BaseRight",
+          "distance_mm": 0.0,
+          "downward_bearing_probe_mm2": 100.2442438608394,
+          "nominal_overlap_mm3": 0.0
+        }
+      ],
+      "scope": "Two fasteners plus provisional bare-land far-edge rail",
+      "uniform_volume_centroid_hull_margin_mm": 7.657951561468906
+    },
+    {
+      "hardware": "Radiator",
+      "contacts": [
+        {
+          "support": "BaseRight",
+          "distance_mm": 0.0,
+          "downward_bearing_probe_mm2": 35.99999999999923,
+          "nominal_overlap_mm3": 0.0
+        }
+      ],
+      "scope": "Existing stationary ledges, never clamp fins or set CPU preload"
+    },
+    {
+      "hardware": "SsdEnvelope",
+      "contacts": [
+        {
+          "support": "BaseLeft",
+          "distance_mm": 0.0,
+          "downward_bearing_probe_mm2": 63.999999999998614,
+          "nominal_overlap_mm3": 0.0
+        },
+        {
+          "support": "SsdStandoff",
+          "distance_mm": 0.0,
+          "downward_bearing_probe_mm2": 5.027539674853661,
+          "nominal_overlap_mm3": 0.0
+        }
+      ],
+      "scope": "OEM socket plus existing case rails and purchased riser"
+    },
+    {
+      "hardware": "WifiEnvelope",
+      "contacts": [
+        {
+          "support": "WifiStandoff",
+          "distance_mm": 0.0,
+          "downward_bearing_probe_mm2": 5.027539674853659,
+          "nominal_overlap_mm3": 0.0
+        }
+      ],
+      "scope": "OEM socket and case-supported purchased riser"
+    },
+    {
+      "hardware": "DcJack",
+      "contacts": [
+        {
+          "support": "DcInternalCradle",
+          "distance_mm": 0.0,
+          "downward_bearing_probe_mm2": 99.99999999999787,
+          "nominal_overlap_mm3": 0.0
+        }
+      ],
+      "scope": "Existing lower cradle and separate retaining strap"
+    },
+    {
+      "hardware": "RamEnvelope",
+      "contacts": [
+        {
+          "support": "Body",
+          "distance_mm": 1.7763568394002505e-15,
+          "downward_bearing_probe_mm2": 420.00000000010164,
+          "nominal_overlap_mm3": 0.0
+        }
+      ],
+      "scope": "OEM motherboard-mounted reference, not a loose part"
+    },
+    {
+      "hardware": "Body001",
+      "contacts": [
+        {
+          "support": "Pad002",
+          "distance_mm": 2.580380353833789e-12,
+          "downward_bearing_probe_mm2": 136.1546297915627,
+          "nominal_overlap_mm3": 0.0
+        }
+      ],
+      "scope": "Preserved OEM CPU contact and cooler mounting/preload"
+    }
+  ],
+  "oem_attached_parts_not_independently_posted": [
+    "Main ports and audio jack: OEM PCB-mounted envelopes include deliberate substrate relief",
+    "Fan cover, impeller, motor and hub: retained OEM fan assembly, no printed rotor support"
+  ],
+  "unresolved": [
+    "Real underside bare land and flatness, unknown OEM brackets and fastener stock",
+    "USB board has nominal local wall relief, actual board edge and populated insertion remain unmeasured",
+    "Actual masses, connector loads, cold fit and supervised thermal comparison"
+  ]
+}

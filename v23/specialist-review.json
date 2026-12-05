@@ -1,0 +1,45 @@
+{
+  "revision": "v23",
+  "iteration": 1,
+  "candidate_sha256": "05426aaee144d81095c717a060a54089a2fa3fea037ffaa3fccb2817256a3239",
+  "milestone": "Detached unpowered fan, USB and audio skeleton preparation with nonconductive dummies",
+  "reviews": [
+    {
+      "persona": "printing",
+      "agent_id": "648bb9f6-ab5f-4799-b519-c0eef325670e",
+      "verdict": "no-blocking-findings",
+      "candidate_sha256": "05426aaee144d81095c717a060a54089a2fa3fea037ffaa3fccb2817256a3239",
+      "report": "reviews/iteration-1-printing-review.md",
+      "report_sha256": "98290009b59191a766f19ae17fa45fd6d0880caa93182c56f1177bb9f47568f8"
+    },
+    {
+      "persona": "cad",
+      "agent_id": "5335e3f0-2728-4bf3-a88b-56ef06c02b96",
+      "verdict": "no-blocking-findings",
+      "candidate_sha256": "05426aaee144d81095c717a060a54089a2fa3fea037ffaa3fccb2817256a3239",
+      "report": "reviews/iteration-1-cad-review.md",
+      "report_sha256": "ca2f2f8155ada8fa43bbd4478deab43251ff0708a5b7e142818dbf2c6db18824"
+    },
+    {
+      "persona": "mechanical",
+      "agent_id": "96f3f2b6-7058-432d-873c-530908a90e51",
+      "verdict": "no-blocking-findings",
+      "candidate_sha256": "05426aaee144d81095c717a060a54089a2fa3fea037ffaa3fccb2817256a3239",
+      "report": "reviews/iteration-1-mechanical-review.md",
+      "report_sha256": "5921d22e0a45775eadc24ee33ab9fc80b396b7bca992ea6e1a42a94b685542f8"
+    }
+  ],
+  "physical_gates": [
+    "Real underside bare land and flatness, provisional fan/daughterboard hole centres",
+    "Actual USB board edge, port geometry and populated insertion remain unmeasured despite positive nominal wall clearance",
+    "Actual fastener stock, cable/ribbon reach, OEM cooler mounting and seals",
+    "Unpowered populated cold fit before supervised baseline/comparison thermal testing",
+    "The attached USB socket collides with the port-window roof during straight vertical insertion. Measure a gentle offset/tilt route with a representative nonconductive assembly dummy before populated installation. The local relief clears the bare board, not the populated vertical path."
+  ],
+  "review_clarifications": {
+    "usb_rail_nominal_bearing_mm2": 102,
+    "usb_rail_installed_net_bearing_mm2": 92.5,
+    "meaning": "Both the final case rail and the v23 skeleton now reproduce net USB rail bearing; fastener bores remain intentional through clearances, not insert coupons."
+  },
+  "git_publication": "Authorized for the current task; verify the remote Git commit for publication status"
+}

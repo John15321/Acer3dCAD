@@ -123,6 +123,7 @@
   "UsbBoardY": 60,
   "UsbBoardWidth": 19,
   "UsbBoardLength": 61,
+  "UsbBoardWallClearance": 0.6,
   "AudioBoardX": 267,
   "AudioBoardY": 150,
   "AudioBoardWidth": 17,

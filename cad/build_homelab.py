@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "cad"))
 from gui_state import read_gui_state, set_appearance, write_gui_state
 
-OUTPUT = ROOT / "v22"
+OUTPUT = ROOT / "v23"
 SSD_LENGTHS = (30, 42, 60, 80)
 MAIN_PORTS = (("Ethernet", "Ethernet"), ("Usb1", "USB A"),
               ("Hdmi", "HDMI"), ("Usb2", "USB A second"))
@@ -64,6 +64,11 @@ def build():
     OUTPUT.mkdir(exist_ok=True)
     (OUTPUT / "print").mkdir(exist_ok=True)
     config = json.loads((ROOT / "cad/parameters.json").read_text())
+    if not (0 < config["UsbBoardWallClearance"]
+            and config["CaseX"] + config["CaseLength"]
+            - max(config["CaseX"] + config["CaseLength"] - config["Wall"],
+                  config["UsbBoardX"] + config["UsbBoardWidth"] + config["UsbBoardWallClearance"]) >= 1.5):
+        raise ValueError("USB wall clearance must be positive and leave at least 1.5 mm outer wall")
     if not (0 < config["FanRestRadius"] <= config["BoardBossRadius"]
             and config["DaughterSeatWidth"] >= 1.5
             and config["DaughterSeatInset"] > 0
@@ -138,10 +143,10 @@ def build():
                                 + config["InsertMinimumWall"] - 1e-5):
             raise ValueError(f"{thickness} needs more material behind the insert pocket")
     previous = OUTPUT / "acer-homelab.FCStd"
-    gui_reference = previous if previous.exists() else ROOT / "v21/acer-homelab.FCStd"
+    gui_reference = previous if previous.exists() else ROOT / "v22/acer-homelab.FCStd"
     gui_state = read_gui_state(gui_reference if gui_reference.exists() else ROOT / "v4/v4.FCStd")
     doc = App.openDocument(str(ROOT / "v4/v4.FCStd"))
-    doc.Label = "Acer homelab v22 - stable component seats and alignment skeletons"
+    doc.Label = "Acer homelab v23 - USB wall clearance and finished-seat fixture"
     original_roots = list(doc.RootObjects)
     board = doc.getObject("Body")
     pipe = doc.getObject("Body001")
@@ -510,6 +515,14 @@ def build():
     right_x = p("CaseX") + " + " + p("CaseLength") + " - " + p("Wall") + " - 1 mm"
     base_holes.append(box("DaughterUsbWindow", right_x, p("UsbBoardY") + " + 37 mm", -1,
                           p("Wall") + " + 2 mm", 20, 12))
+    usb_board_edge = p("UsbBoardX") + " + " + p("UsbBoardWidth")
+    usb_clearance = p("UsbBoardWallClearance")
+    usb_wall_relief = box("UsbBoardWallRelief", usb_board_edge + " - 0.1 mm",
+                          p("UsbBoardY") + " - " + usb_clearance, "-" + usb_clearance,
+                          usb_clearance + " + 0.1 mm",
+                          p("UsbBoardLength") + " + 2 * " + usb_clearance,
+                          p("WallTop") + " + " + usb_clearance + " + 0.1 mm")
+    base_holes.append(usb_wall_relief)
     base_holes.append(cylinder("DaughterAudioWindow", right_x, p("AudioBoardY") + " + 18 mm", 4,
                                4.2, p("Wall") + " + 2 mm", axis=(1, 0, 0)))
     base_holes.append(cylinder("PowerButtonOpening", 245, p("CaseY") + " + " + p("CaseWidth") + " + 1 mm",
@@ -1187,7 +1200,7 @@ def build():
     component_height = p("ComponentSkeletonThickness")
     component_offset = component_gap + " + " + component_rail
 
-    def component_skeleton(name, label, frame, seats, crossbars, centres):
+    def component_skeleton(name, label, frame, seats, crossbars, centres, seat_reliefs=()):
         bed_seats = []
         for i, seat in enumerate(seats):
             x, y = seat.Name + ".Placement.Base.x", seat.Name + ".Placement.Base.y"
@@ -1201,7 +1214,8 @@ def build():
         holes = [cylinder(f"{name}Clearance{i}", x, y, p("FloorZ") + " - 0.1 mm",
                           p("M2Clearance") + " / 2", "1 mm - " + p("FloorZ"))
                  for i, (x, y) in enumerate(centres)]
-        fixture = finish(cut(name, fuse(name + "Blank", [frame, *seats, *bed_seats, *crossbars]), holes),
+        fixture = finish(cut(name, fuse(name + "Blank", [frame, *seats, *bed_seats, *crossbars]),
+                             [*holes, *seat_reliefs]),
                          coupons, label, GREEN)
         fixture.ModelStatus = "PROVISIONAL estimated component pattern; detached unpowered dummy test only"
         fixture.addProperty("App::PropertyString", "TestScope", "Documentation")
@@ -1248,7 +1262,8 @@ def build():
         ]
         component_skeleton(prefix + "AlignmentSkeleton", f"{number} {prefix.upper()} daughterboard alignment skeleton",
                            frame, [doc.getObject(f"Estimated{prefix}Mount{i}") for i in range(2)]
-                           + [daughter_seats[prefix]], crossbars, centres)
+                           + [daughter_seats[prefix]], crossbars, centres,
+                           [doc.DaughterUsbWindow] if prefix == "Usb" else [])
     for seat in (fan_rest, *daughter_seats.values()):
         seat.addProperty("App::PropertyString", "BearingNote", "Documentation")
         seat.BearingNote = (
@@ -1472,9 +1487,12 @@ def build():
              [doc.UsbDaughterboard, doc.DaughterUsbSocket]),
             ("audio", [doc.EstimatedAudioMount0, doc.EstimatedAudioMount1, daughter_seats["Audio"]],
              [doc.AudioDaughterboard, doc.DaughterAudioJack])):
-        contact_points, bearings = [], {}
+        contact_points, bearings, nominal_bearings = [], {}, {}
         for seat in seats:
             probe = seat.Shape.copy()
+            probe.translate(App.Vector(0, 0, 0.01))
+            nominal_bearings[seat.Name] = probe.common(targets[0].Shape).Volume / 0.01
+            probe = seat.Shape.common(base_right.Shape)
             probe.translate(App.Vector(0, 0, 0.01))
             contact = probe.common(targets[0].Shape)
             bearings[seat.Name] = contact.Volume / 0.01
@@ -1501,8 +1519,18 @@ def build():
                 raise RuntimeError(f"New support lacks clearance: {new_seat.Name}, {target.Name}: {distance}")
             clearances[target.Name] = distance
         support_stability[key] = {"bearing_mm2": bearings, "component_centroid_hull_margin_mm": margins,
+                                  "nominal_construction_bearing_mm2": nominal_bearings,
                                   "new_seat_clearances_mm": clearances,
-                                  "scope": "Geometric centroid indicators, not measured mass or connector-load ratings"}
+                                  "scope": "Final cut case bearing and geometric centroids, not measured mass or connector-load ratings"}
+    usb_board = doc.UsbDaughterboard.Shape
+    bounds = usb_board.BoundBox
+    wall_region = Part.makeBox(config["Wall"] + 1, bounds.YLength + 4 * config["UsbBoardWallClearance"],
+                               bounds.ZLength, App.Vector(bounds.XMax, bounds.YMin - 2 * config["UsbBoardWallClearance"],
+                                                          bounds.ZMin))
+    usb_wall = base_right.Shape.common(wall_region)
+    usb_wall_distance = usb_wall.distToShape(usb_board)[0]
+    if usb_wall_distance < config["UsbBoardWallClearance"] - 1e-5:
+        raise RuntimeError(f"Finished USB wall lacks requested clearance: {usb_wall_distance}")
     fan_clearances = {
         "impeller_to_housing": impeller.Shape.distToShape(fan.Shape)[0],
         "impeller_to_cover": impeller.Shape.distToShape(fan_cover.Shape)[0],
@@ -1875,6 +1903,15 @@ def build():
             "physical_gate": "Confirm actual cards, underside structures, socket height, antenna routing and riser stack before populated cold-fit"
         },
         "support_stability": support_stability,
+        "usb_board_wall": {
+            "clearance_mm": usb_wall_distance,
+            "requested_mm": config["UsbBoardWallClearance"],
+            "minimum_remaining_outer_wall_mm": config["CaseX"] + config["CaseLength"]
+                - max(config["CaseX"] + config["CaseLength"] - config["Wall"],
+                      config["UsbBoardX"] + config["UsbBoardWidth"] + config["UsbBoardWallClearance"]),
+            "method": "Top-open local inner-wall relief; board, port and mounting centres unchanged",
+            "physical_gate": "Nominal envelope only. Measure actual board edge, connectors and underside before populated fit"
+        },
         "component_skeletons": [
             {"name": obj.Name, "volume_mm3": obj.Shape.Volume,
              "solid_abs_mass_g": obj.Shape.Volume * 0.00104, "scope": obj.TestScope}
@@ -2001,7 +2038,7 @@ def write_preview(doc, board_shape, pipe_shape, estimates, printed_parts):
     lines = [
         '<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="1320" viewBox="-25 -35 330 286">',
         '<rect x="-25" y="-35" width="330" height="286" fill="#ffffff"/>',
-        '<text x="-15" y="-24" font-family="sans-serif" font-size="5" fill="#111111">Acer homelab v22: component supports and skeletons</text>',
+        '<text x="-15" y="-24" font-family="sans-serif" font-size="5" fill="#111111">Acer homelab v23: USB clearance and finished support</text>',
         '<text x="-15" y="-16" font-family="sans-serif" font-size="3.5" fill="#333333">Measured motherboard + corrected heat pipe. Other hardware and ports are estimated.</text>',
     ]
     for shape, color in shapes:

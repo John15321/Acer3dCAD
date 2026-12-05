@@ -1,0 +1,219 @@
+{
+  "revision": "v23",
+  "milestone": "Detached unpowered fan, USB and audio skeleton preparation with nonconductive dummies",
+  "headless_tests": {
+    "tests": 64,
+    "failures": 0,
+    "errors": 0,
+    "duration_seconds": 549.724
+  },
+  "actual_private_gui_tests": {
+    "tests": 4,
+    "failures": 0,
+    "errors": 0
+  },
+  "private_copy_view_macro": {
+    "private_copy_view_macro": "passed",
+    "canonical_native_unchanged": true
+  },
+  "print_exports": {
+    "stl": 27,
+    "geometry_only_3mf": 27,
+    "watertight_and_matching": true
+  },
+  "changed_stl_from_v22": [
+    "02-base-right.stl",
+    "24-usb-daughterboard-alignment-skeleton.stl"
+  ],
+  "added_stl": [],
+  "other_stl_byte_identical_to_v22": 25,
+  "preservation": "All hardware, PCB, cooler, measured mounts and other fixtures unchanged. Base removal confined to local USB wall relief; skeleton removal confined to the existing USB port cutting tool.",
+  "usb_board_wall": {
+    "clearance_mm": 0.5999999999999659,
+    "requested_mm": 0.6,
+    "minimum_remaining_outer_wall_mm": 2.3999999999999773,
+    "method": "Top-open local inner-wall relief; board, port and mounting centres unchanged",
+    "physical_gate": "Nominal envelope only. Measure actual board edge, connectors and underside before populated fit"
+  },
+  "support_stability": {
+    "fan": {
+      "bearing_mm2": {
+        "EstimatedFanMount0": 23.122121930420317,
+        "EstimatedFanMount1": 23.122121930420295,
+        "FanCasingRest": 19.634954084935796
+      },
+      "component_centroid_hull_margin_mm": {
+        "BlowerFan": 5.367040051730023,
+        "FanCover": 9.626792883523013,
+        "FanImpeller": 5.598643763069081,
+        "FanHub": 5.598643763069463
+      },
+      "nominal_construction_bearing_mm2": {
+        "EstimatedFanMount0": 26.38937829015372,
+        "EstimatedFanMount1": 26.389378290153708,
+        "FanCasingRest": 19.634954084935796
+      },
+      "new_seat_clearances_mm": {
+        "Body": 59.24048023784729,
+        "Body001": 5.2395602035139515,
+        "FanCover": 11.4,
+        "FanImpeller": 8.99382836738318,
+        "FanHub": 21.508278717960405,
+        "FanCable": 58.01979491281485,
+        "FanCablePlug": 67.5653126545133,
+        "FanBoardHeader": 63.424198895398035,
+        "Radiator": 5.5901699437494745,
+        "RamEnvelope": 110.3982845119621,
+        "WifiEnvelope": 57.90853888584926,
+        "WifiSocket": 84.7252830319283,
+        "WifiStandoff": 60.54093111768866,
+        "SsdEnvelope": 188.58331391899938,
+        "SsdSocket": 185.37828506775338,
+        "SsdStandoff": 219.8581620865664,
+        "UsbDaughterboard": 74.57788269017253,
+        "AudioDaughterboard": 137.4428454762872,
+        "DaughterUsbSocket": 103.27155561044499,
+        "DaughterAudioJack": 155.853761881362,
+        "MainPort0": 176.1309043810729,
+        "MainPort1": 184.20297265978388,
+        "MainPort2": 189.17159413955946,
+        "MainPort3": 196.03966858036205,
+        "MainAudioJack": 206.38883422024307,
+        "DcJack": 181.52479169523926,
+        "SsdRetainingScrew": 219.85660620031,
+        "WifiRetainingScrew": 60.85481747828734
+      },
+      "scope": "Final cut case bearing and geometric centroids, not measured mass or connector-load ratings"
+    },
+    "usb": {
+      "bearing_mm2": {
+        "EstimatedUsbMount0": 23.122121930420278,
+        "EstimatedUsbMount1": 23.12212193042029,
+        "UsbFarEdgeSeat": 92.4999999999981
+      },
+      "component_centroid_hull_margin_mm": {
+        "UsbDaughterboard": 8.63602468117017,
+        "DaughterUsbSocket": 2.2623746595880228
+      },
+      "nominal_construction_bearing_mm2": {
+        "EstimatedUsbMount0": 26.38937829015369,
+        "EstimatedUsbMount1": 26.389378290153708,
+        "UsbFarEdgeSeat": 101.99999999999783
+      },
+      "new_seat_clearances_mm": {
+        "Body": 72.93185398476348,
+        "Body001": 50.40924831325335,
+        "BlowerFan": 25.791989772137928,
+        "FanCover": 28.199055594222788,
+        "FanImpeller": 34.30379807736182,
+        "FanHub": 46.81933689017671,
+        "FanCable": 78.90658363705671,
+        "FanCablePlug": 99.52009847262009,
+        "FanBoardHeader": 98.5,
+        "Radiator": 48.085860707696604,
+        "RamEnvelope": 180.50277006184697,
+        "WifiEnvelope": 111.07204868912791,
+        "WifiSocket": 111.0,
+        "WifiStandoff": 119.69059892324151,
+        "SsdEnvelope": 250.43262567005922,
+        "SsdSocket": 249.20072231034965,
+        "SsdStandoff": 264.7887383769661,
+        "AudioDaughterboard": 34.0,
+        "DaughterUsbSocket": 1.6,
+        "DaughterAudioJack": 48.95361924162119,
+        "MainPort0": 265.53013011709237,
+        "MainPort1": 270.5,
+        "MainPort2": 270.5,
+        "MainPort3": 270.5,
+        "MainAudioJack": 273.65039341046287,
+        "DcJack": 272.95649836558204,
+        "SsdRetainingScrew": 264.8771417171654,
+        "WifiRetainingScrew": 119.90429516910561
+      },
+      "scope": "Final cut case bearing and geometric centroids, not measured mass or connector-load ratings"
+    },
+    "audio": {
+      "bearing_mm2": {
+        "EstimatedAudioMount0": 23.122121930420274,
+        "EstimatedAudioMount1": 23.122121930420274,
+        "AudioFarEdgeSeat": 53.99999999999885
+      },
+      "component_centroid_hull_margin_mm": {
+        "AudioDaughterboard": 7.657951561468906,
+        "DaughterAudioJack": 0.5
+      },
+      "nominal_construction_bearing_mm2": {
+        "EstimatedAudioMount0": 26.389378290153697,
+        "EstimatedAudioMount1": 26.389378290153697,
+        "AudioFarEdgeSeat": 53.99999999999885
+      },
+      "new_seat_clearances_mm": {
+        "Body": 75.21479508697455,
+        "Body001": 133.94452965575246,
+        "BlowerFan": 76.628815140709,
+        "FanCover": 77.47215828843903,
+        "FanImpeller": 85.13357250380726,
+        "FanHub": 97.64192514375539,
+        "FanCable": 90.21837516519793,
+        "FanCablePlug": 110.93804577330538,
+        "FanBoardHeader": 111.94306588619055,
+        "Radiator": 133.58611454788254,
+        "RamEnvelope": 182.33280012109725,
+        "WifiEnvelope": 116.61153459242358,
+        "WifiSocket": 115.7410903698423,
+        "WifiStandoff": 137.0390757147675,
+        "SsdEnvelope": 249.01254988453894,
+        "SsdSocket": 248.9738942138312,
+        "SsdStandoff": 257.6905989232415,
+        "UsbDaughterboard": 33.0,
+        "DaughterUsbSocket": 40.03198721022977,
+        "DaughterAudioJack": 0.8000000000000006,
+        "MainPort0": 280.3734117208691,
+        "MainPort1": 279.21183714162265,
+        "MainPort2": 274.28315661009884,
+        "MainPort3": 271.5128910383446,
+        "MainAudioJack": 273.4749223963427,
+        "DcJack": 294.73420229080983,
+        "SsdRetainingScrew": 257.83260073156,
+        "WifiRetainingScrew": 136.93537214989468
+      },
+      "scope": "Final cut case bearing and geometric centroids, not measured mass or connector-load ratings"
+    }
+  },
+  "component_skeletons": [
+    {
+      "name": "FanAlignmentSkeleton",
+      "volume_mm3": 5007.592937338896,
+      "solid_abs_mass_g": 5.207896654832451,
+      "scope": "DETACHED open skeleton, floor down. Shared case seats and mounting centres, through clearance bores instead of inserts or forced locating pins. Nonconductive dummy preparation only until real holes and component-free underside land are measured. No fan operation, populated clamp approval or stacking inside the case."
+    },
+    {
+      "name": "UsbAlignmentSkeleton",
+      "volume_mm3": 3506.8921166282316,
+      "solid_abs_mass_g": 3.6471678012933606,
+      "scope": "DETACHED open skeleton, floor down. Shared case seats and mounting centres, through clearance bores instead of inserts or forced locating pins. Nonconductive dummy preparation only until real holes and component-free underside land are measured. No fan operation, populated clamp approval or stacking inside the case."
+    },
+    {
+      "name": "AudioAlignmentSkeleton",
+      "volume_mm3": 2448.392116628231,
+      "solid_abs_mass_g": 2.5463278012933603,
+      "scope": "DETACHED open skeleton, floor down. Shared case seats and mounting centres, through clearance bores instead of inserts or forced locating pins. Nonconductive dummy preparation only until real holes and component-free underside land are measured. No fan operation, populated clamp approval or stacking inside the case."
+    }
+  ],
+  "support_audit": "support-audit.json: ten assembly load paths, finite native bearing, no nominal penetration",
+  "previews": {
+    "fresh_installed_mesh_records": 77,
+    "native_gui_captures": 10,
+    "canonical_native_not_saved_by_capture": true
+  },
+  "historical_artifact_hashes_checked": 1038,
+  "known_physical_gates": [
+    "Real underside bare land and flatness, provisional fan/daughterboard hole centres",
+    "Actual USB board edge, port geometry and populated insertion remain unmeasured despite positive nominal wall clearance",
+    "Actual fastener stock, cable/ribbon reach, OEM cooler mounting and seals",
+    "Unpowered populated cold fit before supervised baseline/comparison thermal testing"
+  ],
+  "physical_fit_or_fastener_testing_performed": false,
+  "electrical_or_powered_validation_performed": false,
+  "unattended_operation_approved": false
+}

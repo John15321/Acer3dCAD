@@ -3,18 +3,19 @@
 **New assistant session:** start with [the CAD/tooling handoff](docs/agent-handoff.md).
 Repository instructions are in `CLAUDE.md` and `.github/copilot-instructions.md`.
 
-**Current revision: v22 adds stable fan/daughterboard seats and three open fit
-skeletons.** Open [the editable model](v22/acer-homelab.FCStd).
-The new prints are [fan 23](v22/print/23-fan-alignment-skeleton.3mf),
-[USB board 24](v22/print/24-usb-daughterboard-alignment-skeleton.3mf) and
-[audio board 25](v22/print/25-audio-daughterboard-alignment-skeleton.3mf).
-See [the support/fixture contract](docs/supports-and-fixtures-v22.md),
-[verification](v22/verification.json) and [specialist verdicts](v22/specialist-review.json).
-V21's measured SSD-side corner support is retained. V4-v21 artifacts are frozen.
+**Current revision: v23 adds positive nominal USB-board wall clearance without
+moving hardware.** Open [the editable model](v23/acer-homelab.FCStd).
+The new prints are [fan 23](v23/print/23-fan-alignment-skeleton.3mf),
+[USB board 24](v23/print/24-usb-daughterboard-alignment-skeleton.3mf) and
+[audio board 25](v23/print/25-audio-daughterboard-alignment-skeleton.3mf).
+The USB skeleton now reproduces the finished case rail, including its port relief.
+See [the clearance/fixture contract](docs/usb-clearance-v23.md),
+[verification](v23/verification.json) and [specialist verdicts](v23/specialist-review.json).
+V22's fan/board seats and v21's measured corner support are retained. V4-v22 artifacts are frozen.
 Start with detached, unpowered dummies, not populated or powered use.
 
 The following v20 layout details remain applicable; v22 preserves its Wi-Fi,
-main SSD and RJ45 geometry. The complete latest deliverables are in `v22/`.
+main SSD and RJ45 geometry. The complete latest deliverables are in `v23/`.
 
 Open **[v20/acer-homelab.FCStd](v20/acer-homelab.FCStd)**. The [registered Wi-Fi comparison](v20/wifi-photo-registration.png) shows the placement correction. A low right-base anchor and purchased M2 riser replace the floating OEM standoff assumption. Try [Wi-Fi coupon 21](v20/print/21-wifi-retention-fit-coupon.3mf) only detached, with a nonconductive dummy. Real socket height, antenna routing and omitted OEM structures still need measurement.
 
@@ -44,28 +45,29 @@ Match your inserts using [the ABS insert-fit coupon](v12/print/07-fastener-test.
 
 | Deliverable | Location |
 |---|---|
-| Editable FreeCAD assembly | `v22/acer-homelab.FCStd` |
-| Standalone parametric RJ45 prototype | `v22/rj45-mechanical-prototype.FCStd` |
-| Exchange assembly, excluding bench/clearance references | `v22/acer-homelab-assembly.step` |
-| Fresh Blender inspection scene | `v22/acer-homelab.blend` |
-| Twenty-seven plastic 3MF/STL pairs | `v22/print/` |
-| Unchanged motherboard skeleton CAD | `v22/motherboard-alignment-skeleton.FCStd` |
-| Parametric fan and small-board skeleton CAD | `v22/fan-alignment-skeleton.FCStd`, `v22/usb-daughterboard-alignment-skeleton.FCStd`, `v22/audio-daughterboard-alignment-skeleton.FCStd` |
-| Skeleton native previews | `v22/freecad-fan-skeleton.png`, `v22/freecad-usb-skeleton.png`, `v22/freecad-audio-skeleton.png` |
-| Open-case plan | `v22/open-case-plan.svg` |
-| Fresh installed-case renders | `v22/open-case.png`, `v22/closed-case.png`, `v22/fan-detail.png` |
-| Native support views, hardware hidden | `v22/freecad-fan-seats.png`, `v22/freecad-daughterboard-seats.png`, `v22/freecad-corner-support.png` |
+| Editable FreeCAD assembly | `v23/acer-homelab.FCStd` |
+| Standalone parametric RJ45 prototype | `v23/rj45-mechanical-prototype.FCStd` |
+| Exchange assembly, excluding bench/clearance references | `v23/acer-homelab-assembly.step` |
+| Fresh Blender inspection scene | `v23/acer-homelab.blend` |
+| Twenty-seven plastic 3MF/STL pairs | `v23/print/` |
+| Unchanged motherboard skeleton CAD | `v23/motherboard-alignment-skeleton.FCStd` |
+| Parametric fan and small-board skeleton CAD | `v23/fan-alignment-skeleton.FCStd`, `v23/usb-daughterboard-alignment-skeleton.FCStd`, `v23/audio-daughterboard-alignment-skeleton.FCStd` |
+| Skeleton native previews | `v23/freecad-fan-skeleton.png`, `v23/freecad-usb-skeleton.png`, `v23/freecad-audio-skeleton.png` |
+| Native USB wall-clearance view | `v23/freecad-usb-wall-clearance.png` |
+| Open-case plan | `v23/open-case-plan.svg` |
+| Fresh installed-case renders | `v23/open-case.png`, `v23/closed-case.png`, `v23/fan-detail.png` |
+| Native support views, hardware hidden | `v23/freecad-fan-seats.png`, `v23/freecad-daughterboard-seats.png`, `v23/freecad-corner-support.png` |
 | Unchanged joint-detail views | `v10/seam-detail.png`, `v10/lid-seam-detail.png` |
-| Geometry and mesh validation results | `v22/validation.json` |
-| Dimensions used for this revision | `v22/parameters.json` |
+| Geometry and mesh validation results | `v23/validation.json` |
+| Dimensions used for this revision | `v23/parameters.json` |
 | Rebuild macro | `cad/BuildHomelab.FCMacro` |
 | Default dimensions for rebuilding | `cad/parameters.json` |
 
 The original `v4/` and photo directories are unchanged.
 
 The 3MF files contain plastic only and are not preconfigured Bambu Studio projects.
-Relative to v21, only base-right changes and three skeletons are added. Verify
+Relative to v22, only base-right and USB skeleton 24 change. Verify
 real underside bearing land, socket/card geometry, cable reach and fastener
 stock before full-case printing. See [assembly instructions](docs/enclosure.md).
 
-![Fan skeleton, actual FreeCAD viewport](v22/freecad-fan-skeleton.png)
+![Fan skeleton, actual FreeCAD viewport](v23/freecad-fan-skeleton.png)

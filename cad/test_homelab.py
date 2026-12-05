@@ -15,7 +15,7 @@ import MeshPart
 import Part
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "v22"
+OUTPUT = ROOT / "v23"
 sys.path.insert(0, str(ROOT / "cad"))
 from gui_state import read_gui_state, set_appearance, write_gui_state
 from build_homelab import heat_set_melt_band, support_hull_margin
@@ -38,7 +38,7 @@ def changed_base_regions(*documents):
              "EstimatedSsdMount", "DcFrameMountClearance0", "DcFrameMountClearance1",
              "DcAntiRotationKeyRelief",
              "SsdEdgeSeat0", "SsdEdgeSeat1", "SsdEdgeGuide0", "SsdEdgeGuide1", "CornerNotchSupport",
-             "FanCasingRest", "UsbFarEdgeSeat", "AudioFarEdgeSeat"}
+             "FanCasingRest", "UsbFarEdgeSeat", "AudioFarEdgeSeat", "UsbBoardWallRelief"}
     return Part.makeCompound([obj.Shape for document in documents for obj in document.Objects
                               if obj.Name in names or obj.Name.startswith(
                                   ("IoFrameClearance", "SsdMount22"))])
@@ -311,7 +311,7 @@ class HomelabGeometryTests(unittest.TestCase):
                        *previous.FitTests.Group, previous.Body, previous.Body001]
             objects += [obj for obj in previous.Hardware.Group if "Shape" in obj.PropertiesList]
             allowed = Part.makeCompound([doc.FanCasingRest.Shape, doc.UsbFarEdgeSeat.Shape,
-                                         doc.AudioFarEdgeSeat.Shape])
+                                         doc.AudioFarEdgeSeat.Shape, doc.UsbBoardWallRelief.Shape])
             for a, b in ((previous.BaseRight.Shape, doc.BaseRight.Shape),
                          (doc.BaseRight.Shape, previous.BaseRight.Shape)):
                 self.assertLess(difference_outside(a, b, allowed).Volume, 1e-5)
@@ -348,7 +348,7 @@ class HomelabGeometryTests(unittest.TestCase):
                 for seat in seats:
                     self.assertAlmostEqual(seat.Shape.BoundBox.ZMax, 0)
                     self.assertGreater(seat.Shape.common(doc.BaseRight.Shape).Volume, 1)
-                    probe = seat.Shape.copy()
+                    probe = seat.Shape.common(doc.BaseRight.Shape)
                     probe.translate(App.Vector(0, 0, 0.01))
                     bearing = probe.common(targets[0].Shape)
                     self.assertGreater(bearing.Volume / 0.01, 5)
@@ -441,8 +441,9 @@ class HomelabGeometryTests(unittest.TestCase):
         previous = App.openDocument(str(ROOT / "v21/acer-homelab.FCStd"))
         try:
             allowed = Part.makeCompound([doc.FanCasingRest.Shape, doc.UsbFarEdgeSeat.Shape,
-                                         doc.AudioFarEdgeSeat.Shape])
-            self.assertLess(previous.BaseRight.Shape.cut(doc.BaseRight.Shape).Volume, 1e-5)
+                                         doc.AudioFarEdgeSeat.Shape, doc.UsbBoardWallRelief.Shape])
+            self.assertLess(difference_outside(previous.BaseRight.Shape, doc.BaseRight.Shape,
+                                               doc.UsbBoardWallRelief.Shape).Volume, 1e-5)
             self.assertLess(difference_outside(doc.BaseRight.Shape, previous.BaseRight.Shape, allowed).Volume, 1e-5)
             objects = [*previous.PrintedParts.Group, *previous.FitTests.Group, *previous.MetalInserts.Group,
                        previous.Body, previous.Body001]
@@ -453,6 +454,79 @@ class HomelabGeometryTests(unittest.TestCase):
                 self.assertLess(b.cut(a).Volume, 1e-5, name)
         finally:
             App.closeDocument(previous.Name)
+
+    def test_usb_wall_gap_and_skeleton_use_finished_case_geometry_without_moving_hardware(self):
+        doc, sheet = self.doc, self.doc.Parameters
+        board = doc.UsbDaughterboard.Shape
+        b = board.BoundBox
+        wall = doc.BaseRight.Shape.common(Part.makeBox(4, b.YLength, b.ZLength,
+                                                      App.Vector(b.XMax, b.YMin, b.ZMin)))
+        self.assertAlmostEqual(wall.distToShape(board)[0], sheet.UsbBoardWallClearance.Value)
+        insertion = Part.makeBox(sheet.UsbBoardWallClearance.Value, b.YLength, sheet.WallTop.Value + 1,
+                                 App.Vector(b.XMax, b.YMin, 0))
+        self.assertLess(insertion.common(doc.BaseRight.Shape).Volume, 1e-5)
+        self.assertAlmostEqual(sheet.CaseX.Value + sheet.CaseLength.Value
+                               - doc.UsbBoardWallRelief.Shape.BoundBox.XMax, 2.4)
+        seat = doc.UsbFarEdgeSeat.Shape
+        installed, fixture = seat.common(doc.BaseRight.Shape), seat.common(doc.UsbAlignmentSkeleton.Shape)
+        self.assertLess(installed.cut(fixture).Volume, 1e-5)
+        self.assertLess(fixture.cut(installed).Volume, 1e-5)
+        probe = installed.copy()
+        probe.translate(App.Vector(0, 0, 0.01))
+        self.assertAlmostEqual(probe.common(board).Volume / 0.01, 92.5, places=4)
+        self.assertLess(doc.UsbAlignmentSkeleton.Shape.common(doc.DaughterUsbWindow.Shape).Volume, 1e-5)
+        previous = App.openDocument(str(ROOT / "v22/acer-homelab.FCStd"))
+        try:
+            for a, b in ((previous.BaseRight.Shape, doc.BaseRight.Shape),
+                         (doc.BaseRight.Shape, previous.BaseRight.Shape)):
+                self.assertLess(difference_outside(a, b, doc.UsbBoardWallRelief.Shape).Volume, 1e-5)
+            for a, b in ((previous.UsbAlignmentSkeleton.Shape, doc.UsbAlignmentSkeleton.Shape),
+                         (doc.UsbAlignmentSkeleton.Shape, previous.UsbAlignmentSkeleton.Shape)):
+                self.assertLess(difference_outside(a, b, doc.DaughterUsbWindow.Shape).Volume, 1e-5)
+            objects = [*previous.PrintedParts.Group, *previous.FitTests.Group, *previous.MetalInserts.Group,
+                       previous.Body, previous.Body001]
+            objects += [o for o in previous.Hardware.Group if "Shape" in o.PropertiesList]
+            for name in {o.Name for o in objects} - {"BaseRight", "UsbAlignmentSkeleton"}:
+                a, b = global_shape(previous.getObject(name)), global_shape(doc.getObject(name))
+                self.assertLess(a.cut(b).Volume, 1e-5, name)
+                self.assertLess(b.cut(a).Volume, 1e-5, name)
+        finally:
+            App.closeDocument(previous.Name)
+
+    def test_usb_wall_clearance_saved_edit_reopen_revert(self):
+        doc, sheet = self.doc, self.doc.Parameters
+        cell = sheet.getCellFromAlias("UsbBoardWallClearance")
+        value = sheet.getContents(cell)
+        before = doc.BaseRight.Shape.copy()
+        board = doc.UsbDaughterboard.Shape.copy()
+        try:
+            sheet.set(cell, "=0.8 mm")
+            doc.recompute()
+            self.assertLess(doc.BaseRight.Shape.Volume, before.Volume)
+            self.assertLess(board.cut(doc.UsbDaughterboard.Shape).Volume, 1e-5)
+            with tempfile.TemporaryDirectory(prefix="acer-usb-wall-") as directory:
+                path = Path(directory) / "wall.FCStd"
+                doc.saveCopy(str(path))
+                copy = App.openDocument(str(path))
+                try:
+                    copy.recompute()
+                    self.assertAlmostEqual(copy.UsbBoardWallRelief.Shape.BoundBox.XMax,
+                                           board.BoundBox.XMax + 0.8)
+                    copy.Parameters.set(copy.Parameters.getCellFromAlias("UsbBoardWallClearance"), value)
+                    copy.recompute()
+                    copy.save()
+                finally:
+                    App.closeDocument(copy.Name)
+                copy = App.openDocument(str(path))
+                try:
+                    copy.recompute()
+                    self.assertLess(before.cut(copy.BaseRight.Shape).Volume, 1e-5)
+                    self.assertLess(copy.BaseRight.Shape.cut(before).Volume, 1e-5)
+                finally:
+                    App.closeDocument(copy.Name)
+        finally:
+            sheet.set(cell, value)
+            doc.recompute()
 
     def test_detachable_feet_leave_base_halves_flat_for_printing(self):
         for name in ("BaseLeft", "BaseRight"):
@@ -1319,7 +1393,8 @@ class HomelabGeometryTests(unittest.TestCase):
             before, after = previous.BaseRight.Shape, doc.BaseRight.Shape
             for a, b in ((before, after), (after, before)):
                 allowed = Part.makeCompound([doc.WifiMount.Shape, doc.FanCasingRest.Shape,
-                                             doc.UsbFarEdgeSeat.Shape, doc.AudioFarEdgeSeat.Shape])
+                                             doc.UsbFarEdgeSeat.Shape, doc.AudioFarEdgeSeat.Shape,
+                                             doc.UsbBoardWallRelief.Shape])
                 self.assertLess(difference_outside(a, b, allowed).Volume, 1e-5)
             for name in ("WifiEnvelope", "WifiSocket", "WifiStandoff", "WifiRetainingScrew"):
                 after = global_shape(doc.getObject(name))

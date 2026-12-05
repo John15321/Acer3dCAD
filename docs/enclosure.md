@@ -1,6 +1,9 @@
 # Acer homelab enclosure
 
-**Current revision: v22.** The [support and skeleton contract](supports-and-fixtures-v22.md)
+**Current revision: v23.** The [USB-wall and fixture contract](usb-clearance-v23.md)
+adds 0.6 mm nominal clearance by relieving the wall, not moving hardware.
+USB skeleton 24 reproduces the finished clipped rail. The
+[v22 support and skeleton contract](supports-and-fixtures-v22.md)
 adds a stationary fan-casing rest, far-edge daughterboard rails and separate
 fan/USB/audio skeletons 23-25. They check estimated patterns with clearance
 bores, not forced pins. The [SSD-side corner support](corner-support-v21.md)

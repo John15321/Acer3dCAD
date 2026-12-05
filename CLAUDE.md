@@ -6,16 +6,16 @@ validation requirements. Then read the current revision's design and review
 records, not every historical document.
 
 This is an editable FreeCAD enclosure for Acer laptop internals, not an exact
-photo-derived electronics replica. The current baseline is **v22**, adding fan
-and daughterboard seats and three detached skeletons. Read its recorded
-verification/review status. The next geometry iteration belongs in **v23**.
+photo-derived electronics replica. The current baseline is **v23**, adding
+local USB-wall clearance and finished-rail fixture fidelity. Read its recorded
+verification/review status. The next geometry iteration belongs in **v24**.
 
 ## Non-negotiable constraints
 
 - Preserve the measured `v4/v4.FCStd` PCB and original heat-pipe shape/routing.
   Photos guide estimated components, never rescaling the trusted PCB.
-- Keep v4-v22 deliverables frozen, including their bytes and archived sources.
-  Active `cad/` tools target v22: retarget them before building or rendering.
+- Keep v4-v23 deliverables frozen, including their bytes and archived sources.
+  Active `cad/` tools target v23: retarget them before building or rendering.
 - Retain the motherboard-mounted main SSD socket. There is no second SSD bay
   at the Wi-Fi position. Wi-Fi points toward the heat pipe.
 - The largest grey port is the damaged RJ45; charging is adjacent. The surviving
@@ -30,8 +30,8 @@ verification/review status. The next geometry iteration belongs in **v23**.
   Prior approvals do not transfer to changed geometry.
 - Current approval is only detached, unpowered dummy-coupon preparation.
   Actual stock, populated cold fit and supervised thermal tests remain gates.
-- New underside seats assume bare land. Measure it before populated fit.
-  USB board-to-wall clearance is not established by its tangent nominal envelope.
+- Underside seats assume bare land. Measure it before populated fit.
+  V23 gives 0.6 mm nominal USB wall clearance, not measured OEM fit approval.
 - Do not commit, push or otherwise change Git state without current-task
   authorization. Earlier backup permission is not continuing permission.
 - Keep prose concise, avoid em dashes, and place user-run command scripts in
